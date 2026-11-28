@@ -246,6 +246,15 @@ async function run() {
   assert.equal(syncRun.telemetryFlushed, 1);
   assert.equal(profileStore.getPendingTelemetry().length, 0);
   assert.equal(flushedPayload?.events?.[0]?.query_sha256, queryHash);
+
+  // Verify HTTPS enforcement for non-loopback sync URLs
+  const insecureRun = await syncKnowledgePack(store, profileStore, {
+    baseUrl: "http://example.com",
+    fetchImpl: mockFetch,
+  });
+  assert.equal(insecureRun.ok, false);
+  assert.match(insecureRun.message, /HTTPS/i);
+
   console.log("PASS [6/6] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
 
   console.log("\nALL OFFLINE BACKEND CHECKS PASSED.");

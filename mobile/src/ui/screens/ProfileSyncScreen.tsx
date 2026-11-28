@@ -8,7 +8,10 @@ import {
   TextInput,
   View,
 } from "react-native";
-import type { LocalUserProfile } from "../../storage/localProfile";
+import {
+  DEFAULT_SYNC_SERVER_URL,
+  type LocalUserProfile,
+} from "../../storage/localProfile";
 import type { LanternTheme } from "../theme";
 
 interface ProfileSyncScreenProps {
@@ -228,7 +231,7 @@ export function ProfileSyncScreen({
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
-              placeholder="http://10.0.2.2:8000"
+              placeholder={DEFAULT_SYNC_SERVER_URL}
               placeholderTextColor={theme.text3}
               style={[styles.fieldInput, { color: theme.text }]}
             />

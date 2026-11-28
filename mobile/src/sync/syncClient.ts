@@ -56,6 +56,26 @@ function normalizeBaseUrl(raw: string): string {
   return raw.trim().replace(/\/+$/, "");
 }
 
+function isAllowedSyncUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:") return true;
+    if (parsed.protocol === "http:") {
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "10.0.2.2" ||
+        host === "[::1]" ||
+        host === "::1"
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function syncKnowledgePack(
   cards: CardStore,
   profile: LocalProfileStore,
@@ -80,6 +100,20 @@ export async function syncKnowledgePack(
       latestModel: null,
       telemetryFlushed: 0,
       message: "No sync server configured — using saved offline pack.",
+    };
+  }
+
+  if (!isAllowedSyncUrl(baseUrl)) {
+    return {
+      ok: false,
+      offline: false,
+      cardsUpdated: 0,
+      cardsDeleted: 0,
+      latestCardsRevision: currentRevision,
+      adapterUpdateAvailable: false,
+      latestModel: null,
+      telemetryFlushed: 0,
+      message: "Sync server must use HTTPS — using saved offline pack.",
     };
   }
 
@@ -171,10 +205,20 @@ export async function syncKnowledgePack(
     }
 
     const totalNow = cards.listCards().length;
-    const changeSummary =
+    const baseSummary =
       delta.applied > 0 || delta.deleted > 0
         ? `Updated ${delta.applied}${delta.deleted ? `, removed ${delta.deleted}` : ""} · ${totalNow} guides saved`
         : `Up to date · ${totalNow} guides saved`;
+    const adapterAvailable = Boolean(payload.adapter_update_available);
+    const latestModel = payload.latest_model ?? null;
+    const modelNote =
+      adapterAvailable && latestModel
+        ? ` · AI router v${latestModel.adapter_version}${
+            latestModel.adapter_size_bytes > 0
+              ? ` (${(latestModel.adapter_size_bytes / (1024 * 1024)).toFixed(1)} MB)`
+              : ""
+          } available`
+        : "";
 
     return {
       ok: true,
@@ -182,10 +226,10 @@ export async function syncKnowledgePack(
       cardsUpdated: delta.applied,
       cardsDeleted: delta.deleted,
       latestCardsRevision: nextRevision,
-      adapterUpdateAvailable: Boolean(payload.adapter_update_available),
-      latestModel: payload.latest_model ?? null,
+      adapterUpdateAvailable: adapterAvailable,
+      latestModel,
       telemetryFlushed,
-      message: changeSummary,
+      message: `${baseSummary}${modelNote}`,
     };
   } catch {
     return {

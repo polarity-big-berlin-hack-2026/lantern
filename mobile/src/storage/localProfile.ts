@@ -38,6 +38,9 @@ export interface KeyValueStorage {
 const PROFILE_KEY = "lantern:local_profile:v1";
 const TELEMETRY_KEY = "lantern:telemetry_queue:v2";
 
+export const DEFAULT_SYNC_SERVER_URL =
+  "https://lantern-api-373656533660.europe-west3.run.app";
+
 export const DEFAULT_LOCAL_PROFILE: LocalUserProfile = {
   emergencyNumber: "112",
   theme: "dark",
@@ -46,7 +49,7 @@ export const DEFAULT_LOCAL_PROFILE: LocalUserProfile = {
   allergies: "",
   iceContactName: "",
   iceContactPhone: "",
-  syncServerUrl: "",
+  syncServerUrl: DEFAULT_SYNC_SERVER_URL,
   syncClientKey: "",
   syncRevision: 1,
   lastSyncedAt: "",
