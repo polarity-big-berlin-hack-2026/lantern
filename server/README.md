@@ -31,10 +31,9 @@ FastAPI backend + continuous background update worker for **Lantern**. Supports 
 ## Local Quickstart
 
 ```bash
-# 1. Generate strong local secrets in gitignored .env
+# 1. Copy .env.example to gitignored .env and fill in random 32-byte hex values
+#    (generated via: openssl rand -hex 32) for ADMIN_API_KEY and CLIENT_API_KEY
 cp .env.example .env
-export ADMIN_API_KEY="$(openssl rand -hex 32)"
-export CLIENT_API_KEY="$(openssl rand -hex 32)"
 
 # 2. Standalone local API (loopback only; falls back to data/seed-cards/*.json)
 cd server
