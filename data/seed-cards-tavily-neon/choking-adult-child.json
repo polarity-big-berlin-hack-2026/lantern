@@ -1,0 +1,144 @@
+{
+  "card_id": "choking-adult-child",
+  "version": 1,
+  "title": "Choking Adult or Child",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Clear a blocked airway in a choking adult or child.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "choking",
+    "airway blocked",
+    "cannot breathe",
+    "back blows",
+    "abdominal thrusts",
+    "heimlich",
+    "clutching throat"
+  ],
+  "do_not": [
+    "Do not reach into mouth without seeing the object.",
+    "Do not give abdominal thrusts under 1 year old.",
+    "Do not leave a choking person alone."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_cough",
+    "nodes": {
+      "check_cough": {
+        "id": "check_cough",
+        "type": "question",
+        "headline": "Check airway blockage",
+        "instruction": "Check if they can cough, speak, or breathe.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "stay_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "back_blows",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_monitor": {
+        "id": "stay_monitor",
+        "type": "terminal",
+        "headline": "Stay and monitor",
+        "instruction": "Encourage coughing and stay until they breathe normally."
+      },
+      "back_blows": {
+        "id": "back_blows",
+        "type": "action",
+        "headline": "Give 5 back blows",
+        "instruction": "Bend them forward and strike firmly between shoulder blades.",
+        "warning": "Reduce force for a smaller child.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "abdominal_thrusts",
+            "style": "primary"
+          }
+        ]
+      },
+      "abdominal_thrusts": {
+        "id": "abdominal_thrusts",
+        "type": "action",
+        "headline": "Give 5 abdominal thrusts",
+        "instruction": "If still choking, pull inward and upward above belly button.",
+        "warning": "Use chest thrusts if pregnant or too large.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_cleared",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_cleared": {
+        "id": "check_cleared",
+        "type": "question",
+        "headline": "Did blockage clear?",
+        "instruction": "Check if the object came out and breathing returned.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "stay_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_responsive",
+            "style": "danger"
+          }
+        ]
+      },
+      "check_responsive": {
+        "id": "check_responsive",
+        "type": "question",
+        "headline": "Still conscious?",
+        "instruction": "Check if the person is still awake and responsive.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_and_repeat",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "call_and_repeat": {
+        "id": "call_and_repeat",
+        "type": "terminal",
+        "headline": "Call 112 and repeat",
+        "instruction": "Call 112 and alternate 5 back blows and 5 thrusts."
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Call 112, start CPR",
+        "instruction": "Call 112, lower them flat, and start CPR compressions.",
+        "warning": "Only remove an object from mouth if visible."
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Adult & Child Choking: Symptoms and First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking"
+    },
+    {
+      "name": "Choking first aid advice for an adult | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/choking"
+    },
+    {
+      "name": "First aid for a child who is choking | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/choking-child"
+    }
+  ],
+  "updated_at": "2026-11-28T14:08:11Z"
+}

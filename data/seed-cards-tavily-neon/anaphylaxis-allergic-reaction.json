@@ -1,0 +1,118 @@
+{
+  "card_id": "anaphylaxis-allergic-reaction",
+  "version": 1,
+  "title": "Anaphylaxis / Severe Allergic Reaction",
+  "category": "medical_acute",
+  "severity": "critical",
+  "summary": "Use an auto-injector immediately, call 112, and keep the person still.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "anaphylaxis",
+    "allergic reaction",
+    "epipen",
+    "swollen throat",
+    "hives",
+    "wheezing",
+    "bee sting"
+  ],
+  "do_not": [
+    "Do not let them stand or walk."
+  ],
+  "decision_tree": {
+    "root_node_id": "has_injector",
+    "nodes": {
+      "has_injector": {
+        "id": "has_injector",
+        "type": "question",
+        "headline": "Auto-injector available?",
+        "instruction": "Check for an epinephrine or adrenaline auto-injector.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "use_injector",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "use_injector": {
+        "id": "use_injector",
+        "type": "action",
+        "headline": "Use auto-injector now",
+        "instruction": "Give the injection following instructions on the device.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_112",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 and report a severe allergic reaction.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Struggling to breathe?",
+        "instruction": "Check for wheezing, gasping, or a tight throat.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "sit_up",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "lie_down",
+            "style": "primary"
+          }
+        ]
+      },
+      "sit_up": {
+        "id": "sit_up",
+        "type": "terminal",
+        "headline": "Sit up slowly",
+        "instruction": "Raise shoulders or sit up slowly until help arrives.",
+        "warning": "Do not stand or walk, even if feeling better.",
+        "options": []
+      },
+      "lie_down": {
+        "id": "lie_down",
+        "type": "terminal",
+        "headline": "Lie down flat",
+        "instruction": "Lie down, raise legs, and watch breathing closely.",
+        "warning": "Do not stand or walk, even if feeling better.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Allergic Reaction/Anaphylaxis: Causes, Symptoms, How To Help | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/allergic-reaction-anaphylaxis",
+      "retrieved_at": "2026-11-28T14:31:27Z"
+    },
+    {
+      "name": "Anaphylaxis - NHS",
+      "url": "https://www.nhs.uk/conditions/anaphylaxis",
+      "retrieved_at": "2026-11-28T14:31:27Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:31:27Z"
+}

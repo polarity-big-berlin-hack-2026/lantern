@@ -1,0 +1,126 @@
+{
+  "card_id": "wildfire-evacuation-smoke",
+  "version": 1,
+  "title": "Wildfire Approach & Trapped-in-Vehicle Shelter",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Evacuate approaching wildfires, seal out smoke, or call 112 if trapped.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "wildfire",
+    "bushfire",
+    "forest fire",
+    "wildfire smoke",
+    "trapped in car",
+    "evacuation",
+    "flames"
+  ],
+  "do_not": [
+    "Do not fight the wildfire yourself.",
+    "Do not drive onto dry grass or brush.",
+    "Do not use candles, fireplaces, or gas stoves."
+  ],
+  "decision_tree": {
+    "root_node_id": "can_evacuate",
+    "nodes": {
+      "can_evacuate": {
+        "id": "can_evacuate",
+        "type": "question",
+        "headline": "Can you evacuate?",
+        "instruction": "Check if you can safely leave the wildfire area.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "evacuate_now",
+            "style": "primary"
+          },
+          {
+            "label": "No, trapped",
+            "next_node_id": "inside_check",
+            "style": "danger"
+          }
+        ]
+      },
+      "evacuate_now": {
+        "id": "evacuate_now",
+        "type": "terminal",
+        "headline": "Evacuate immediately",
+        "instruction": "Follow official orders and leave the affected area now.",
+        "warning": "In smoke, close car windows, vents; turn off AC.",
+        "options": []
+      },
+      "inside_check": {
+        "id": "inside_check",
+        "type": "question",
+        "headline": "Inside car or home?",
+        "instruction": "Check if you are inside a vehicle or building.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "seal_shelter",
+            "style": "primary"
+          },
+          {
+            "label": "No, outdoors",
+            "next_node_id": "outdoor_shelter",
+            "style": "danger"
+          }
+        ]
+      },
+      "seal_shelter": {
+        "id": "seal_shelter",
+        "type": "action",
+        "headline": "Seal out smoke",
+        "instruction": "Close all windows, doors, and vents; turn off AC.",
+        "warning": "Keep home doors closed but unlocked.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_trapped",
+            "style": "primary"
+          }
+        ]
+      },
+      "outdoor_shelter": {
+        "id": "outdoor_shelter",
+        "type": "action",
+        "headline": "Find water or rocks",
+        "instruction": "Crouch in water, or shelter in cleared areas or rocks.",
+        "warning": "Stay away from vegetation and smoke.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_trapped",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_trapped": {
+        "id": "call_trapped",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 and report your exact location immediately.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Wildfires | Ready.gov",
+      "url": "https://www.ready.gov/wildfires",
+      "retrieved_at": "2026-11-28T15:05:06Z"
+    },
+    {
+      "name": "Wildfires UK: Prepare and stay safe | British Red Cross",
+      "url": "https://www.redcross.org.uk/get-help/prepare-for-emergencies/heatwaves-uk/wildfires",
+      "retrieved_at": "2026-11-28T15:05:06Z"
+    },
+    {
+      "name": "Wildfire Threat for Pacific Northwest ─ Follow these Safety Steps",
+      "url": "https://www.redcross.org/about-us/news-and-events/news/2023/wildfire-threat-for-pacific-northwest-follow-these-safety-steps.html",
+      "retrieved_at": "2026-11-28T15:05:06Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:05:06Z"
+}

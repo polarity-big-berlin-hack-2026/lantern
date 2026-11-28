@@ -1,0 +1,117 @@
+{
+  "card_id": "building-fire-evacuation",
+  "version": 1,
+  "title": "Building Fire & Smoke Inhalation",
+  "category": "fire_hazmat_electrical",
+  "severity": "critical",
+  "summary": "Evacuate low under smoke, seal trapped rooms, and call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "fire",
+    "building fire",
+    "smoke",
+    "trapped",
+    "house fire",
+    "flames",
+    "evacuation"
+  ],
+  "do_not": [
+    "Do not open warm or hot doors.",
+    "Do not use elevators or grab belongings.",
+    "Do not go back inside the building."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_exit",
+    "nodes": {
+      "check_exit": {
+        "id": "check_exit",
+        "type": "question",
+        "headline": "Check exit route",
+        "instruction": "Can you escape through a cool, clear exit?",
+        "warning": "Feel doors and handles; never open hot doors.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "evacuate_low",
+            "style": "primary"
+          },
+          {
+            "label": "No, trapped",
+            "next_node_id": "seal_room",
+            "style": "danger"
+          }
+        ]
+      },
+      "evacuate_low": {
+        "id": "evacuate_low",
+        "type": "action",
+        "headline": "Evacuate low now",
+        "instruction": "Crawl low under smoke, use stairs, and leave belongings.",
+        "warning": "Close doors behind you as you leave.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_outside",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_outside": {
+        "id": "call_outside",
+        "type": "action",
+        "headline": "Call 112 outside",
+        "instruction": "Call 112 once outside and report anyone still inside.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_out",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_out": {
+        "id": "stay_out",
+        "type": "terminal",
+        "headline": "Stay outside",
+        "instruction": "Stay at your meeting place until firefighters clear entry.",
+        "options": []
+      },
+      "seal_room": {
+        "id": "seal_room",
+        "type": "action",
+        "headline": "Seal the room",
+        "instruction": "Close doors and block vents and cracks with cloth.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "signal_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "signal_help": {
+        "id": "signal_help",
+        "type": "terminal",
+        "headline": "Call 112 and signal",
+        "instruction": "Call 112 with your location and signal at windows.",
+        "warning": "Wave a cloth or flashlight for rescuers.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Home Fires | Ready.gov",
+      "url": "https://www.ready.gov/home-fires",
+      "retrieved_at": "2026-11-28T14:57:04Z"
+    },
+    {
+      "name": "What To Do If A Fire Starts | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire/if-a-fire-starts.html",
+      "retrieved_at": "2026-11-28T14:57:04Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:57:04Z"
+}

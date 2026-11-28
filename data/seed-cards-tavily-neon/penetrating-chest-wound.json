@@ -1,0 +1,113 @@
+{
+  "card_id": "penetrating-chest-wound",
+  "version": 1,
+  "title": "Penetrating Chest Wound / Impaled Object",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Ensure scene safety, call 112, and check for life-threatening bleeding.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "chest wound",
+    "impaled object",
+    "stab wound",
+    "gunshot wound",
+    "torso injury",
+    "active bleeding"
+  ],
+  "do_not": [
+    "Do not ignore your own safety."
+  ],
+  "decision_tree": {
+    "root_node_id": "ensure_safety",
+    "nodes": {
+      "ensure_safety": {
+        "id": "ensure_safety",
+        "type": "action",
+        "headline": "Ensure safety first",
+        "instruction": "Make the scene safe and wear PPE.",
+        "warning": "Always put your own safety first.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call for help",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Active bleeding?",
+        "instruction": "Look for signs of active bleeding.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "manage_threats",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "primary_survey",
+            "style": "primary"
+          }
+        ]
+      },
+      "manage_threats": {
+        "id": "manage_threats",
+        "type": "action",
+        "headline": "Address life threats",
+        "instruction": "Focus on managing immediate life threats first.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "monitor_changes",
+            "style": "primary"
+          }
+        ]
+      },
+      "primary_survey": {
+        "id": "primary_survey",
+        "type": "action",
+        "headline": "Do primary check",
+        "instruction": "Finish a full primary check within 5 minutes.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "monitor_changes",
+            "style": "primary"
+          }
+        ]
+      },
+      "monitor_changes": {
+        "id": "monitor_changes",
+        "type": "terminal",
+        "headline": "Watch for changes",
+        "instruction": "Check again each time their condition changes.",
+        "warning": "Watch closely for danger signs in children.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Clinical protocols",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/csy/prehospital-rotocols.pdf?sfvrsn=6294571a_3",
+      "retrieved_at": "2026-11-28T14:19:11Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:19:11Z"
+}

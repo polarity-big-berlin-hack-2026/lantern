@@ -1,0 +1,127 @@
+{
+  "card_id": "crush-injury-trapped-limb",
+  "version": 1,
+  "title": "Crush Injury / Trapped Limb",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Check safety, stop severe bleeding, call 112, and monitor injured limb.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "crush injury",
+    "trapped limb",
+    "pinned",
+    "bleeding",
+    "swollen limb",
+    "shock",
+    "debris"
+  ],
+  "do_not": [
+    "Do not move if spine injury suspected.",
+    "Do not remove the original gauze pad.",
+    "Do not stack multiple gauze pads."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_safety",
+    "nodes": {
+      "check_safety": {
+        "id": "check_safety",
+        "type": "question",
+        "headline": "Is scene safe?",
+        "instruction": "Check scene safety before approaching the injured person.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "check_bleeding",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "move_safe",
+            "style": "danger"
+          }
+        ]
+      },
+      "move_safe": {
+        "id": "move_safe",
+        "type": "action",
+        "headline": "Move to safety",
+        "instruction": "Move yourself and person to safety if possible.",
+        "warning": "Move only as needed to reach safety.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Severe bleeding?",
+        "instruction": "Check for spurting, continuous, or heavy blood loss.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "stop_bleeding",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_112",
+            "style": "primary"
+          }
+        ]
+      },
+      "stop_bleeding": {
+        "id": "stop_bleeding",
+        "type": "action",
+        "headline": "Stop severe bleeding",
+        "instruction": "Hold firm direct pressure or apply limb tourniquet.",
+        "warning": "Do not remove original gauze pad.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_112",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for limb swelling, bleeding, or shock.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "monitor_wait",
+            "style": "primary"
+          }
+        ]
+      },
+      "monitor_wait": {
+        "id": "monitor_wait",
+        "type": "terminal",
+        "headline": "Keep still, monitor",
+        "instruction": "Check breathing, shock signs, and hand or foot circulation.",
+        "warning": "Do not move if spine or pelvic injury suspected.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Part 8: First Aid",
+      "url": "https://cpr.heart.org/en/resuscitation-science/first-aid-guidelines/first-aid",
+      "retrieved_at": "2026-11-28T14:30:32Z"
+    },
+    {
+      "name": "Wounds: Symptoms, Types, and First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/wounds",
+      "retrieved_at": "2026-11-28T14:30:32Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:30:32Z"
+}

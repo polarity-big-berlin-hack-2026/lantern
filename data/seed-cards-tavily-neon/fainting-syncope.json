@@ -1,0 +1,122 @@
+{
+  "card_id": "fainting-syncope",
+  "version": 1,
+  "title": "Fainting / Sudden Collapse (Conscious Recovery)",
+  "category": "medical_acute",
+  "severity": "moderate",
+  "summary": "Check breathing, raise legs, and call 112 for serious symptoms.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "fainting",
+    "syncope",
+    "passed out",
+    "collapse",
+    "blackout",
+    "dizzy",
+    "lightheaded"
+  ],
+  "do_not": [
+    "Do not drive to the hospital.",
+    "Do not let them stand up quickly."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_breathing",
+    "nodes": {
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Breathing normally?",
+        "instruction": "Listen for normal breathing for at least 10 seconds.",
+        "warning": "Gasping is not normal breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "lay_down",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "call_cpr": {
+        "id": "call_cpr",
+        "type": "terminal",
+        "headline": "Call 112, start CPR",
+        "instruction": "Call 112, get an AED, and start CPR.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "lay_down": {
+        "id": "lay_down",
+        "type": "action",
+        "headline": "Lay flat, raise legs",
+        "instruction": "Lay them flat on their back with raised legs.",
+        "warning": "If pregnant, place them on their side instead.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_red_flags",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_red_flags": {
+        "id": "check_red_flags",
+        "type": "question",
+        "headline": "Any danger signs?",
+        "instruction": "Check for injury, chest pain, seizure, or slow recovery.",
+        "warning": "Unconscious over 1 minute requires calling 112.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "recover_slowly",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_emergency": {
+        "id": "call_emergency",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 now and follow dispatcher advice.",
+        "warning": "Do not drive to the hospital.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "recover_slowly": {
+        "id": "recover_slowly",
+        "type": "terminal",
+        "headline": "Rise slowly, see doctor",
+        "instruction": "Help them rise slowly and see a doctor later.",
+        "warning": "Lie or sit down again if faintness returns.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Fainting - NHS",
+      "url": "https://www.nhs.uk/symptoms/fainting",
+      "retrieved_at": "2026-11-28T14:36:30Z"
+    },
+    {
+      "name": "Syncope (fainting) in children and young people :: Kingston and Richmond NHS Foundation Trust",
+      "url": "https://www.kingstonandrichmond.nhs.uk/patients-and-families/patient-leaflets/syncope-fainting-children-and-young-people",
+      "retrieved_at": "2026-11-28T14:36:30Z"
+    },
+    {
+      "name": "Sudden Cardiac Arrest: How to Respond | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/articles/sudden-cardiac-arrest-how-to-respond",
+      "retrieved_at": "2026-11-28T14:36:30Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:36:30Z"
+}

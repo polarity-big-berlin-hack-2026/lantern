@@ -1,0 +1,127 @@
+{
+  "card_id": "fracture-dislocation",
+  "version": 1,
+  "title": "Suspected Fracture or Dislocation",
+  "category": "trauma_bleeding",
+  "severity": "moderate",
+  "summary": "Control bleeding, keep the injury still, and get medical help.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "broken bone",
+    "fracture",
+    "dislocation",
+    "open fracture",
+    "deformed limb",
+    "bone break",
+    "joint out"
+  ],
+  "do_not": [
+    "Do not push bones or joints back.",
+    "Do not straighten or move the injury.",
+    "Do not apply heat to the injury."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_bleeding",
+    "nodes": {
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Check for bleeding",
+        "instruction": "Is there bleeding or bone through the skin?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "control_bleeding",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "control_bleeding": {
+        "id": "control_bleeding",
+        "type": "action",
+        "headline": "Control bleeding",
+        "instruction": "Use direct pressure to stop the bleeding.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_112",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Check severe signs",
+        "instruction": "Severe pain, deformity, spine injury, or cannot move?",
+        "warning": "Do not move head, neck, or back injuries.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "support_injury",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 and keep the injured area still.",
+        "warning": "Watch breathing and responsiveness until help arrives.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "support_injury": {
+        "id": "support_injury",
+        "type": "action",
+        "headline": "Support the injury",
+        "instruction": "Pad around the limb with cushions or clothing.",
+        "warning": "Never force or straighten the injured limb.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "go_hospital",
+            "style": "primary"
+          }
+        ]
+      },
+      "go_hospital": {
+        "id": "go_hospital",
+        "type": "terminal",
+        "headline": "Go to hospital",
+        "instruction": "Take them to hospital while supporting the injury.",
+        "warning": "A bone may be broken even if movable.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for broken bones and fractures",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/broken-bone",
+      "retrieved_at": "2026-11-28T14:24:50Z"
+    },
+    {
+      "name": "First aid for a baby or child who may have a broken bone",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/broken-bone",
+      "retrieved_at": "2026-11-28T14:24:50Z"
+    },
+    {
+      "name": "Muscle, Bone and Joint Injury | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/muscle-bone-joint-injury",
+      "retrieved_at": "2026-11-28T14:24:50Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:24:50Z"
+}

@@ -1,0 +1,116 @@
+{
+  "card_id": "snakebite-venomous",
+  "version": 1,
+  "title": "Suspected Venomous Snakebite",
+  "category": "toxicology_bites",
+  "severity": "high",
+  "summary": "Get safe, call 112, remove tight items, and keep victim still.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "snakebite",
+    "snake bite",
+    "venomous snake",
+    "venom",
+    "puncture marks",
+    "swelling",
+    "rattlesnake"
+  ],
+  "do_not": [
+    "Do not cut or suck the bite.",
+    "Do not apply a tourniquet or ice.",
+    "Do not touch or trap the snake."
+  ],
+  "decision_tree": {
+    "root_node_id": "move_away",
+    "nodes": {
+      "move_away": {
+        "id": "move_away",
+        "type": "action",
+        "headline": "Move away safely",
+        "instruction": "Move away from the snake immediately.",
+        "warning": "Never touch even a dead snake.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 for urgent medical transport immediately.",
+        "warning": "Do not drive yourself or wait for symptoms.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check breathing",
+        "instruction": "Is the person breathing normally right now?",
+        "warning": "Venom can cause paralysis that stops breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "remove_tight",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "resuscitate",
+            "style": "danger"
+          }
+        ]
+      },
+      "resuscitate": {
+        "id": "resuscitate",
+        "type": "terminal",
+        "headline": "Resuscitate now",
+        "instruction": "Keep the airway clear and resuscitate until help arrives.",
+        "options": []
+      },
+      "remove_tight": {
+        "id": "remove_tight",
+        "type": "action",
+        "headline": "Remove tight items",
+        "instruction": "Remove rings, watches, and tight items near the bite.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "keep_still",
+            "style": "primary"
+          }
+        ]
+      },
+      "keep_still": {
+        "id": "keep_still",
+        "type": "terminal",
+        "headline": "Immobilize and monitor",
+        "instruction": "Keep the person calm, completely still, and watch breathing.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Snakebite",
+      "url": "https://www.who.int/health-topics/snakebite",
+      "retrieved_at": "2026-11-28T14:51:55Z"
+    },
+    {
+      "name": "Venomous Snakes at Work | Outdoor | CDC",
+      "url": "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html",
+      "retrieved_at": "2026-11-28T14:51:55Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:51:55Z"
+}

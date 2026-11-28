@@ -1,0 +1,131 @@
+{
+  "card_id": "animal-bite-rabies-risk",
+  "version": 1,
+  "title": "Animal or Human Bite",
+  "category": "toxicology_bites",
+  "severity": "moderate",
+  "summary": "Control bleeding, wash the bite thoroughly, and seek urgent medical care.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "animal bite",
+    "human bite",
+    "dog bite",
+    "cat bite",
+    "wild animal",
+    "rabies",
+    "bite wound"
+  ],
+  "do_not": [
+    "Do not remove the first soaked dressing.",
+    "Do not drive yourself to the hospital.",
+    "Do not give aspirin to children under 16."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_bleeding",
+    "nodes": {
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Check for heavy bleeding",
+        "instruction": "Is blood flowing heavily or continuously?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "press_wound",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "wash_wound",
+            "style": "primary"
+          }
+        ]
+      },
+      "press_wound": {
+        "id": "press_wound",
+        "type": "action",
+        "headline": "Stop the bleeding",
+        "instruction": "Press a clean cloth firmly onto the wound.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_112",
+            "style": "primary"
+          }
+        ]
+      },
+      "wash_wound": {
+        "id": "wash_wound",
+        "type": "action",
+        "headline": "Wash the bite",
+        "instruction": "Flush the wound thoroughly with soap and water.",
+        "warning": "All animal and human bites infect easily.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_risk",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_risk": {
+        "id": "check_risk",
+        "type": "question",
+        "headline": "Check emergency signs",
+        "instruction": "Deep wound, puncture, or wild or stray animal?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "seek_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical care.",
+        "warning": "Rabies causes death if not treated.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "seek_care": {
+        "id": "seek_care",
+        "type": "terminal",
+        "headline": "Seek medical care",
+        "instruction": "See a doctor promptly for antibiotics and vaccines.",
+        "warning": "Go to emergency care for fever, redness, or swelling.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Animal and human bites | University Hospitals of North Midlands",
+      "url": "https://www.uhnm.nhs.uk/hospitals-and-services/accident-and-emergency-ae/patient-information/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal Bites: Symptoms and First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/animal-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal and human bites - NHS",
+      "url": "https://www.nhs.uk/conditions/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal and human bites : University College London Hospitals NHS Foundation Trust",
+      "url": "https://www.uclh.nhs.uk/patients-and-visitors/patient-information-pages/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:53:05Z"
+}

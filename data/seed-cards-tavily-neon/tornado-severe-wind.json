@@ -1,0 +1,126 @@
+{
+  "card_id": "tornado-severe-wind",
+  "version": 1,
+  "title": "Tornado or Extreme Wind Shelter",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Take shelter in a sturdy building during tornadoes or extreme winds.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "tornado",
+    "funnel cloud",
+    "high wind",
+    "extreme wind",
+    "severe storm",
+    "tornado warning",
+    "storm shelter"
+  ],
+  "do_not": [
+    "Do not stay in mobile homes or RVs.",
+    "Do not shelter under bridges, overpasses, or trees.",
+    "Do not stay near glass windows or doors."
+  ],
+  "decision_tree": {
+    "root_node_id": "in_sturdy_building",
+    "nodes": {
+      "in_sturdy_building": {
+        "id": "in_sturdy_building",
+        "type": "question",
+        "headline": "In a sturdy building?",
+        "instruction": "Are you inside a sturdy building right now?",
+        "warning": "Mobile homes and RVs are not safe.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "move_to_interior",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "can_reach_building",
+            "style": "danger"
+          }
+        ]
+      },
+      "can_reach_building": {
+        "id": "can_reach_building",
+        "type": "question",
+        "headline": "Reach sturdy shelter?",
+        "instruction": "Can you walk or drive to a sturdy building?",
+        "warning": "Never shelter under bridges, overpasses, or trees.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "move_to_interior",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "shelter_in_vehicle",
+            "style": "danger"
+          }
+        ]
+      },
+      "move_to_interior": {
+        "id": "move_to_interior",
+        "type": "action",
+        "headline": "Go to lowest room",
+        "instruction": "Go to a basement or lowest windowless interior room.",
+        "warning": "Stay away from glass windows and doors.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_inside",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_inside": {
+        "id": "stay_inside",
+        "type": "terminal",
+        "headline": "Wait for all clear",
+        "instruction": "Stay inside and monitor alerts until authorities confirm safety.",
+        "options": []
+      },
+      "shelter_in_vehicle": {
+        "id": "shelter_in_vehicle",
+        "type": "action",
+        "headline": "Shelter in vehicle",
+        "instruction": "Park vehicle, keep your seatbelt on and engine running.",
+        "warning": "Stay away from bridges, highway overpasses, and trees.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "cover_head",
+            "style": "primary"
+          }
+        ]
+      },
+      "cover_head": {
+        "id": "cover_head",
+        "type": "terminal",
+        "headline": "Protect your head",
+        "instruction": "Duck below windows, covering head with hands or jacket.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Preparing for a Tornado | Tornadoes | CDC",
+      "url": "https://www.cdc.gov/tornadoes/safety/index.html",
+      "retrieved_at": "2026-11-28T15:07:49Z"
+    },
+    {
+      "name": "Tornado Safety – What You Should Do",
+      "url": "https://www.redcross.org/about-us/news-and-events/news/follow-red-cross-safety-steps-if-severe-weather-possible.html",
+      "retrieved_at": "2026-11-28T15:07:49Z"
+    },
+    {
+      "name": "High Wind Safety | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/high-winds.html",
+      "retrieved_at": "2026-11-28T15:07:49Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:07:49Z"
+}

@@ -1,0 +1,132 @@
+{
+  "card_id": "chemical-skin-burn",
+  "version": 1,
+  "title": "Chemical Burn or Skin Contamination",
+  "category": "toxicology_bites",
+  "severity": "high",
+  "summary": "Remove contaminated clothes, brush dry chemicals, flush with water, call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "chemical burn",
+    "acid burn",
+    "bleach burn",
+    "chemical spill",
+    "skin contamination",
+    "drain cleaner",
+    "battery acid"
+  ],
+  "do_not": [
+    "Do not apply creams or other chemicals.",
+    "Do not pull stuck clothing from skin.",
+    "Do not eat, drink, or smoke."
+  ],
+  "decision_tree": {
+    "root_node_id": "move_away",
+    "nodes": {
+      "move_away": {
+        "id": "move_away",
+        "type": "action",
+        "headline": "Move to fresh air",
+        "instruction": "Leave the contaminated area immediately for fresh air.",
+        "warning": "Wear gloves to protect your hands if possible.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "remove_clothes",
+            "style": "primary"
+          }
+        ]
+      },
+      "remove_clothes": {
+        "id": "remove_clothes",
+        "type": "action",
+        "headline": "Remove contaminated clothes",
+        "instruction": "Carefully take off affected outer clothing.",
+        "warning": "Avoid pulling over head or tearing stuck clothes.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_dry_chemical",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_dry_chemical": {
+        "id": "check_dry_chemical",
+        "type": "question",
+        "headline": "Dry chemical present?",
+        "instruction": "Is there a dry or solid chemical on skin?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "brush_off",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "flush_water",
+            "style": "primary"
+          }
+        ]
+      },
+      "brush_off": {
+        "id": "brush_off",
+        "type": "action",
+        "headline": "Brush off chemical",
+        "instruction": "Gently brush dry chemical off skin using dry material.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "flush_water",
+            "style": "primary"
+          }
+        ]
+      },
+      "flush_water": {
+        "id": "flush_water",
+        "type": "action",
+        "headline": "Flush with water",
+        "instruction": "Rinse affected skin continuously with lots of running water.",
+        "warning": "Do not apply creams or other chemicals.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 for medical help and keep rinsing skin.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Acid and chemical burns - NHS",
+      "url": "https://www.nhs.uk/conditions/acid-and-chemical-burns",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "First Aid Procedures for Chemical Hazards | NIOSH | CDC",
+      "url": "https://www.cdc.gov/niosh/npg/firstaid.html",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "What to do in a chemical emergency - GOV.UK",
+      "url": "https://www.gov.uk/government/publications/chemical-emergencies-information-for-the-public/what-to-do-in-a-chemical-emergency",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "First aid for acid burns | British Red Cross",
+      "url": "https://www.redcross.org.uk/stories/health-and-social-care/first-aid/first-aid-for-acid-burns",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:50:56Z"
+}

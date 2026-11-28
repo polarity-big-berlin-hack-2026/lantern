@@ -1,0 +1,118 @@
+{
+  "card_id": "hazmat-spill-shelter-in-place",
+  "version": 1,
+  "title": "Hazardous Materials Release / Shelter-in-Place",
+  "category": "fire_hazmat_electrical",
+  "severity": "high",
+  "summary": "Move upwind from chemical releases or seal an internal room indoors.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "hazmat",
+    "chemical spill",
+    "toxic gas",
+    "shelter in place",
+    "chemical leak",
+    "poisonous vapor",
+    "evacuate upwind"
+  ],
+  "do_not": [
+    "Do not leave shelter until authorities allow.",
+    "Do not consume contaminated food or water.",
+    "Do not pull contaminated clothes over your head."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_location",
+    "nodes": {
+      "check_location": {
+        "id": "check_location",
+        "type": "question",
+        "headline": "Are you outdoors?",
+        "instruction": "Check if you are outside near the chemical release.",
+        "warning": "Some toxic chemicals have no odor.",
+        "options": [
+          {
+            "label": "Yes, outdoors",
+            "next_node_id": "move_upwind",
+            "style": "danger"
+          },
+          {
+            "label": "No, indoors",
+            "next_node_id": "seal_room",
+            "style": "primary"
+          }
+        ]
+      },
+      "move_upwind": {
+        "id": "move_upwind",
+        "type": "action",
+        "headline": "Move upwind immediately",
+        "instruction": "Move upwind immediately toward clean air and indoor shelter.",
+        "warning": "In a car, close vents and shut off AC.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "seal_room",
+            "style": "primary"
+          }
+        ]
+      },
+      "seal_room": {
+        "id": "seal_room",
+        "type": "action",
+        "headline": "Seal internal room",
+        "instruction": "Close openings, shut off ventilation, and seal all gaps.",
+        "warning": "Breathe shallowly through a cloth if vapors enter.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_symptoms",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_symptoms": {
+        "id": "check_symptoms",
+        "type": "question",
+        "headline": "Exposed to chemicals?",
+        "instruction": "Check for eye irritation, nausea, or difficulty breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "decontaminate",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "stay_sheltered",
+            "style": "primary"
+          }
+        ]
+      },
+      "decontaminate": {
+        "id": "decontaminate",
+        "type": "terminal",
+        "headline": "Decontaminate and call 112",
+        "instruction": "Remove clothes, wash with soap, flush eyes, call 112.",
+        "warning": "Cut off pullover clothes; seal items in plastic.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "stay_sheltered": {
+        "id": "stay_sheltered",
+        "type": "terminal",
+        "headline": "Stay inside safely",
+        "instruction": "Monitor local radio or TV; stay inside until cleared.",
+        "warning": "Do not go outside, even to help others.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Chemicals and Hazardous Materials Incidents | Ready.gov",
+      "url": "https://ready.gov/hazmat",
+      "retrieved_at": "2026-11-28T15:02:15Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:02:15Z"
+}

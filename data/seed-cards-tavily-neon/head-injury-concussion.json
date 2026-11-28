@@ -1,0 +1,130 @@
+{
+  "card_id": "head-injury-concussion",
+  "version": 1,
+  "title": "Head Injury & Suspected Concussion",
+  "category": "trauma_bleeding",
+  "severity": "high",
+  "summary": "Check danger signs, apply wrapped cold, and watch for worsening symptoms.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "head injury",
+    "concussion",
+    "head bump",
+    "hit head",
+    "headache",
+    "drowsy",
+    "head trauma"
+  ],
+  "do_not": [
+    "Do not place ice directly on skin.",
+    "Do not drive yourself to the hospital.",
+    "Do not play sports without medical advice."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_danger_signs",
+    "nodes": {
+      "check_danger_signs": {
+        "id": "check_danger_signs",
+        "type": "question",
+        "headline": "Check danger signs",
+        "instruction": "Check for unresponsiveness, seizures, ear fluid, or severe impact.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "rest_and_cool",
+            "style": "primary"
+          }
+        ]
+      },
+      "rest_and_cool": {
+        "id": "rest_and_cool",
+        "type": "action",
+        "headline": "Rest and cool",
+        "instruction": "Have them rest and apply a wrapped cold pack.",
+        "warning": "Never place ice directly on the skin.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_worsening",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_worsening": {
+        "id": "check_worsening",
+        "type": "question",
+        "headline": "Check for worsening",
+        "instruction": "Check for drowsiness, weakness, vision problems, or confusion.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "monitor_person",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "wait_for_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "wait_for_help": {
+        "id": "wait_for_help",
+        "type": "terminal",
+        "headline": "Stay with them",
+        "instruction": "Stay with them and watch closely until help arrives.",
+        "options": []
+      },
+      "monitor_person": {
+        "id": "monitor_person",
+        "type": "terminal",
+        "headline": "Monitor for 24 hours",
+        "instruction": "Keep an adult with them and seek medical advice.",
+        "warning": "Concussion symptoms can appear hours or days later.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "First aid for a baby or child who has a head injury",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/head-injury",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "Learn first aid for a head injury | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/head-injury",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "What to do After a Concussion | HEADS UP | CDC",
+      "url": "https://www.cdc.gov/heads-up/guidelines/recovery-from-concussion.html",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "Head injury and concussion - NHS",
+      "url": "https://www.nhs.uk/conditions/head-injury-and-concussion",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:21:09Z"
+}

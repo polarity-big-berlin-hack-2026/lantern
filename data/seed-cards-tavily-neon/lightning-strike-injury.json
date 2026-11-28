@@ -1,0 +1,131 @@
+{
+  "card_id": "lightning-strike-injury",
+  "version": 1,
+  "title": "Lightning Strike",
+  "category": "environmental_exposure",
+  "severity": "critical",
+  "summary": "Victim is safe to touch; call 112, shelter, and check pulse.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "lightning",
+    "lightning strike",
+    "thunderstorm",
+    "electrocution",
+    "cpr",
+    "cardiac arrest",
+    "burns"
+  ],
+  "do_not": [
+    "Do not stay outdoors during a storm.",
+    "Do not use corded or charging phones.",
+    "Do not shelter under trees."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_help",
+    "nodes": {
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 immediately",
+        "instruction": "Call 112 with an unplugged mobile or cordless phone.",
+        "warning": "Do not use corded or plugged-in phones.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_shelter",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_shelter": {
+        "id": "check_shelter",
+        "type": "question",
+        "headline": "Are you outside?",
+        "instruction": "Check if you are outside during a storm.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "move_shelter",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_pulse",
+            "style": "primary"
+          }
+        ]
+      },
+      "move_shelter": {
+        "id": "move_shelter",
+        "type": "action",
+        "headline": "Move to shelter",
+        "instruction": "Move victim into an enclosed building or vehicle.",
+        "warning": "Stay away from trees and open structures.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_pulse",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_pulse": {
+        "id": "check_pulse",
+        "type": "question",
+        "headline": "Check for pulse",
+        "instruction": "Safe to touch; check the victim for a pulse.",
+        "options": [
+          {
+            "label": "Has pulse",
+            "next_node_id": "give_care",
+            "style": "primary"
+          },
+          {
+            "label": "No pulse",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR now",
+        "instruction": "Perform CPR and follow AED instructions if available.",
+        "options": []
+      },
+      "give_care": {
+        "id": "give_care",
+        "type": "terminal",
+        "headline": "Give first aid",
+        "instruction": "Check for burns or fractures and give first aid.",
+        "warning": "Stay sheltered 30 minutes after the last thunder.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Safety Guidelines: Lightning | Lightning | CDC",
+      "url": "https://www.cdc.gov/lightning/safety/index.html",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    },
+    {
+      "name": "Frequently Asked Questions About Lightning | Lightning | CDC",
+      "url": "https://www.cdc.gov/lightning/faq/index.html",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    },
+    {
+      "name": "HAZARD HAZARD ALERT ALERT",
+      "url": "https://stacks.cdc.gov/view/cdc/85501/cdc_85501_DS1.pdf",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    },
+    {
+      "name": "Lightning Strike Injury - American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/lightning-strike-injury",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:43:41Z"
+}

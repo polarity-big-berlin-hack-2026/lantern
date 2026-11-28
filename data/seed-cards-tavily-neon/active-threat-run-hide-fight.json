@@ -1,0 +1,138 @@
+{
+  "card_id": "active-threat-run-hide-fight",
+  "version": 1,
+  "title": "Active Violent Threat (Run, Hide, Fight)",
+  "category": "safety_crisis",
+  "severity": "critical",
+  "summary": "Escape if safe, hide quietly, or fight as a last resort.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "active shooter",
+    "gunman",
+    "attacker",
+    "violent threat",
+    "shooting",
+    "run hide fight",
+    "lockdown"
+  ],
+  "do_not": [
+    "Do not hide in groups.",
+    "Do not film the incident.",
+    "Do not make sudden movements toward police."
+  ],
+  "decision_tree": {
+    "root_node_id": "can_escape",
+    "nodes": {
+      "can_escape": {
+        "id": "can_escape",
+        "type": "question",
+        "headline": "Can you escape?",
+        "instruction": "Check for a safe route away from danger.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "run_away",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "can_hide",
+            "style": "danger"
+          }
+        ]
+      },
+      "run_away": {
+        "id": "run_away",
+        "type": "action",
+        "headline": "Run away now",
+        "instruction": "Leave belongings behind and escape immediately.",
+        "warning": "Do not let others slow you down.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "can_hide": {
+        "id": "can_hide",
+        "type": "question",
+        "headline": "Can you hide?",
+        "instruction": "Check if you can hide out of view.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "hide_quietly",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "fight_back",
+            "style": "danger"
+          }
+        ]
+      },
+      "hide_quietly": {
+        "id": "hide_quietly",
+        "type": "action",
+        "headline": "Hide and lock",
+        "instruction": "Lock and block doors and stay completely quiet.",
+        "warning": "Silence phone, turn off vibrate, and stay hidden.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "fight_back": {
+        "id": "fight_back",
+        "type": "action",
+        "headline": "Fight as last resort",
+        "instruction": "Act aggressively using nearby objects to disarm attacker.",
+        "warning": "Fight only when in immediate danger.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "terminal",
+        "headline": "Call 112 safely",
+        "instruction": "Call 112 when safe and report attacker location.",
+        "warning": "Keep hands empty and visible when police arrive.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "BE PREPARED FOR AN ACTIVE SHOOTER - Ready.gov",
+      "url": "https://www.ready.gov/sites/default/files/2022-08/ready-gov_active-shooter_hazard-info-sheet.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "Be Prepared for Any Hazard - Ready.gov",
+      "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "How to Respond When an Active Shooter Is in Your Vicinity",
+      "url": "https://www.dhs.gov/xlibrary/assets/active_shooter_poster.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "[Withdrawn] Marauding Terrorist Attack (MTA): RUN. HIDE. TELL. - GOV.UK",
+      "url": "https://www.gov.uk/government/publications/crowded-places-guidance/marauding-terrorist-attack-mta-run-hide-tell",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:14:59Z"
+}

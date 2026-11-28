@@ -1,0 +1,119 @@
+{
+  "card_id": "diabetic-hypoglycemia",
+  "version": 1,
+  "title": "Diabetic Emergency (Low Blood Sugar)",
+  "category": "medical_acute",
+  "severity": "high",
+  "summary": "Give quick sugar if awake, or call 112 if unresponsive.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "diabetes",
+    "low blood sugar",
+    "hypoglycemia",
+    "hypo",
+    "shaky",
+    "confused",
+    "fainting"
+  ],
+  "do_not": [
+    "Do not give food or drink if unconscious.",
+    "Do not give diet drinks."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_awake",
+    "nodes": {
+      "check_awake": {
+        "id": "check_awake",
+        "type": "question",
+        "headline": "Check responsiveness",
+        "instruction": "Are they awake and able to swallow safely?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "give_sugar",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "recovery_position",
+            "style": "danger"
+          }
+        ]
+      },
+      "give_sugar": {
+        "id": "give_sugar",
+        "type": "action",
+        "headline": "Give quick sugar",
+        "instruction": "Give fruit juice, sugary drink, sweets, or glucose tablets.",
+        "warning": "Do not give diet drinks.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_improvement",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_improvement": {
+        "id": "check_improvement",
+        "type": "question",
+        "headline": "Check for improvement",
+        "instruction": "Do their symptoms start to improve?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "give_more_food",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_help",
+            "style": "danger"
+          }
+        ]
+      },
+      "recovery_position": {
+        "id": "recovery_position",
+        "type": "action",
+        "headline": "Use recovery position",
+        "instruction": "Place them in the recovery position.",
+        "warning": "Do not give food or drink.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately and stay with them.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "give_more_food": {
+        "id": "give_more_food",
+        "type": "terminal",
+        "headline": "Give more food",
+        "instruction": "Give more food and stay until fully recovered.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn diabetic emergency first aid | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/diabetic-emergency",
+      "retrieved_at": "2026-11-28T14:35:06Z"
+    },
+    {
+      "name": "Low blood sugar (hypoglycaemia) - NHS",
+      "url": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia",
+      "retrieved_at": "2026-11-28T14:35:06Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:35:06Z"
+}

@@ -1,0 +1,132 @@
+{
+  "card_id": "opioid-overdose-naloxone",
+  "version": 1,
+  "title": "Suspected Opioid Overdose (Naloxone / Narcan)",
+  "category": "toxicology_bites",
+  "severity": "critical",
+  "summary": "Unresponsive with slow breathing: call 112, give naloxone, and support breathing.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "opioid overdose",
+    "naloxone",
+    "narcan",
+    "fentanyl",
+    "heroin",
+    "pinpoint pupils",
+    "slow breathing"
+  ],
+  "do_not": [
+    "Do not leave the person alone.",
+    "Do not prime nasal spray before use.",
+    "Do not skip 112 if naloxone works."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_help",
+    "nodes": {
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 on speaker and report suspected opioid overdose.",
+        "warning": "Check scene safety; stay back if unsafe.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "have_naloxone",
+            "style": "primary"
+          }
+        ]
+      },
+      "have_naloxone": {
+        "id": "have_naloxone",
+        "type": "question",
+        "headline": "Have naloxone?",
+        "instruction": "Is naloxone nasal spray or injectable medication available?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "give_naloxone",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_breathing",
+            "style": "danger"
+          }
+        ]
+      },
+      "give_naloxone": {
+        "id": "give_naloxone",
+        "type": "action",
+        "headline": "Give naloxone",
+        "instruction": "Give one dose into one nostril or muscle.",
+        "warning": "Wait 2-3 minutes before giving a second dose.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Breathing normally?",
+        "instruction": "Shout, tap firmly, and check for normal breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "recovery_position",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR",
+        "instruction": "Begin CPR or rescue breathing and follow 112 guidance.",
+        "warning": "Use an AED if available; stay until help arrives.",
+        "options": []
+      },
+      "recovery_position": {
+        "id": "recovery_position",
+        "type": "terminal",
+        "headline": "Place on side",
+        "instruction": "Lay on their side and stay until help arrives.",
+        "warning": "Keep them awake and watch their breathing.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "5 Things to Know About Naloxone | Overdose Prevention | CDC",
+      "url": "https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "[PDF] Opioid-Associated Emergency for Healthcare Providers Algorithm",
+      "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/Algorithms/AlgorithmOpioidHC_Provider_200615.pdf",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "What to Do If You Think Someone Is Overdosing | Stop Overdose | CDC",
+      "url": "https://www.cdc.gov/stop-overdose/response/index.html",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "How to Use Naloxone During a Suspected Opioid Overdose",
+      "url": "https://www.redcross.org/take-a-class/resources/articles/how-to-use-naloxone",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:47:36Z"
+}

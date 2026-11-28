@@ -1,0 +1,126 @@
+{
+  "card_id": "carbon-monoxide-poisoning",
+  "version": 1,
+  "title": "Carbon Monoxide / Toxic Gas Exposure",
+  "category": "toxicology_bites",
+  "severity": "critical",
+  "summary": "Evacuate for CO alarms or headache, dizziness, nausea, and confusion.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "carbon monoxide",
+    "co alarm",
+    "gas leak",
+    "fumes",
+    "headache",
+    "dizziness",
+    "poisonous gas"
+  ],
+  "do_not": [
+    "Do not return inside until told safe.",
+    "Do not drive yourself to the hospital.",
+    "Do not use grills or generators indoors."
+  ],
+  "decision_tree": {
+    "root_node_id": "evacuate",
+    "nodes": {
+      "evacuate": {
+        "id": "evacuate",
+        "type": "action",
+        "headline": "Leave immediately",
+        "instruction": "Move everyone and pets outside right away.",
+        "warning": "Gas is invisible and has no smell.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Check danger signs",
+        "instruction": "Unconscious, confused, weak, chest pain, or breathing trouble?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_alarm",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_alarm": {
+        "id": "check_alarm",
+        "type": "question",
+        "headline": "Check CO alarm",
+        "instruction": "Did a carbon monoxide alarm or detector sound?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "get_medical_check",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112",
+        "instruction": "Call 112 from outside for emergency responders.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "wait_outside",
+            "style": "primary"
+          }
+        ]
+      },
+      "wait_outside": {
+        "id": "wait_outside",
+        "type": "terminal",
+        "headline": "Stay outside",
+        "instruction": "Stay outdoors until responders confirm the building is safe.",
+        "warning": "Do not drive yourself to the hospital.",
+        "options": []
+      },
+      "get_medical_check": {
+        "id": "get_medical_check",
+        "type": "terminal",
+        "headline": "Get checked now",
+        "instruction": "Get medical advice and blood test within 4 hours.",
+        "warning": "Do not return inside or drive yourself.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Carbon monoxide Incident management - GOV.UK",
+      "url": "https://assets.publishing.service.gov.uk/media/628ba5ba8fa8f5561d40d588/UKHSA-incident-management-carbon-monoxide.pdf",
+      "retrieved_at": "2026-11-28T14:49:49Z"
+    },
+    {
+      "name": "Carbon monoxide poisoning - NHS",
+      "url": "https://www.nhs.uk/conditions/carbon-monoxide-poisoning",
+      "retrieved_at": "2026-11-28T14:49:49Z"
+    },
+    {
+      "name": "Carbon Monoxide Poisoning Safety Tips | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/carbon-monoxide-poisoning.html",
+      "retrieved_at": "2026-11-28T14:49:49Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:49:49Z"
+}

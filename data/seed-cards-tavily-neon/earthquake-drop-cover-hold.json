@@ -1,0 +1,126 @@
+{
+  "card_id": "earthquake-drop-cover-hold",
+  "version": 1,
+  "title": "Earthquake (During & Immediate Aftermath)",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Drop, cover, hold during shaking, then reach a clear area.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "earthquake",
+    "shaking",
+    "tremor",
+    "aftershock",
+    "debris",
+    "trapped",
+    "tsunami"
+  ],
+  "do_not": [
+    "Do not run outside during shaking.",
+    "Do not use elevators.",
+    "Do not rush for doorways."
+  ],
+  "decision_tree": {
+    "root_node_id": "location_check",
+    "nodes": {
+      "location_check": {
+        "id": "location_check",
+        "type": "question",
+        "headline": "Are you indoors?",
+        "instruction": "Check if you are inside a building.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "drop_cover_hold",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "stay_outdoors",
+            "style": "secondary"
+          }
+        ]
+      },
+      "drop_cover_hold": {
+        "id": "drop_cover_hold",
+        "type": "action",
+        "headline": "Drop, cover, hold",
+        "instruction": "Drop, cover under sturdy table, hold until shaking stops.",
+        "warning": "Stay inside away from windows and doorways.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "trapped_check",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_outdoors": {
+        "id": "stay_outdoors",
+        "type": "action",
+        "headline": "Move to open",
+        "instruction": "Move away from buildings and power lines, drop low.",
+        "warning": "Stay outside away from outer walls until shaking stops.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "post_quake_safety",
+            "style": "primary"
+          }
+        ]
+      },
+      "trapped_check": {
+        "id": "trapped_check",
+        "type": "question",
+        "headline": "Are you trapped?",
+        "instruction": "After shaking stops, check if you can exit safely.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "signal_for_help",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "post_quake_safety",
+            "style": "primary"
+          }
+        ]
+      },
+      "signal_for_help": {
+        "id": "signal_for_help",
+        "type": "terminal",
+        "headline": "Signal for rescue",
+        "instruction": "Stay calm, tap hard or metal parts, call 112.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "post_quake_safety": {
+        "id": "post_quake_safety",
+        "type": "terminal",
+        "headline": "Reach clear area",
+        "instruction": "Reach a clear area, wear sturdy shoes, expect aftershocks.",
+        "warning": "Near shore after 20 seconds shaking, reach high ground.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Safety Guidelines: During an Earthquake | Earthquakes | CDC",
+      "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html",
+      "retrieved_at": "2026-11-28T15:03:44Z"
+    },
+    {
+      "name": "Earthquakes | Ready.gov",
+      "url": "https://www.ready.gov/earthquakes",
+      "retrieved_at": "2026-11-28T15:03:44Z"
+    },
+    {
+      "name": "Earthquake Safety | Earthquake Preparedness | Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html",
+      "retrieved_at": "2026-11-28T15:03:44Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:03:44Z"
+}

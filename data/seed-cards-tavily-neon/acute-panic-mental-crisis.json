@@ -1,0 +1,119 @@
+{
+  "card_id": "acute-panic-mental-crisis",
+  "version": 1,
+  "title": "Acute Panic Attack or Suicide Crisis",
+  "category": "safety_crisis",
+  "severity": "high",
+  "summary": "Check harm risk, call 112 for danger, or offer support.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "panic attack",
+    "suicide",
+    "self-harm",
+    "anxiety",
+    "mental crisis",
+    "distress",
+    "despair"
+  ],
+  "do_not": [
+    "Do not pressure them to talk.",
+    "Do not force help if unwanted.",
+    "Do not ask them to analyze events."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_harm",
+    "nodes": {
+      "check_harm": {
+        "id": "check_harm",
+        "type": "question",
+        "headline": "Check harm risk",
+        "instruction": "Are they suicidal or likely to hurt anyone?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "find_safe_space",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_emergency": {
+        "id": "call_emergency",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for urgent emergency support.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "protect_safety",
+            "style": "primary"
+          }
+        ]
+      },
+      "protect_safety": {
+        "id": "protect_safety",
+        "type": "terminal",
+        "headline": "Protect from harm",
+        "instruction": "Protect them from further harm while keeping yourself safe.",
+        "options": []
+      },
+      "find_safe_space": {
+        "id": "find_safe_space",
+        "type": "action",
+        "headline": "Move to safety",
+        "instruction": "Move to a safe, private place if possible.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "calm_and_listen",
+            "style": "primary"
+          }
+        ]
+      },
+      "calm_and_listen": {
+        "id": "calm_and_listen",
+        "type": "action",
+        "headline": "Comfort the person",
+        "instruction": "Reassure them panic is not dangerous and listen calmly.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "connect_support",
+            "style": "primary"
+          }
+        ]
+      },
+      "connect_support": {
+        "id": "connect_support",
+        "type": "terminal",
+        "headline": "Connect to support",
+        "instruction": "Connect them with loved ones and medical care.",
+        "warning": "Panic symptoms can mimic heart or other medical problems.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "How do I deal with panic? | NHS inform",
+      "url": "https://www.moodjuice.scot.nhs.uk/panic.asp",
+      "retrieved_at": "2026-11-28T15:16:05Z"
+    },
+    {
+      "name": "Psychological First Aid",
+      "url": "https://cdn.who.int/media/docs/default-source/mental-health/mental-health-in-emergencies/psychological_guide_facilitators_slideshow.pdf?sfvrsn=2870aaa8_1",
+      "retrieved_at": "2026-11-28T15:16:05Z"
+    },
+    {
+      "name": "Panic :: Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust",
+      "url": "https://selfhelp.cntw.nhs.uk/self-help-guides/panic/print/580",
+      "retrieved_at": "2026-11-28T15:16:05Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:16:05Z"
+}

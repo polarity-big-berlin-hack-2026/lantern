@@ -1,0 +1,141 @@
+{
+  "card_id": "cpr-child-infant",
+  "version": 1,
+  "title": "Unresponsive Child or Infant (Pediatric CPR)",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Check responsiveness and breathing, call 112, and start pediatric CPR cycles immediately.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "baby cpr",
+    "child cpr",
+    "unresponsive child",
+    "infant not breathing",
+    "pediatric cpr",
+    "rescue breaths",
+    "chest compressions"
+  ],
+  "do_not": [
+    "Do not mistake occasional gasps for normal breathing.",
+    "Do not press soft tissue under the chin.",
+    "Do not poke fingers or objects into the mouth."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_response",
+    "nodes": {
+      "check_response": {
+        "id": "check_response",
+        "type": "question",
+        "headline": "Check responsiveness",
+        "instruction": "Ensure safety, then tap gently and ask loudly.",
+        "options": [
+          {
+            "label": "Responds",
+            "next_node_id": "monitor_responsive",
+            "style": "primary"
+          },
+          {
+            "label": "No response",
+            "next_node_id": "check_breathing",
+            "style": "danger"
+          }
+        ]
+      },
+      "monitor_responsive": {
+        "id": "monitor_responsive",
+        "type": "terminal",
+        "headline": "Monitor closely",
+        "instruction": "Check their condition and call 112 if needed."
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check breathing",
+        "instruction": "Open airway and check breathing up to 10 seconds.",
+        "warning": "Occasional gasps are not normal breathing.",
+        "options": [
+          {
+            "label": "Breathing normally",
+            "next_node_id": "breathing_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "Not breathing",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "breathing_monitor": {
+        "id": "breathing_monitor",
+        "type": "terminal",
+        "headline": "Monitor breathing",
+        "instruction": "Turn onto side, call 112, and monitor breathing.",
+        "warning": "Do not leave the child unless necessary."
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately or tell someone to call.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "give_compressions",
+            "style": "primary"
+          }
+        ]
+      },
+      "give_compressions": {
+        "id": "give_compressions",
+        "type": "action",
+        "headline": "Give 30 compressions",
+        "instruction": "Push hard and fast 30 times in chest center.",
+        "warning": "Place on a firm, flat surface first.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "give_breaths",
+            "style": "primary"
+          }
+        ]
+      },
+      "give_breaths": {
+        "id": "give_breaths",
+        "type": "action",
+        "headline": "Give 2 breaths",
+        "instruction": "Blow 2 breaths for 1 second until chest rises.",
+        "warning": "If chest fails to rise, retilt head gently.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "continue_cpr",
+            "style": "primary"
+          }
+        ]
+      },
+      "continue_cpr": {
+        "id": "continue_cpr",
+        "type": "terminal",
+        "headline": "Continue CPR cycles",
+        "instruction": "Repeat 30 compressions and 2 breaths until help arrives.",
+        "warning": "Stop only if breathing returns or help takes over."
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Pediatric First Aid/CPR/AED",
+      "url": "https://www.redcross.org/content/dam/redcross/atg/PDFs/Take_a_Class/Pediatric_Ready_Reference2.pdf"
+    },
+    {
+      "name": "First aid for a child who is unresponsive and not breathing",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/unresponsive-not-breathing-child"
+    },
+    {
+      "name": "How to resuscitate a child - NHS",
+      "url": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child"
+    }
+  ],
+  "updated_at": "2026-11-28T14:06:14Z"
+}

@@ -1,0 +1,121 @@
+{
+  "card_id": "seizure-first-aid",
+  "version": 1,
+  "title": "Seizure / Convulsions",
+  "category": "medical_acute",
+  "severity": "high",
+  "summary": "Clear hazards, protect head, time seizure, and stay until alert.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "seizure",
+    "convulsions",
+    "epilepsy",
+    "fit",
+    "shaking",
+    "jerking",
+    "collapsed"
+  ],
+  "do_not": [
+    "Do not hold the person down.",
+    "Do not put anything in their mouth.",
+    "Do not give food or water until alert."
+  ],
+  "decision_tree": {
+    "root_node_id": "protect_person",
+    "nodes": {
+      "protect_person": {
+        "id": "protect_person",
+        "type": "action",
+        "headline": "Protect the person",
+        "instruction": "Clear nearby objects and cushion their head.",
+        "warning": "Do not restrain them. Put nothing in mouth.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "time_seizure",
+            "style": "primary"
+          }
+        ]
+      },
+      "time_seizure": {
+        "id": "time_seizure",
+        "type": "action",
+        "headline": "Time the seizure",
+        "instruction": "Note the start time and stay beside them.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_emergency",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_emergency": {
+        "id": "check_emergency",
+        "type": "question",
+        "headline": "Any emergency signs?",
+        "instruction": "Over 5 minutes, first seizure, injured, or breathing trouble?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "turn_on_side",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately and stay with the person.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "turn_on_side",
+            "style": "primary"
+          }
+        ]
+      },
+      "turn_on_side": {
+        "id": "turn_on_side",
+        "type": "action",
+        "headline": "Turn onto side",
+        "instruction": "Gently roll them onto one side to protect breathing.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_calm",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_calm": {
+        "id": "stay_calm",
+        "type": "terminal",
+        "headline": "Stay until alert",
+        "instruction": "Stay and comfort them until they are fully alert.",
+        "warning": "Do not give food or water until alert.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for a seizure | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/seizures",
+      "retrieved_at": "2026-11-28T14:34:09Z"
+    },
+    {
+      "name": "First Aid for Seizures | Epilepsy | CDC",
+      "url": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+      "retrieved_at": "2026-11-28T14:34:09Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:34:09Z"
+}

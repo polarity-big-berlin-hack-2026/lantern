@@ -1,0 +1,130 @@
+{
+  "card_id": "asthma-severe-breathing",
+  "version": 1,
+  "title": "Severe Asthma Attack / Respiratory Distress",
+  "category": "cardiac_respiratory",
+  "severity": "high",
+  "summary": "Sit upright, give reliever inhaler, and call 112 for severe attacks.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "asthma",
+    "wheezing",
+    "inhaler",
+    "breathing",
+    "breathlessness",
+    "chest tightness",
+    "coughing"
+  ],
+  "do_not": [
+    "Do not leave the person alone.",
+    "Do not delay calling 112 if worsening."
+  ],
+  "decision_tree": {
+    "root_node_id": "sit_upright",
+    "nodes": {
+      "sit_upright": {
+        "id": "sit_upright",
+        "type": "action",
+        "headline": "Sit them upright",
+        "instruction": "Help them sit upright and keep them calm.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "has_inhaler",
+            "style": "primary"
+          }
+        ]
+      },
+      "has_inhaler": {
+        "id": "has_inhaler",
+        "type": "question",
+        "headline": "Have reliever inhaler?",
+        "instruction": "Check if they have their reliever inhaler.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "give_inhaler",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "give_inhaler": {
+        "id": "give_inhaler",
+        "type": "action",
+        "headline": "Give reliever inhaler",
+        "instruction": "Give puffs every 30-60 seconds, max 10 puffs.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_symptoms",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_symptoms": {
+        "id": "check_symptoms",
+        "type": "question",
+        "headline": "Breathing improving?",
+        "instruction": "Check if breathing eases and they can speak.",
+        "warning": "First attack, exhaustion, or worsening need urgent help.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "stay_and_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "No or worse",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for an ambulance.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_and_monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_and_monitor": {
+        "id": "stay_and_monitor",
+        "type": "terminal",
+        "headline": "Stay and monitor",
+        "instruction": "Stay with them and watch their breathing closely.",
+        "warning": "Do not leave them alone.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for an asthma attack | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/asthma-attack",
+      "retrieved_at": "2026-11-28T14:15:36Z"
+    },
+    {
+      "name": "First aid for a child who is having an asthma attack",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/asthma-attack",
+      "retrieved_at": "2026-11-28T14:15:36Z"
+    },
+    {
+      "name": "Asthma advice A&E leaflet - University Hospitals Sussex NHS Foundation Trust",
+      "url": "https://www.uhsussex.nhs.uk/resources/asthma-advice-for-patients-seen-in-the-emergency-department",
+      "retrieved_at": "2026-11-28T14:15:36Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:15:36Z"
+}

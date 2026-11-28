@@ -1,0 +1,119 @@
+{
+  "card_id": "recovery-position-unconscious",
+  "version": 1,
+  "title": "Unconscious but Breathing (Recovery Position)",
+  "category": "cardiac_respiratory",
+  "severity": "high",
+  "summary": "Place an unresponsive, breathing person on their side and call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "unconscious",
+    "unresponsive",
+    "recovery position",
+    "collapsed",
+    "fainted",
+    "breathing",
+    "airway"
+  ],
+  "do_not": [
+    "Do not search pockets for small items.",
+    "Do not treat gasping as normal breathing."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_breathing",
+    "nodes": {
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check normal breathing",
+        "instruction": "Tilt head back; look, listen, and feel for breaths.",
+        "warning": "Treat noisy, irregular, or gasping breaths as not breathing.",
+        "options": [
+          {
+            "label": "Breathing normally",
+            "next_node_id": "position_limbs",
+            "style": "primary"
+          },
+          {
+            "label": "Not breathing",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Call 112, start CPR",
+        "instruction": "Call 112 immediately and start CPR right away.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "position_limbs": {
+        "id": "position_limbs",
+        "type": "action",
+        "headline": "Position their arms",
+        "instruction": "Place near arm out, far hand against near cheek.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "roll_on_side",
+            "style": "primary"
+          }
+        ]
+      },
+      "roll_on_side": {
+        "id": "roll_on_side",
+        "type": "action",
+        "headline": "Roll onto side",
+        "instruction": "Bend far knee; pull leg to roll onto side.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "open_airway",
+            "style": "primary"
+          }
+        ]
+      },
+      "open_airway": {
+        "id": "open_airway",
+        "type": "action",
+        "headline": "Keep airway open",
+        "instruction": "Tilt head back and lift chin to open airway.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_and_monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_and_monitor": {
+        "id": "call_and_monitor",
+        "type": "terminal",
+        "headline": "Call 112 and monitor",
+        "instruction": "Call 112 and monitor breathing until help arrives.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for someone unresponsive and breathing",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/unresponsive-and-breathing",
+      "retrieved_at": "2026-11-28T14:17:03Z"
+    },
+    {
+      "name": "NHS 111 Wales - Health A-Z : First aid",
+      "url": "https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid",
+      "retrieved_at": "2026-11-28T14:17:03Z"
+    },
+    {
+      "name": "How to Put Someone in the Recovery Position | St John Ambulance",
+      "url": "https://www.nhs.uk/tests-and-treatments/first-aid/recovery-position",
+      "retrieved_at": "2026-11-28T14:17:03Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:17:03Z"
+}

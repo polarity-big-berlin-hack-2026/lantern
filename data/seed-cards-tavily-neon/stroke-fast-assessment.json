@@ -1,0 +1,124 @@
+{
+  "card_id": "stroke-fast-assessment",
+  "version": 1,
+  "title": "Suspected Stroke (FAST)",
+  "category": "medical_acute",
+  "severity": "critical",
+  "summary": "Check face, arms, and speech for stroke and call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "stroke",
+    "fast",
+    "face drooping",
+    "arm weakness",
+    "slurred speech",
+    "numbness",
+    "sudden confusion"
+  ],
+  "do_not": [
+    "Do not delay calling 112.",
+    "Do not wait if symptoms disappear."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_face",
+    "nodes": {
+      "check_face": {
+        "id": "check_face",
+        "type": "question",
+        "headline": "Check their face",
+        "instruction": "Ask them to smile and look for drooping.",
+        "options": [
+          {
+            "label": "Drooping or numb",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "Normal smile",
+            "next_node_id": "check_arms",
+            "style": "secondary"
+          }
+        ]
+      },
+      "check_arms": {
+        "id": "check_arms",
+        "type": "question",
+        "headline": "Check their arms",
+        "instruction": "Ask them to raise both arms.",
+        "options": [
+          {
+            "label": "One drifts down",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "Both stay up",
+            "next_node_id": "check_speech",
+            "style": "secondary"
+          }
+        ]
+      },
+      "check_speech": {
+        "id": "check_speech",
+        "type": "question",
+        "headline": "Check their speech",
+        "instruction": "Ask them to repeat a simple sentence.",
+        "options": [
+          {
+            "label": "Slurred or unclear",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "Speech is clear",
+            "next_node_id": "other_signs",
+            "style": "secondary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency hospital care.",
+        "warning": "Call even if symptoms go away.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "reassure_wait",
+            "style": "primary"
+          }
+        ]
+      },
+      "reassure_wait": {
+        "id": "reassure_wait",
+        "type": "terminal",
+        "headline": "Reassure while waiting",
+        "instruction": "Stay calm and reassure them until emergency help arrives.",
+        "options": []
+      },
+      "other_signs": {
+        "id": "other_signs",
+        "type": "terminal",
+        "headline": "Check other signs",
+        "instruction": "Look for sudden confusion, vision loss, numbness, or headache.",
+        "warning": "Get urgent medical help if any sign appears.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for a stroke | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/stroke",
+      "retrieved_at": "2026-11-28T14:33:05Z"
+    },
+    {
+      "name": "[PDF] SPOT A STROKE F.A.S.T.",
+      "url": "https://www.heart.org/-/media/Stroke-Files/FAST-Resources/ucm_467905.pdf",
+      "retrieved_at": "2026-11-28T14:33:05Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:33:05Z"
+}

@@ -1,0 +1,131 @@
+{
+  "card_id": "gas-leak-explosion-risk",
+  "version": 1,
+  "title": "Natural Gas / Propane Leak",
+  "category": "fire_hazmat_electrical",
+  "severity": "high",
+  "summary": "Smell gas or hear hissing: get far away, then call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "gas leak",
+    "propane leak",
+    "natural gas",
+    "gas odor",
+    "hissing noise",
+    "gas explosion",
+    "propane tank"
+  ],
+  "do_not": [
+    "Do not use open flames or candles.",
+    "Do not linger near the leak area.",
+    "Do not enter buildings to control utilities."
+  ],
+  "decision_tree": {
+    "root_node_id": "are_you_clear",
+    "nodes": {
+      "are_you_clear": {
+        "id": "are_you_clear",
+        "type": "question",
+        "headline": "Are you clear?",
+        "instruction": "Are you well away from the property and buildings?",
+        "warning": "Gas leaks can explode suddenly without warning.",
+        "options": [
+          {
+            "label": "No",
+            "next_node_id": "leave_now",
+            "style": "danger"
+          },
+          {
+            "label": "Yes",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "leave_now": {
+        "id": "leave_now",
+        "type": "action",
+        "headline": "Leave immediately",
+        "instruction": "Exit now and move far away from nearby buildings.",
+        "warning": "Explosion debris can strike people outside nearby.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Once safely away, call 112 to report the leak.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "propane_check",
+            "style": "primary"
+          }
+        ]
+      },
+      "propane_check": {
+        "id": "propane_check",
+        "type": "question",
+        "headline": "Propane tank leak?",
+        "instruction": "Is a propane tank or propane system leaking?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_supplier",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "stay_clear",
+            "style": "secondary"
+          }
+        ]
+      },
+      "call_supplier": {
+        "id": "call_supplier",
+        "type": "action",
+        "headline": "Call propane supplier",
+        "instruction": "Call the propane supplier emergency line from safety.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_clear",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_clear": {
+        "id": "stay_clear",
+        "type": "terminal",
+        "headline": "Stay far away",
+        "instruction": "Obey fire and police orders and stay out.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Checking Your Home After A Fire | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire/checking-home-after-fire.html",
+      "retrieved_at": "2026-11-28T15:00:53Z"
+    },
+    {
+      "name": "[PDF] Volunteer Firefighter Dies when Propane from an Underground ...",
+      "url": "https://www.cdc.gov/niosh/firefighters/programs/pdfs/face202401.pdf",
+      "retrieved_at": "2026-11-28T15:00:53Z"
+    },
+    {
+      "name": "One Fire Fighter Dies and Another Injured in Natural Gas Line Explosion",
+      "url": "https://stacks.cdc.gov/view/cdc/163336/cdc_163336_DS1.pdf",
+      "retrieved_at": "2026-11-28T15:00:53Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:00:53Z"
+}

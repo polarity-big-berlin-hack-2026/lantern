@@ -1,0 +1,119 @@
+{
+  "card_id": "amputation-first-aid",
+  "version": 1,
+  "title": "Traumatic Amputation",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Control severe amputation bleeding immediately with pressure or a tourniquet.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "amputation",
+    "severed limb",
+    "cut off",
+    "heavy bleeding",
+    "tourniquet",
+    "spurting blood",
+    "trauma"
+  ],
+  "do_not": [
+    "Do not give anything by mouth.",
+    "Do not delay getting medical transport."
+  ],
+  "decision_tree": {
+    "root_node_id": "direct_pressure",
+    "nodes": {
+      "direct_pressure": {
+        "id": "direct_pressure",
+        "type": "action",
+        "headline": "Apply direct pressure",
+        "instruction": "Press directly on the bleeding wound.",
+        "warning": "Severe blood loss kills in less than 5 minutes.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Still bleeding heavily?",
+        "instruction": "Look for spurting, spraying, or rapidly pooling blood.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "apply_tourniquet",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "apply_tourniquet": {
+        "id": "apply_tourniquet",
+        "type": "action",
+        "headline": "Apply a tourniquet",
+        "instruction": "Place a tourniquet on the amputated arm or leg.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 to arrange urgent emergency transport.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "lay_down",
+            "style": "primary"
+          }
+        ]
+      },
+      "lay_down": {
+        "id": "lay_down",
+        "type": "action",
+        "headline": "Lay person down",
+        "instruction": "Lay the injured person flat to support circulation.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "keep_warm",
+            "style": "primary"
+          }
+        ]
+      },
+      "keep_warm": {
+        "id": "keep_warm",
+        "type": "terminal",
+        "headline": "Cover the person",
+        "instruction": "Cover them quickly to prevent low body temperature.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Community First Aid Response Pocket Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf",
+      "retrieved_at": "2026-11-28T14:20:03Z"
+    },
+    {
+      "name": "First Aid for Severe Trauma (FAST) Training | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-training/first-aid-classes/fast-training",
+      "retrieved_at": "2026-11-28T14:20:03Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:20:03Z"
+}

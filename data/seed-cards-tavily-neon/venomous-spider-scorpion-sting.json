@@ -1,0 +1,125 @@
+{
+  "card_id": "venomous-spider-scorpion-sting",
+  "version": 1,
+  "title": "Venomous Spider, Scorpion, or Multiple Stings",
+  "category": "toxicology_bites",
+  "severity": "high",
+  "summary": "Emergency care for spider bites, scorpion stings, or multiple stings.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "spider bite",
+    "scorpion sting",
+    "black widow",
+    "brown recluse",
+    "bee swarm",
+    "multiple stings",
+    "fire ants"
+  ],
+  "do_not": [
+    "Do not squeeze a stinger or use tweezers.",
+    "Do not try to remove the venom.",
+    "Do not take any sedatives."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_attack",
+    "nodes": {
+      "check_attack": {
+        "id": "check_attack",
+        "type": "question",
+        "headline": "Still under attack?",
+        "instruction": "Check if stinging insects are still attacking.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "escape_insects",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "escape_insects": {
+        "id": "escape_insects",
+        "type": "action",
+        "headline": "Get away fast",
+        "instruction": "Run indoors from swarms or briskly rub off ants.",
+        "warning": "Do not jump into water.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Severe symptoms present?",
+        "instruction": "Check for breathing trouble, cramps, anaphylaxis, or slurred speech.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "apply_cold",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_emergency": {
+        "id": "call_emergency",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 and use an epinephrine autoinjector for anaphylaxis.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "apply_cold": {
+        "id": "apply_cold",
+        "type": "action",
+        "headline": "Cool the site",
+        "instruction": "Apply ice or a cold cloth to reduce swelling.",
+        "warning": "Do not submerge the area in ice water.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "seek_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "seek_care": {
+        "id": "seek_care",
+        "type": "terminal",
+        "headline": "Get medical care",
+        "instruction": "Seek medical care and have someone watch for reactions.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Venomous Spiders at Work | Outdoor | CDC",
+      "url": "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-spiders.html",
+      "retrieved_at": "2026-11-28T14:56:08Z"
+    },
+    {
+      "name": "Insects and Scorpions at Work | Outdoor | CDC",
+      "url": "https://www.cdc.gov/niosh/outdoor-workers/about/insects-and-scorpions.html",
+      "retrieved_at": "2026-11-28T14:56:08Z"
+    },
+    {
+      "name": "Red Cross Guidelines",
+      "url": "https://www.redcross.org/take-a-class/resources/guidelines",
+      "retrieved_at": "2026-11-28T14:56:08Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:56:08Z"
+}

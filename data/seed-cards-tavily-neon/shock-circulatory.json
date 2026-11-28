@@ -1,0 +1,130 @@
+{
+  "card_id": "shock-circulatory",
+  "version": 1,
+  "title": "Circulatory Shock",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Pale, cool skin and rapid, weak pulse need immediate emergency care.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "shock",
+    "pale skin",
+    "cool skin",
+    "weak pulse",
+    "rapid breathing",
+    "confusion",
+    "bleeding"
+  ],
+  "do_not": [
+    "Do not give food or drink.",
+    "Do not remove objects embedded in wounds."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_112",
+    "nodes": {
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately and report suspected shock.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stop_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "stop_bleeding": {
+        "id": "stop_bleeding",
+        "type": "action",
+        "headline": "Control heavy bleeding",
+        "instruction": "Apply firm, direct pressure to any heavy external bleeding.",
+        "warning": "Do not press on or remove embedded objects.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_airway",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_airway": {
+        "id": "check_airway",
+        "type": "question",
+        "headline": "Check alertness",
+        "instruction": "Is the person vomiting or losing alertness?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "recovery_position",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "lay_flat",
+            "style": "primary"
+          }
+        ]
+      },
+      "recovery_position": {
+        "id": "recovery_position",
+        "type": "action",
+        "headline": "Use recovery position",
+        "instruction": "Place the person in the recovery position.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "keep_warm",
+            "style": "primary"
+          }
+        ]
+      },
+      "lay_flat": {
+        "id": "lay_flat",
+        "type": "action",
+        "headline": "Lay them flat",
+        "instruction": "Lay the person flat on their back.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "keep_warm",
+            "style": "primary"
+          }
+        ]
+      },
+      "keep_warm": {
+        "id": "keep_warm",
+        "type": "terminal",
+        "headline": "Keep warm, monitor",
+        "instruction": "Cover them warmly and monitor breathing until help arrives.",
+        "warning": "Start CPR immediately if normal breathing stops.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Community First Aid Response Pocket Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf",
+      "retrieved_at": "2026-11-28T14:29:39Z"
+    },
+    {
+      "name": "Shock | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/shock",
+      "retrieved_at": "2026-11-28T14:29:39Z"
+    },
+    {
+      "name": "NHS 111 Wales - Health A-Z : First aid",
+      "url": "https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid",
+      "retrieved_at": "2026-11-28T14:29:39Z"
+    },
+    {
+      "name": "Bleeding (Life-Threatening External) | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external",
+      "retrieved_at": "2026-11-28T14:29:39Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:29:39Z"
+}

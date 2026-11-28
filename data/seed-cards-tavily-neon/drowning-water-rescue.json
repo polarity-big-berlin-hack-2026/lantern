@@ -1,0 +1,127 @@
+{
+  "card_id": "drowning-water-rescue",
+  "version": 1,
+  "title": "Drowning & Near-Drowning",
+  "category": "water_rescue",
+  "severity": "critical",
+  "summary": "Remove from water safely, call 112, and start CPR with breaths.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "drowning",
+    "near-drowning",
+    "water rescue",
+    "submerged",
+    "swimmer",
+    "pool",
+    "cpr"
+  ],
+  "do_not": [
+    "Do not enter water; reach or throw.",
+    "Do not skip rescue breaths during CPR.",
+    "Do not assume a swimmer is joking."
+  ],
+  "decision_tree": {
+    "root_node_id": "rescue_safely",
+    "nodes": {
+      "rescue_safely": {
+        "id": "rescue_safely",
+        "type": "action",
+        "headline": "Remove from water safely",
+        "instruction": "Reach or throw an object to pull them out.",
+        "warning": "Do not put yourself at risk of drowning.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check normal breathing",
+        "instruction": "Tilt head back; look, listen, and feel for breathing.",
+        "options": [
+          {
+            "label": "Breathing",
+            "next_node_id": "treat_hypothermia",
+            "style": "primary"
+          },
+          {
+            "label": "Not breathing",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Tell someone to call 112 and get an AED.",
+        "warning": "If alone, start CPR first, then call 112.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "give_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "give_cpr": {
+        "id": "give_cpr",
+        "type": "action",
+        "headline": "Start CPR with breaths",
+        "instruction": "Give 5 rescue breaths, then 30 fast chest compressions.",
+        "warning": "Rescue breaths are essential; do not use hands-only CPR.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "continue_cpr",
+            "style": "primary"
+          }
+        ]
+      },
+      "continue_cpr": {
+        "id": "continue_cpr",
+        "type": "terminal",
+        "headline": "Continue CPR and AED",
+        "instruction": "Continue breaths and compressions; use an AED if available.",
+        "options": []
+      },
+      "treat_hypothermia": {
+        "id": "treat_hypothermia",
+        "type": "terminal",
+        "headline": "Treat for hypothermia",
+        "instruction": "Call 112 and start treating them for hypothermia.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Would You Know What to Do? - American Red Cross",
+      "url": "https://www.redcross.org/content/dam/redcross/atg/PDF_s/Preparedness___Disaster_Recovery/Disaster_Preparedness/Water_Safety/WouldYouKnowWhattodo.pdf",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Chain of Drowning Survival",
+      "url": "https://www.redcross.org/content/dam/redcross/Health-Safety-Services/Aquatics/chain-of-drowning-survival.pdf",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Updated guidance says CPR with breaths essential for cardiac arrest following drowning | American Heart Association",
+      "url": "https://newsroom.heart.org/news/updated-guidance-reaffirms-cpr-with-breaths-essential-for-cardiac-arrest-following-drowning",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Drowning first aid: what to do in an emergency - Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/drowning",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:09:45Z"
+}

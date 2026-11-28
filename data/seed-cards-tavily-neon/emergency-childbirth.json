@@ -1,0 +1,118 @@
+{
+  "card_id": "emergency-childbirth",
+  "version": 1,
+  "title": "Imminent Emergency Childbirth",
+  "category": "medical_acute",
+  "severity": "critical",
+  "summary": "Get urgent skilled birth help and assess for emergency signs.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "childbirth",
+    "labor",
+    "delivery",
+    "birth",
+    "pregnancy",
+    "newborn"
+  ],
+  "decision_tree": {
+    "root_node_id": "call_112",
+    "nodes": {
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 immediately",
+        "instruction": "Call 112 now for urgent skilled childbirth assistance.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_emergency_signs",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_emergency_signs": {
+        "id": "check_emergency_signs",
+        "type": "question",
+        "headline": "Check emergency signs",
+        "instruction": "Check for vaginal bleeding, convulsions, or difficult breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "urgent_referral",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_other_signs",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_other_signs": {
+        "id": "check_other_signs",
+        "type": "question",
+        "headline": "Check more signs",
+        "instruction": "Check for cold moist skin, fast pulse, or fever.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "urgent_referral",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_birth_risks",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_birth_risks": {
+        "id": "check_birth_risks",
+        "type": "question",
+        "headline": "Check birth risks",
+        "instruction": "Ask about prior caesarean, multiple pregnancy, or preterm labor.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "urgent_referral",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "await_skilled_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "urgent_referral": {
+        "id": "urgent_referral",
+        "type": "terminal",
+        "headline": "Report urgent signs",
+        "instruction": "Tell emergency responders these signs for hospital delivery.",
+        "warning": "Emergency signs require urgent hospital referral.",
+        "options": []
+      },
+      "await_skilled_care": {
+        "id": "await_skilled_care",
+        "type": "terminal",
+        "headline": "Await skilled care",
+        "instruction": "Wait for skilled midwifery help and watch danger signs.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Integrated Management of Pregnancy and Childbirth",
+      "url": "https://www.afro.who.int/sites/default/files/2017-06/mps%20pcpnc.pdf",
+      "retrieved_at": "2026-11-28T14:37:45Z"
+    },
+    {
+      "name": "Assess the pregnant woman ► Pregnancy status, birth and emergency plan",
+      "url": "https://platform.who.int/docs/default-source/mca-documents/policy-documents/guideline/zaf-mn-21-01-guideline-2017-eng-principles-of-good-care---guidelines.pdf",
+      "retrieved_at": "2026-11-28T14:37:45Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:37:45Z"
+}

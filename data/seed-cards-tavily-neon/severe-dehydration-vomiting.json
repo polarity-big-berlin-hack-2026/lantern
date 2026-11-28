@@ -1,0 +1,125 @@
+{
+  "card_id": "severe-dehydration-vomiting",
+  "version": 1,
+  "title": "Severe Dehydration / Persistent Vomiting",
+  "category": "medical_acute",
+  "severity": "moderate",
+  "summary": "Check danger signs, rest, and replace lost fluids safely.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "dehydration",
+    "vomiting",
+    "throwing up",
+    "nausea",
+    "diarrhoea",
+    "dry mouth",
+    "dark urine"
+  ],
+  "do_not": [
+    "Do not give fizzy drinks or alcohol.",
+    "Do not drive yourself to the hospital.",
+    "Do not give aspirin to children under 16."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_danger_signs",
+    "nodes": {
+      "check_danger_signs": {
+        "id": "check_danger_signs",
+        "type": "question",
+        "headline": "Check danger signs",
+        "instruction": "Confusion, blood in vomit, severe pain, or breathing trouble?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_dehydration",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "warning": "Do not drive yourself to the hospital.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "check_dehydration": {
+        "id": "check_dehydration",
+        "type": "question",
+        "headline": "Check severe signs",
+        "instruction": "Cannot keep fluids down, dizzy, or passing little urine?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "get_urgent_advice",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "sit_and_rest",
+            "style": "primary"
+          }
+        ]
+      },
+      "get_urgent_advice": {
+        "id": "get_urgent_advice",
+        "type": "terminal",
+        "headline": "Get urgent advice",
+        "instruction": "Call a doctor or urgent medical advice service now.",
+        "warning": "Babies are at higher risk of dehydration.",
+        "options": []
+      },
+      "sit_and_rest": {
+        "id": "sit_and_rest",
+        "type": "action",
+        "headline": "Sit and rest",
+        "instruction": "Help the person sit down and rest.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "give_fluids",
+            "style": "primary"
+          }
+        ]
+      },
+      "give_fluids": {
+        "id": "give_fluids",
+        "type": "terminal",
+        "headline": "Give small sips",
+        "instruction": "Give frequent small sips of water or rehydration drink.",
+        "warning": "Get medical advice if symptoms worsen or continue.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Vomiting and diarrhoea first aid for babies or a child",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/vomiting-and-diarrhoea",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Learn dehydration first aid | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/dehydration",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Nausea and vomiting in adults | nidirect",
+      "url": "https://www.nidirect.gov.uk/conditions/nausea-and-vomiting-adults",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Diarrhoea and vomiting - NHS",
+      "url": "https://www.nhs.uk/symptoms/diarrhoea-and-vomiting",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:38:56Z"
+}

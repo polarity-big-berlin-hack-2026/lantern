@@ -1,0 +1,129 @@
+{
+  "card_id": "burns-thermal",
+  "version": 1,
+  "title": "Thermal Burns & Scalds",
+  "category": "trauma_bleeding",
+  "severity": "high",
+  "summary": "Stop burning, cool with water for 20 minutes, and cover loosely.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "burn",
+    "scald",
+    "fire",
+    "hot water",
+    "steam",
+    "boiling liquid",
+    "blister"
+  ],
+  "do_not": [
+    "Do not burst or pop any blisters.",
+    "Do not apply creams, oils, or butter.",
+    "Do not use ice or sticky dressings."
+  ],
+  "decision_tree": {
+    "root_node_id": "stop_burning",
+    "nodes": {
+      "stop_burning": {
+        "id": "stop_burning",
+        "type": "action",
+        "headline": "Stop the burning",
+        "instruction": "Douse flames or move the person away from heat.",
+        "warning": "Never put yourself in danger.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "cool_burn",
+            "style": "primary"
+          }
+        ]
+      },
+      "cool_burn": {
+        "id": "cool_burn",
+        "type": "action",
+        "headline": "Cool the burn",
+        "instruction": "Run cool water over the burn for 20 minutes.",
+        "warning": "Do not use ice or cold baths for children.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "remove_items",
+            "style": "primary"
+          }
+        ]
+      },
+      "remove_items": {
+        "id": "remove_items",
+        "type": "action",
+        "headline": "Remove nearby items",
+        "instruction": "Take off clothing and jewellery near the burn safely.",
+        "warning": "Leave anything stuck to the skin.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_severity",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severity": {
+        "id": "check_severity",
+        "type": "question",
+        "headline": "Check burn severity",
+        "instruction": "Very large, deep, or on face, genitals, or bottom?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "cover_burn",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for an ambulance.",
+        "warning": "Do not drive yourself to the hospital.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "cover_burn",
+            "style": "primary"
+          }
+        ]
+      },
+      "cover_burn": {
+        "id": "cover_burn",
+        "type": "terminal",
+        "headline": "Cover the burn",
+        "instruction": "Lay cling film loosely over the cooled burn.",
+        "warning": "Do not wrap tightly or apply to the face.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Burns and scalds | North Bristol NHS Trust",
+      "url": "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-zone/ed-miu-patient-information/burns-and-scalds",
+      "retrieved_at": "2026-11-28T14:26:03Z"
+    },
+    {
+      "name": "Burns and scalds - NHS",
+      "url": "https://www.nhs.uk/conditions/burns-and-scalds",
+      "retrieved_at": "2026-11-28T14:26:03Z"
+    },
+    {
+      "name": "First Aid - Northern Burn Care Network",
+      "url": "https://www.northern-burncare-network.nhs.uk/first-aid",
+      "retrieved_at": "2026-11-28T14:26:03Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:26:03Z"
+}

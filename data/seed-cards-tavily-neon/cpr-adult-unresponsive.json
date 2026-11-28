@@ -1,0 +1,141 @@
+{
+  "card_id": "cpr-adult-unresponsive",
+  "version": 1,
+  "title": "Unresponsive Adult / Cardiac Arrest (CPR & AED)",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Check breathing, call 112, start chest compressions, and use an AED if available.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "cpr",
+    "cardiac arrest",
+    "aed",
+    "defibrillator",
+    "unresponsive",
+    "not breathing",
+    "collapsed"
+  ],
+  "do_not": [
+    "Do not leave the person to get an AED.",
+    "Do not interrupt chest compressions for over 10 seconds.",
+    "Do not check breathing for more than 10 seconds."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_response",
+    "nodes": {
+      "check_response": {
+        "id": "check_response",
+        "type": "action",
+        "headline": "Check safety and response",
+        "instruction": "Ensure safety, gently shake shoulders, and shout loudly.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check normal breathing",
+        "instruction": "Tilt head back, check breathing up to 10 seconds.",
+        "warning": "Ignore occasional gasps; they are not normal breathing.",
+        "options": [
+          {
+            "label": "Breathing normally",
+            "next_node_id": "recovery_position",
+            "style": "secondary"
+          },
+          {
+            "label": "Not breathing",
+            "next_node_id": "call_112",
+            "style": "danger"
+          }
+        ]
+      },
+      "recovery_position": {
+        "id": "recovery_position",
+        "type": "terminal",
+        "headline": "Use recovery position",
+        "instruction": "Place the unresponsive person into the recovery position."
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 on speaker and send someone for an AED.",
+        "warning": "Do not leave the person to find an AED.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "start_compressions",
+            "style": "primary"
+          }
+        ]
+      },
+      "start_compressions": {
+        "id": "start_compressions",
+        "type": "action",
+        "headline": "Start chest compressions",
+        "instruction": "Push chest center hard, 100 to 120 per minute.",
+        "warning": "Allow chest to rise fully after each push.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_aed",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_aed": {
+        "id": "check_aed",
+        "type": "question",
+        "headline": "Is AED ready?",
+        "instruction": "Check whether an AED is ready to use.",
+        "options": [
+          {
+            "label": "AED ready",
+            "next_node_id": "use_aed",
+            "style": "primary"
+          },
+          {
+            "label": "No AED yet",
+            "next_node_id": "continue_cpr",
+            "style": "secondary"
+          }
+        ]
+      },
+      "use_aed": {
+        "id": "use_aed",
+        "type": "terminal",
+        "headline": "Follow AED prompts",
+        "instruction": "Open AED and follow voice prompts until help arrives.",
+        "warning": "Resume chest compressions if the AED instructs you."
+      },
+      "continue_cpr": {
+        "id": "continue_cpr",
+        "type": "terminal",
+        "headline": "Continue CPR nonstop",
+        "instruction": "Give 30 compressions with 2 breaths, or compressions only.",
+        "warning": "Keep compression pauses under 10 seconds until help arrives."
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "CPR Steps | How to Perform CPR | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps"
+    },
+    {
+      "name": "Unresponsive, not breathing with an AED available",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/unresponsive-and-not-breathing-when-an-aed-is-available"
+    },
+    {
+      "name": "How to do CPR | St John Ambulance",
+      "url": "https://www.nhs.uk/tests-and-treatments/first-aid/cpr"
+    }
+  ],
+  "updated_at": "2026-11-28T14:04:58Z"
+}

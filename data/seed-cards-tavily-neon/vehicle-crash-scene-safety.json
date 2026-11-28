@@ -1,0 +1,125 @@
+{
+  "card_id": "vehicle-crash-scene-safety",
+  "version": 1,
+  "title": "Road Traffic Collision / Scene Triage",
+  "category": "safety_crisis",
+  "severity": "high",
+  "summary": "Check scene safety, assess the person, call 112, and give care.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "car crash",
+    "traffic accident",
+    "road collision",
+    "scene safety",
+    "triage",
+    "unresponsive",
+    "first aid"
+  ],
+  "do_not": [
+    "Do not check responsiveness over 10 seconds.",
+    "Do not move if spinal injury suspected.",
+    "Do not ask them to move painful areas."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_scene",
+    "nodes": {
+      "check_scene": {
+        "id": "check_scene",
+        "type": "action",
+        "headline": "Check scene safety",
+        "instruction": "Check scene safety and put on PPE.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_person",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_person": {
+        "id": "check_person",
+        "type": "question",
+        "headline": "Check the person",
+        "instruction": "Shout, tap, shout, checking breathing and severe bleeding.",
+        "warning": "Check for no more than 10 seconds.",
+        "options": [
+          {
+            "label": "Unresponsive or critical",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "Awake, no threat",
+            "next_node_id": "give_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately and get an AED.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check breathing",
+        "instruction": "Check if the person breathes normally without gasping.",
+        "options": [
+          {
+            "label": "No or gasping",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Yes, breathing",
+            "next_node_id": "give_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR now",
+        "instruction": "Start CPR and use an AED immediately.",
+        "options": []
+      },
+      "give_care": {
+        "id": "give_care",
+        "type": "terminal",
+        "headline": "Give care",
+        "instruction": "Give care, reassure them, and monitor their airway.",
+        "warning": "Do not move if head, neck, or spine injured.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "First Aid Steps | Perform First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+      "retrieved_at": "2026-11-28T15:13:46Z"
+    },
+    {
+      "name": "First Aid for Someone Unresponsive & Breathing | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/unresponsive-and-breathing-person",
+      "retrieved_at": "2026-11-28T15:13:46Z"
+    },
+    {
+      "name": "Check, Call, Care: 3 Emergency Actions Steps - American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/articles/the-three-cs-of-first-aid-check-call-care",
+      "retrieved_at": "2026-11-28T15:13:46Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:13:46Z"
+}

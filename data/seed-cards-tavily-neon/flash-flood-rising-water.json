@@ -1,0 +1,137 @@
+{
+  "card_id": "flash-flood-rising-water",
+  "version": 1,
+  "title": "Flash Flood & Swift Water Safety",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Escape rising water, avoid flooded roads, and reach higher ground.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "flash flood",
+    "floodwater",
+    "rising water",
+    "flooded road",
+    "swift water",
+    "car in water",
+    "high ground"
+  ],
+  "do_not": [
+    "Do not drive into flooded roads.",
+    "Do not enter floodwater.",
+    "Do not ignore evacuation orders."
+  ],
+  "decision_tree": {
+    "root_node_id": "in_vehicle",
+    "nodes": {
+      "in_vehicle": {
+        "id": "in_vehicle",
+        "type": "question",
+        "headline": "In a vehicle?",
+        "instruction": "Check if you are inside a vehicle.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "car_water_rising",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "move_high_ground",
+            "style": "primary"
+          }
+        ]
+      },
+      "car_water_rising": {
+        "id": "car_water_rising",
+        "type": "question",
+        "headline": "Water rising fast?",
+        "instruction": "Check if floodwater is rising rapidly around your car.",
+        "warning": "Under two feet of moving water can sweep cars.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "exit_car",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "turn_around",
+            "style": "primary"
+          }
+        ]
+      },
+      "exit_car": {
+        "id": "exit_car",
+        "type": "action",
+        "headline": "Leave car immediately",
+        "instruction": "Exit the vehicle quickly.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "move_high_ground",
+            "style": "primary"
+          }
+        ]
+      },
+      "turn_around": {
+        "id": "turn_around",
+        "type": "action",
+        "headline": "Turn around now",
+        "instruction": "Turn around and take another route away from water.",
+        "warning": "Vehicles may stall or get swept away in floodwater.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_high_ground",
+            "style": "primary"
+          }
+        ]
+      },
+      "move_high_ground": {
+        "id": "move_high_ground",
+        "type": "action",
+        "headline": "Move to high ground",
+        "instruction": "Move immediately to higher ground away from floodwater.",
+        "warning": "Six inches of swift water can knock you down.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "stay_high_ground",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_high_ground": {
+        "id": "stay_high_ground",
+        "type": "terminal",
+        "headline": "Stay on high ground",
+        "instruction": "Stay on high ground until officials declare it safe.",
+        "warning": "Floodwater may contain downed power lines and debris.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Flash Flooding – How to Stay Safe",
+      "url": "https://www.redcross.org/about-us/news-and-events/news/2018/flash-flooding---how-to-stay-safe.html",
+      "retrieved_at": "2026-11-28T15:06:27Z"
+    },
+    {
+      "name": "Be Red Cross Ready",
+      "url": "https://www.redcross.org/content/dam/redcross/atg/PDF_s/Preparedness___Disaster_Recovery/Disaster_Preparedness/Flood/Flood.pdf",
+      "retrieved_at": "2026-11-28T15:06:27Z"
+    },
+    {
+      "name": "Safety Guidelines: Floodwater | Floods | CDC",
+      "url": "https://www.cdc.gov/floods/safety/floodwater-after-a-disaster-or-emergency-safety.html",
+      "retrieved_at": "2026-11-28T15:06:27Z"
+    },
+    {
+      "name": "Preparing for Floods | Floods | CDC",
+      "url": "https://www.cdc.gov/floods/safety/index.html",
+      "retrieved_at": "2026-11-28T15:06:27Z"
+    }
+  ],
+  "updated_at": "2026-11-28T15:06:27Z"
+}

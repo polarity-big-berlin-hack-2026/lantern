@@ -1,0 +1,127 @@
+{
+  "card_id": "eye-injury-chemical-foreign",
+  "version": 1,
+  "title": "Eye Injury or Chemical Splash",
+  "category": "trauma_bleeding",
+  "severity": "high",
+  "summary": "Emergency steps for chemical splashes, embedded debris, or eye injuries.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "eye injury",
+    "chemical splash",
+    "bleach in eye",
+    "object in eye",
+    "eye bleeding",
+    "blurred vision",
+    "eye burn"
+  ],
+  "do_not": [
+    "Do not remove objects piercing the eye.",
+    "Do not touch or rub the eye.",
+    "Do not drive yourself to the hospital."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_chemical",
+    "nodes": {
+      "check_chemical": {
+        "id": "check_chemical",
+        "type": "question",
+        "headline": "Chemical in eye?",
+        "instruction": "Check if a chemical splashed into the eye.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "flush_chemical",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "flush_chemical": {
+        "id": "flush_chemical",
+        "type": "action",
+        "headline": "Flush eye immediately",
+        "instruction": "Tilt affected eye lower and flush with clean water.",
+        "warning": "Hold eye open; avoid hot or strong water flow.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "call_help",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Severe injury signs?",
+        "instruction": "Look for embedded object, bleeding, pain, or vision changes.",
+        "warning": "Do not wash cuts or remove pierced objects.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_help",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "rinse_debris",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency eye care.",
+        "warning": "Do not drive yourself to the hospital.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "wait_ems",
+            "style": "primary"
+          }
+        ]
+      },
+      "wait_ems": {
+        "id": "wait_ems",
+        "type": "terminal",
+        "headline": "Wait for help",
+        "instruction": "Keep rinsing chemicals until help arrives and monitor breathing.",
+        "options": []
+      },
+      "rinse_debris": {
+        "id": "rinse_debris",
+        "type": "terminal",
+        "headline": "Flush minor debris",
+        "instruction": "Rinse eye with clean water for at least 20 minutes.",
+        "warning": "Get medical care if symptoms remain after 24 hours.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Eye Injury: Symptoms and Treatment | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/eye-injury",
+      "retrieved_at": "2026-11-28T14:27:01Z"
+    },
+    {
+      "name": "Eye Injury :: Healthier Together",
+      "url": "https://www.abbhealthiertogether.cymru.nhs.uk/parentscarers/worried-your-child-unwell/eye-injury",
+      "retrieved_at": "2026-11-28T14:27:01Z"
+    },
+    {
+      "name": "Eye injuries - NHS",
+      "url": "https://www.nhs.uk/conditions/eye-injuries",
+      "retrieved_at": "2026-11-28T14:27:01Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:27:01Z"
+}

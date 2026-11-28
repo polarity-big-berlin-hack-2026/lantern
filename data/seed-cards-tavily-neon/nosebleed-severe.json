@@ -1,0 +1,121 @@
+{
+  "card_id": "nosebleed-severe",
+  "version": 1,
+  "title": "Severe or Persistent Nosebleed",
+  "category": "trauma_bleeding",
+  "severity": "moderate",
+  "summary": "Stop nosebleeds with firm pressure; call 112 if bleeding persists.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "nosebleed",
+    "epistaxis",
+    "bleeding nose",
+    "heavy nosebleed",
+    "facial trauma",
+    "blood from nose",
+    "persistent nosebleed"
+  ],
+  "do_not": [
+    "Do not lie down.",
+    "Do not release pressure early.",
+    "Do not blow or pick your nose."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_danger",
+    "nodes": {
+      "check_danger": {
+        "id": "check_danger",
+        "type": "question",
+        "headline": "Check danger signs",
+        "instruction": "Serious injury, breathing trouble, or heavy blood loss?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "sit_forward",
+            "style": "primary"
+          }
+        ]
+      },
+      "sit_forward": {
+        "id": "sit_forward",
+        "type": "action",
+        "headline": "Sit and lean forward",
+        "instruction": "Sit upright, lean forward, and breathe through mouth.",
+        "warning": "Spit out blood; do not lie down.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "pinch_nose",
+            "style": "primary"
+          }
+        ]
+      },
+      "pinch_nose": {
+        "id": "pinch_nose",
+        "type": "action",
+        "headline": "Pinch soft nose",
+        "instruction": "Firmly pinch soft nose for 10 to 15 minutes.",
+        "warning": "Do not release pressure early to check.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_bleeding": {
+        "id": "check_bleeding",
+        "type": "question",
+        "headline": "Check after 15 minutes",
+        "instruction": "Is bleeding still continuing after 15 minutes?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "aftercare",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_emergency": {
+        "id": "call_emergency",
+        "type": "terminal",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 or get emergency hospital care immediately.",
+        "warning": "Stay seated if feeling faint or dizzy.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "aftercare": {
+        "id": "aftercare",
+        "type": "terminal",
+        "headline": "Rest upright",
+        "instruction": "Avoid blowing nose and hot drinks for 24 hours.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Nosebleeds | North Bristol NHS Trust",
+      "url": "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-zone/ed-miu-patient-information/nosebleeds",
+      "retrieved_at": "2026-11-28T14:28:10Z"
+    },
+    {
+      "name": "Nosebleed | nidirect",
+      "url": "https://www.nidirect.gov.uk/conditions/nosebleed",
+      "retrieved_at": "2026-11-28T14:28:10Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:28:10Z"
+}

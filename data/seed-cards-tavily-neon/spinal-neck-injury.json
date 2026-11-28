@@ -1,0 +1,120 @@
+{
+  "card_id": "spinal-neck-injury",
+  "version": 1,
+  "title": "Suspected Spinal or Neck Injury",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Call 112 immediately, keep the person still, and monitor breathing.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "spinal injury",
+    "neck injury",
+    "back pain",
+    "fall",
+    "car crash",
+    "diving injury",
+    "numbness"
+  ],
+  "do_not": [
+    "Do not ask the person to move.",
+    "Do not remove helmets unless giving CPR.",
+    "Do not give anything by mouth."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_help",
+    "nodes": {
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Breathing normally?",
+        "instruction": "Check for normal breathing for up to 10 seconds.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "keep_still",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR",
+        "instruction": "Start CPR immediately.",
+        "warning": "Move them or remove helmets only for CPR.",
+        "options": []
+      },
+      "keep_still": {
+        "id": "keep_still",
+        "type": "action",
+        "headline": "Keep them still",
+        "instruction": "Tell them not to move and answer verbally.",
+        "warning": "Leave helmets and child car seats in place.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "control_bleeding",
+            "style": "primary"
+          }
+        ]
+      },
+      "control_bleeding": {
+        "id": "control_bleeding",
+        "type": "action",
+        "headline": "Control heavy bleeding",
+        "instruction": "Apply direct pressure to any heavy external bleeding.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "monitor": {
+        "id": "monitor",
+        "type": "terminal",
+        "headline": "Monitor closely",
+        "instruction": "Watch breathing and responsiveness until emergency help arrives.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "First Aid Steps | Perform First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+      "retrieved_at": "2026-11-28T14:22:49Z"
+    },
+    {
+      "name": "Community First Aid Response Pocket Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf",
+      "retrieved_at": "2026-11-28T14:22:49Z"
+    },
+    {
+      "name": "Head, Neck, and Spinal Injury | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/head-neck-spinal-injury",
+      "retrieved_at": "2026-11-28T14:22:49Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:22:49Z"
+}

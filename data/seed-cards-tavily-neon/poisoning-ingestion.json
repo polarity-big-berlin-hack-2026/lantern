@@ -1,0 +1,118 @@
+{
+  "card_id": "poisoning-ingestion",
+  "version": 1,
+  "title": "Swallowed Poison or Medication Overdose",
+  "category": "toxicology_bites",
+  "severity": "high",
+  "summary": "Call 112 immediately for swallowed poison or medication overdose.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "poison",
+    "overdose",
+    "swallowed",
+    "medicine",
+    "bleach",
+    "chemicals",
+    "drugs"
+  ],
+  "do_not": [
+    "Do not make the person sick.",
+    "Do not give food or drinks.",
+    "Do not drive yourself to the hospital."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_help",
+    "nodes": {
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately, even if no symptoms show.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_responsive",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_responsive": {
+        "id": "check_responsive",
+        "type": "question",
+        "headline": "Are they responsive?",
+        "instruction": "Talk to them to check if they respond.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "keep_packaging",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_breathing",
+            "style": "danger"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Are they breathing?",
+        "instruction": "Check if the person is still breathing.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "recovery_position",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR",
+        "instruction": "Start CPR while waiting for medical help.",
+        "options": []
+      },
+      "recovery_position": {
+        "id": "recovery_position",
+        "type": "terminal",
+        "headline": "Use recovery position",
+        "instruction": "Place in recovery position and keep checking breathing.",
+        "options": []
+      },
+      "keep_packaging": {
+        "id": "keep_packaging",
+        "type": "terminal",
+        "headline": "Gather details and monitor",
+        "instruction": "Keep packaging, note substance and amount, and keep talking.",
+        "warning": "Do not make them sick or give drinks.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for poisoning | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
+    },
+    {
+      "name": "Baby or child who has swallowed something harmful",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
+    },
+    {
+      "name": "Poisoning - NHS",
+      "url": "https://www.nhs.uk/conditions/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:48:29Z"
+}

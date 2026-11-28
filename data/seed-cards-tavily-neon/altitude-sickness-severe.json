@@ -1,0 +1,121 @@
+{
+  "card_id": "altitude-sickness-severe",
+  "version": 1,
+  "title": "Severe Altitude Sickness (HAPE / HACE)",
+  "category": "environmental_exposure",
+  "severity": "high",
+  "summary": "Severe altitude illness causes confusion, balance loss, breathlessness, or frothy spit.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "altitude sickness",
+    "hape",
+    "hace",
+    "mountain sickness",
+    "high altitude",
+    "frothy spit",
+    "confusion"
+  ],
+  "do_not": [
+    "Do not climb to a higher altitude.",
+    "Do not drink alcohol while climbing.",
+    "Do not take respiratory depressants."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_brain_signs",
+    "nodes": {
+      "check_brain_signs": {
+        "id": "check_brain_signs",
+        "type": "question",
+        "headline": "Check alertness",
+        "instruction": "Any confusion, hallucinations, balance loss, or difficulty waking?",
+        "warning": "Severe altitude sickness can be life-threatening.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_help",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "check_breathing_signs",
+            "style": "secondary"
+          }
+        ]
+      },
+      "check_breathing_signs": {
+        "id": "check_breathing_signs",
+        "type": "question",
+        "headline": "Check breathing",
+        "instruction": "Breathless resting, frothy bloody spit, blue or grey lips?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_help",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "tell_companion",
+            "style": "secondary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for urgent medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "descend_now",
+            "style": "primary"
+          }
+        ]
+      },
+      "descend_now": {
+        "id": "descend_now",
+        "type": "terminal",
+        "headline": "Descend straight away",
+        "instruction": "Move 300 to 1,000 metres lower immediately if possible.",
+        "warning": "Do not climb to a higher altitude.",
+        "options": []
+      },
+      "tell_companion": {
+        "id": "tell_companion",
+        "type": "action",
+        "headline": "Alert your group",
+        "instruction": "Tell someone travelling with you that you feel unwell.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "rest_monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "rest_monitor": {
+        "id": "rest_monitor",
+        "type": "terminal",
+        "headline": "Rest and monitor",
+        "instruction": "Rest at the same altitude until you feel better.",
+        "warning": "Descend 300 to 1,000 metres if symptoms worsen.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "High-Altitude Travel and Altitude Illness | CDC Yellow Book™",
+      "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+      "retrieved_at": "2026-11-28T14:46:27Z"
+    },
+    {
+      "name": "Altitude sickness - NHS",
+      "url": "https://www.nhs.uk/conditions/altitude-sickness",
+      "retrieved_at": "2026-11-28T14:46:27Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:46:27Z"
+}

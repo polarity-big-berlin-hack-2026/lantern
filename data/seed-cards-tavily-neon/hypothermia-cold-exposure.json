@@ -1,0 +1,115 @@
+{
+  "card_id": "hypothermia-cold-exposure",
+  "version": 1,
+  "title": "Hypothermia & Cold Exposure",
+  "category": "environmental_exposure",
+  "severity": "critical",
+  "summary": "Low body temperature causing shivering, confusion, slurred speech, or unconsciousness.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "hypothermia",
+    "cold",
+    "shivering",
+    "frostbite",
+    "slurred speech",
+    "confusion",
+    "freezing"
+  ],
+  "do_not": [
+    "Do not offer any alcoholic drinks.",
+    "Do not rewarm them too fast.",
+    "Do not give away your clothes."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_help",
+    "nodes": {
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "move_shelter",
+            "style": "primary"
+          }
+        ]
+      },
+      "move_shelter": {
+        "id": "move_shelter",
+        "type": "action",
+        "headline": "Move to shelter",
+        "instruction": "Move them gently somewhere warm and off cold ground.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Are they breathing?",
+        "instruction": "Check their breathing and circulation now.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "remove_wet",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR",
+        "instruction": "Begin CPR and rescue breaths until help arrives.",
+        "options": []
+      },
+      "remove_wet": {
+        "id": "remove_wet",
+        "type": "action",
+        "headline": "Dry and cover",
+        "instruction": "Take off wet clothes, dry them, and cover head.",
+        "warning": "Never give the person your own clothing.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "warm_core",
+            "style": "primary"
+          }
+        ]
+      },
+      "warm_core": {
+        "id": "warm_core",
+        "type": "terminal",
+        "headline": "Warm core slowly",
+        "instruction": "Wrap in blankets, warming trunk first until help arrives.",
+        "warning": "Avoid rapid rewarming or immersing in warm water.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for hypothermia | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/hypothermia",
+      "retrieved_at": "2026-11-28T14:41:44Z"
+    },
+    {
+      "name": "Hypothermia and Frostbite | Winter Storm Safety | Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/hypothermia-and-frostbite.html",
+      "retrieved_at": "2026-11-28T14:41:44Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:41:44Z"
+}

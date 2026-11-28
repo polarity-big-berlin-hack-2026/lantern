@@ -1,0 +1,114 @@
+{
+  "card_id": "electrical-shock-electrocution",
+  "version": 1,
+  "title": "Electrical Shock / Downed Power Line",
+  "category": "fire_hazmat_electrical",
+  "severity": "critical",
+  "summary": "Stay clear of live power, disconnect safely, and call 112.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "electrical shock",
+    "electrocution",
+    "downed power line",
+    "fallen wire",
+    "live wire",
+    "power line",
+    "cpr"
+  ],
+  "do_not": [
+    "Do not touch a fallen power line.",
+    "Do not touch someone contacting live electricity.",
+    "Do not touch burns or remove burned clothing."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_downed_line",
+    "nodes": {
+      "check_downed_line": {
+        "id": "check_downed_line",
+        "type": "question",
+        "headline": "Check for fallen line",
+        "instruction": "Look first without touching for any fallen power line.",
+        "warning": "Touching live power or the victim shocks you.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "stay_clear_line",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "isolate_power",
+            "style": "primary"
+          }
+        ]
+      },
+      "stay_clear_line": {
+        "id": "stay_clear_line",
+        "type": "terminal",
+        "headline": "Stay back, call 112",
+        "instruction": "Stay away, stay inside hit cars, and call 112.",
+        "warning": "Never touch fallen lines or drive through standing water.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "isolate_power": {
+        "id": "isolate_power",
+        "type": "action",
+        "headline": "Turn off power",
+        "instruction": "Turn off power, or move source with wood or plastic.",
+        "warning": "Never enter standing water to reach the main switch.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_breathing": {
+        "id": "check_breathing",
+        "type": "question",
+        "headline": "Check breathing and pulse",
+        "instruction": "Once free of electricity, check breathing and pulse.",
+        "options": [
+          {
+            "label": "Normal",
+            "next_node_id": "shock_care",
+            "style": "primary"
+          },
+          {
+            "label": "Stopped or slow",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
+        ]
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Call 112, start CPR",
+        "instruction": "Call 112 and begin CPR immediately.",
+        "warning": "Avoid touching burns, breaking blisters, or removing burned clothing.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "shock_care": {
+        "id": "shock_care",
+        "type": "terminal",
+        "headline": "Call 112, treat shock",
+        "instruction": "Call 112; if faint, lay down and elevate legs.",
+        "warning": "Avoid touching burns, breaking blisters, or removing burned clothing.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "What to Do to Protect Yourself From Electrical Hazards | Natural Disasters | CDC",
+      "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+      "retrieved_at": "2026-11-28T14:59:46Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:59:46Z"
+}

@@ -1,0 +1,122 @@
+{
+  "card_id": "choking-infant",
+  "version": 1,
+  "title": "Choking Infant (Under 1 Year)",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Clear a choking infant's airway with back blows and chest thrusts.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "choking",
+    "infant",
+    "baby",
+    "blocked airway",
+    "back blows",
+    "chest thrusts",
+    "cannot breathe"
+  ],
+  "do_not": [
+    "Do not give abdominal thrusts to infants.",
+    "Do not sweep mouth unless object is visible.",
+    "Do not hold infant upside down by feet."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_cough",
+    "nodes": {
+      "check_cough": {
+        "id": "check_cough",
+        "type": "question",
+        "headline": "Can infant cough?",
+        "instruction": "Check if infant can cough, cry, or breathe.",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "watch_closely",
+            "style": "primary"
+          },
+          {
+            "label": "No",
+            "next_node_id": "back_blows",
+            "style": "danger"
+          }
+        ]
+      },
+      "watch_closely": {
+        "id": "watch_closely",
+        "type": "terminal",
+        "headline": "Watch infant closely",
+        "instruction": "Encourage coughing, keep observing, and stay ready.",
+        "warning": "Do not leave the infant alone.",
+        "options": []
+      },
+      "back_blows": {
+        "id": "back_blows",
+        "type": "action",
+        "headline": "Give 5 back blows",
+        "instruction": "Hold face down, head low, strike between shoulder blades.",
+        "warning": "Keep supporting the infant's head.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "chest_thrusts",
+            "style": "primary"
+          }
+        ]
+      },
+      "chest_thrusts": {
+        "id": "chest_thrusts",
+        "type": "action",
+        "headline": "Give 5 chest thrusts",
+        "instruction": "Turn face up, press chest center with two fingers.",
+        "warning": "Do not squeeze the stomach or do abdominal thrusts.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_cleared",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_cleared": {
+        "id": "check_cleared",
+        "type": "question",
+        "headline": "Still choking?",
+        "instruction": "Check if infant can breathe, cough, or cry.",
+        "options": [
+          {
+            "label": "Still choking",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing now",
+            "next_node_id": "watch_closely",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "terminal",
+        "headline": "Call 112 and repeat",
+        "instruction": "Call 112; repeat 5 back blows and 5 thrusts.",
+        "warning": "Start CPR immediately if infant becomes unresponsive.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "First aid for a baby who is choking | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/choking-baby",
+      "retrieved_at": "2026-11-28T14:13:23Z"
+    },
+    {
+      "name": "Infant Choking: How To Help | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/infant-choking",
+      "retrieved_at": "2026-11-28T14:13:23Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:13:23Z"
+}

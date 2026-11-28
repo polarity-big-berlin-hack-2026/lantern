@@ -1,0 +1,122 @@
+{
+  "card_id": "frostbite-cold-injury",
+  "version": 1,
+  "title": "Frostbite",
+  "category": "environmental_exposure",
+  "severity": "moderate",
+  "summary": "Freezing cold causes numb, waxy, or pale skin needing warming.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "frostbite",
+    "frozen skin",
+    "numb fingers",
+    "cold injury",
+    "pale toes",
+    "waxy skin",
+    "hypothermia"
+  ],
+  "do_not": [
+    "Do not rub or massage the area.",
+    "Do not use fires, radiators, or heat lamps.",
+    "Do not walk on frostbitten feet."
+  ],
+  "decision_tree": {
+    "root_node_id": "move_indoors",
+    "nodes": {
+      "move_indoors": {
+        "id": "move_indoors",
+        "type": "action",
+        "headline": "Move indoors now",
+        "instruction": "Get into a warm room or shelter immediately.",
+        "warning": "Keep weight off frostbitten feet and toes.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_severe",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Check severe signs",
+        "instruction": "Are there blisters, hard skin, shivering, or confusion?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_help",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "warm_area",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_help": {
+        "id": "call_help",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "keep_warm_wait",
+            "style": "primary"
+          }
+        ]
+      },
+      "keep_warm_wait": {
+        "id": "keep_warm_wait",
+        "type": "terminal",
+        "headline": "Keep warm, wait",
+        "instruction": "Wrap in dry blankets and keep them awake.",
+        "warning": "Do not rub skin or give alcohol.",
+        "options": []
+      },
+      "warm_area": {
+        "id": "warm_area",
+        "type": "action",
+        "headline": "Warm skin gently",
+        "instruction": "Soak affected area in warm, not hot, water.",
+        "warning": "Numb skin burns easily from direct heat.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "seek_care",
+            "style": "primary"
+          }
+        ]
+      },
+      "seek_care": {
+        "id": "seek_care",
+        "type": "terminal",
+        "headline": "Get medical care",
+        "instruction": "Get medical help promptly after warming.",
+        "warning": "Do not let the area refreeze.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Frostbite - NHS",
+      "url": "https://www.nhs.uk/conditions/frostbite",
+      "retrieved_at": "2026-11-28T14:42:36Z"
+    },
+    {
+      "name": "Cold-related Illnesses in Workers | Cold Stress | CDC",
+      "url": "https://www.cdc.gov/niosh/cold-stress/about/related-illness.html",
+      "retrieved_at": "2026-11-28T14:42:36Z"
+    },
+    {
+      "name": "Hypothermia and Frostbite | Winter Storm Safety | Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/hypothermia-and-frostbite.html",
+      "retrieved_at": "2026-11-28T14:42:36Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:42:36Z"
+}

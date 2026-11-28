@@ -1,0 +1,114 @@
+{
+  "card_id": "heart-attack-chest-pain",
+  "version": 1,
+  "title": "Suspected Heart Attack / Chest Pain",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Crushing chest pain spreading to arm or jaw with breathlessness.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "heart attack",
+    "chest pain",
+    "tight chest",
+    "breathlessness",
+    "arm pain",
+    "jaw pain",
+    "sweating"
+  ],
+  "do_not": [
+    "Do not drive yourself to hospital.",
+    "Do not give aspirin if allergic.",
+    "Do not exceed 300mg of aspirin."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_112",
+    "nodes": {
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for an ambulance.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "check_collapse",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_collapse": {
+        "id": "check_collapse",
+        "type": "question",
+        "headline": "Check response",
+        "instruction": "Has the person stopped responding and breathing?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "sit_down",
+            "style": "primary"
+          }
+        ]
+      },
+      "sit_down": {
+        "id": "sit_down",
+        "type": "action",
+        "headline": "Sit and rest",
+        "instruction": "Help them sit on the floor, back supported.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "give_aspirin",
+            "style": "primary"
+          }
+        ]
+      },
+      "give_aspirin": {
+        "id": "give_aspirin",
+        "type": "action",
+        "headline": "Give aspirin",
+        "instruction": "Offer 300mg aspirin to chew slowly if available.",
+        "warning": "Do not give if allergic to aspirin.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "monitor": {
+        "id": "monitor",
+        "type": "terminal",
+        "headline": "Reassure and monitor",
+        "instruction": "Reassure them and check breathing until help arrives.",
+        "options": []
+      },
+      "start_cpr": {
+        "id": "start_cpr",
+        "type": "terminal",
+        "headline": "Start CPR",
+        "instruction": "Start CPR immediately until emergency help arrives.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Learn first aid for a heat attack | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/heart-attack",
+      "retrieved_at": "2026-11-28T14:14:06Z"
+    },
+    {
+      "name": "Heart attack - NHS",
+      "url": "https://www.nhs.uk/conditions/heart-attack",
+      "retrieved_at": "2026-11-28T14:14:06Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:14:06Z"
+}

@@ -1,0 +1,120 @@
+{
+  "card_id": "heatstroke-hyperthermia",
+  "version": 1,
+  "title": "Heatstroke & Severe Heat Exhaustion",
+  "category": "environmental_exposure",
+  "severity": "critical",
+  "summary": "Cool overheating quickly and call 112 immediately for heatstroke signs.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "heatstroke",
+    "heat exhaustion",
+    "overheating",
+    "heatwave",
+    "dehydration",
+    "hot dry skin",
+    "excessive sweating"
+  ],
+  "do_not": [
+    "Do not leave the person alone.",
+    "Do not delay help if symptoms worsen."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_severe",
+    "nodes": {
+      "check_severe": {
+        "id": "check_severe",
+        "type": "question",
+        "headline": "Check severe signs",
+        "instruction": "Are they unresponsive, unconscious, or having a seizure?",
+        "options": [
+          {
+            "label": "Yes",
+            "next_node_id": "call_112",
+            "style": "danger"
+          },
+          {
+            "label": "No",
+            "next_node_id": "move_cool",
+            "style": "primary"
+          }
+        ]
+      },
+      "call_112": {
+        "id": "call_112",
+        "type": "action",
+        "headline": "Call 112 now",
+        "instruction": "Call 112 immediately for emergency medical help.",
+        "warning": "Untreated heatstroke causes organ damage or death.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "cool_urgent",
+            "style": "primary"
+          }
+        ]
+      },
+      "cool_urgent": {
+        "id": "cool_urgent",
+        "type": "terminal",
+        "headline": "Cool while waiting",
+        "instruction": "Move somewhere cool; pour cold water over wet sheet.",
+        "warning": "Put in recovery position if they lose consciousness.",
+        "options": []
+      },
+      "move_cool": {
+        "id": "move_cool",
+        "type": "action",
+        "headline": "Move somewhere cool",
+        "instruction": "Move them to a cool place to lie down.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "rehydrate",
+            "style": "primary"
+          }
+        ]
+      },
+      "rehydrate": {
+        "id": "rehydrate",
+        "type": "action",
+        "headline": "Give water",
+        "instruction": "Give plenty of water or sports drinks.",
+        "options": [
+          {
+            "label": "Next",
+            "next_node_id": "cool_and_monitor",
+            "style": "primary"
+          }
+        ]
+      },
+      "cool_and_monitor": {
+        "id": "cool_and_monitor",
+        "type": "terminal",
+        "headline": "Cool and monitor",
+        "instruction": "Spray or sponge skin with cool water and fan.",
+        "warning": "Seek medical advice if unwell after 30 minutes.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Heat Exhaustion and Heatstroke | The Villa Medical Centre",
+      "url": "https://villamedicalcentrewirral.nhs.uk/heat-exhaustion-and-heatstroke",
+      "retrieved_at": "2026-11-28T14:40:40Z"
+    },
+    {
+      "name": "What’s the difference between heat exhaustion heatstroke?",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/difference-between-heatstroke-and-heat-exhaustion",
+      "retrieved_at": "2026-11-28T14:40:40Z"
+    },
+    {
+      "name": "Heat exhaustion first aid: symptoms and treatment",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/heat-exhaustion",
+      "retrieved_at": "2026-11-28T14:40:40Z"
+    }
+  ],
+  "updated_at": "2026-11-28T14:40:40Z"
+}
