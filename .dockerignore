@@ -1,0 +1,15 @@
+# Exclude local secrets, virtualenvs, ML runs, mobile node_modules, and git metadata
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+ml/
+mobile/
+infra/
+docs/
+**/*.pyc
+**/__pycache__/
+**/.venv/
+**/node_modules/
+.DS_Store
