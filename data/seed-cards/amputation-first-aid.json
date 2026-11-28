@@ -4,7 +4,7 @@
   "title": "Traumatic Amputation",
   "category": "trauma_bleeding",
   "severity": "critical",
-  "summary": "Immediate bleeding control, tourniquet use, and safe preservation of a severed finger, hand, or limb.",
+  "summary": "Confirm scene and machinery safety first, then perform immediate bleeding control, tourniquet use, and safe preservation of a severed finger, hand, or limb.",
   "call_emergency_immediately": true,
   "keywords": [
     "amputation",
@@ -24,6 +24,7 @@
     "trauma"
   ],
   "do_not": [
+    "Do not approach the victim, touch the wound, or reach for a severed part until machinery, power, traffic, and all scene hazards are shut off and safe.",
     "NEVER place a severed body part directly onto ice, dry ice, or submerged in water\u2014freezing destroys tissue.",
     "Do not delay life-saving bleeding control to search for the severed part.",
     "Do not loosen or remove a tourniquet once applied; leave it for hospital surgeons."
@@ -35,17 +36,17 @@
         "id": "scene_safety",
         "type": "question",
         "headline": "Confirm Scene & Machinery Are Safe",
-        "instruction": "Call 911 / 112 now. Before approaching, confirm saws, machinery, traffic, or electrical hazards are shut off, locked out, and clear.",
+        "instruction": "Call 911 / 112 now. Do NOT approach or touch the victim until saws, machinery, power, traffic, or other hazards are shut off, locked out, and completely clear.",
         "warning": "Do not reach into active machinery or live traffic to rescue a victim or retrieve a severed part.",
         "call_emergency_prompt": true,
         "options": [
           {
-            "label": "Scene is safe & hazard isolated",
+            "label": "Confirmed scene is safe & all hazards isolated",
             "next_node_id": "control_bleeding_first",
             "style": "primary"
           },
           {
-            "label": "Active hazard still present",
+            "label": "Active hazard present or scene safety unsure",
             "next_node_id": "stay_back_call",
             "style": "danger"
           }
@@ -55,7 +56,7 @@
         "id": "stay_back_call",
         "type": "terminal",
         "headline": "Stay Clear & Direct Emergency Responders",
-        "instruction": "Keep bystanders back and stay on the line with 911 / 112. Report the exact hazard (machinery, pinned victim, traffic) so crews bring extrication gear.",
+        "instruction": "Do NOT enter the hazard zone or attempt physical rescue. Keep bystanders back and stay on the line with 911 / 112. Report the exact hazard (machinery, pinned victim, traffic) so crews bring extrication gear.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -63,7 +64,7 @@
         "id": "control_bleeding_first",
         "type": "question",
         "headline": "Stop Bleeding First & Call 911 / 112",
-        "instruction": "Life before limb \u2014 call 911 / 112 on speakerphone. Press clean cloth or gauze firmly onto the stump. Is heavy or spurting bleeding continuing?",
+        "instruction": "Once the scene is confirmed safe, put life before limb \u2014 keep 911 / 112 on speakerphone. Press clean cloth or gauze firmly onto the stump. Is heavy or spurting bleeding continuing?",
         "call_emergency_prompt": true,
         "options": [
           {

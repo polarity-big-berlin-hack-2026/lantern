@@ -22,14 +22,18 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import threading
+import time
+from collections import OrderedDict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.auth import compute_bundle_signature, require_admin_key, require_client_key
 from app.store import ROOT_DIR, store
@@ -39,9 +43,13 @@ from workers.tavily_scanner import run_emergency_scan
 
 ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts"))).resolve()
 
+_enable_docs = os.getenv("ENABLE_OPENAPI_DOCS", "false").lower() == "true"
+
 app = FastAPI(
     title="Lantern API",
     version="0.3.0",
+    docs_url="/docs" if _enable_docs else None,
+    redoc_url="/redoc" if _enable_docs else None,
 )
 
 _default_cors_origins = (
@@ -60,6 +68,82 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Accept", "Content-Type", "X-Client-Key", "X-Admin-Key"],
 )
+
+# Bounded sliding-window rate limiter to mitigate uncontrolled resource consumption
+_RATE_LIMIT_WINDOW_SEC = 60.0
+_RATE_LIMIT_MAX_REQUESTS = max(1, min(int(os.getenv("RATE_LIMIT_PER_MINUTE", "180")), 10000))
+_RATE_LIMIT_MAX_CLIENTS = 2048
+_rate_limit_lock = threading.Lock()
+_rate_limit_buckets: OrderedDict[str, deque[float]] = OrderedDict()
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    ),
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+}
+
+
+def _require_https_enabled() -> bool:
+    return os.getenv("REQUIRE_HTTPS", "false").strip().lower() == "true"
+
+
+def _is_https_request(request: Request) -> bool:
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").strip()
+    if forwarded_proto:
+        client_proto = forwarded_proto.split(",")[0].strip().lower()
+        return client_proto == "https"
+    return request.url.scheme.lower() == "https"
+
+
+def _check_rate_limit(client_key: str) -> bool:
+    now = time.monotonic()
+    cutoff = now - _RATE_LIMIT_WINDOW_SEC
+    with _rate_limit_lock:
+        bucket = _rate_limit_buckets.get(client_key)
+        if bucket is None:
+            bucket = deque()
+            _rate_limit_buckets[client_key] = bucket
+        else:
+            _rate_limit_buckets.move_to_end(client_key)
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= _RATE_LIMIT_MAX_REQUESTS:
+            return False
+        bucket.append(now)
+        while len(_rate_limit_buckets) > _RATE_LIMIT_MAX_CLIENTS:
+            _rate_limit_buckets.popitem(last=False)
+        return True
+
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(request: Request, call_next: Any) -> Response:
+    if (
+        _require_https_enabled()
+        and request.url.path != "/health"
+        and not _is_https_request(request)
+    ):
+        resp: Response = JSONResponse(
+            status_code=426,
+            content={"detail": "HTTPS is required for all API requests."},
+            headers={"Upgrade": "TLS/1.2", "Connection": "Upgrade"},
+        )
+    else:
+        client_ip = request.client.host if request.client else "unknown"
+        if not _check_rate_limit(client_ip):
+            resp = JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded. Please retry shortly."},
+            )
+        else:
+            resp = await call_next(request)
+    for header_name, header_value in SECURITY_HEADERS.items():
+        resp.headers.setdefault(header_name, header_value)
+    return resp
 
 
 class ScanRequest(BaseModel):
@@ -97,6 +181,8 @@ class ModelReleasePublish(BaseModel):
 
 
 class TelemetryEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     query_sha256: str = Field(pattern="^[a-f0-9]{64}$")
     predicted_card_ids: list[str] = Field(default_factory=list, max_length=5)
     selected_card_id: str = Field(min_length=1, max_length=80)
@@ -128,7 +214,7 @@ def get_card(card_id: str) -> dict[str, Any]:
     return card
 
 
-@app.delete("/api/cards/{card_id}", dependencies=[Depends(require_admin_key)])
+@app.delete("/api/cards/{card_id}", dependencies=[Security(require_admin_key)])
 def delete_card(card_id: str) -> dict[str, Any]:
     new_rev = store.soft_delete_card(card_id)
     if new_rev is None:
@@ -155,7 +241,7 @@ def download_adapter(version: int) -> Response:
     artifact = store.get_adapter_artifact(version)
     if artifact is not None:
         filename, data = artifact
-        safe_name = Path(filename).name
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(filename).name) or f"adapter-v{version}.gguf"
         return Response(
             content=data,
             media_type="application/octet-stream",
@@ -194,7 +280,7 @@ def sync_bundle(
 @app.post(
     "/api/devices/register",
     status_code=201,
-    dependencies=[Depends(require_client_key)],
+    dependencies=[Security(require_client_key)],
 )
 def register_device(body: DeviceRegistration) -> dict[str, Any]:
     return store.register_device(body.model_dump())
@@ -203,20 +289,20 @@ def register_device(body: DeviceRegistration) -> dict[str, Any]:
 @app.post(
     "/api/telemetry",
     status_code=202,
-    dependencies=[Depends(require_client_key)],
+    dependencies=[Security(require_client_key)],
 )
 def ingest_telemetry(batch: TelemetryBatch) -> dict[str, Any]:
     accepted = store.record_telemetry([e.model_dump() for e in batch.events])
     return {"accepted": accepted}
 
 
-@app.post("/api/tavily/scan", dependencies=[Depends(require_admin_key)])
+@app.post("/api/tavily/scan", dependencies=[Security(require_admin_key)])
 def trigger_tavily_scan(body: ScanRequest | None = None) -> dict[str, Any]:
     topic = body.topic if body and body.topic else "updated first aid CPR emergency guidelines"
     return run_emergency_scan(topic=topic, store=store)
 
 
-@app.post("/api/pipeline/run", dependencies=[Depends(require_admin_key)])
+@app.post("/api/pipeline/run", dependencies=[Security(require_admin_key)])
 def trigger_pipeline_run(body: PipelineRunRequest | None = None) -> dict[str, Any]:
     req = body or PipelineRunRequest()
     return run_update_pipeline(
@@ -228,12 +314,12 @@ def trigger_pipeline_run(body: PipelineRunRequest | None = None) -> dict[str, An
     )
 
 
-@app.get("/api/pipeline/runs", dependencies=[Depends(require_admin_key)])
+@app.get("/api/pipeline/runs", dependencies=[Security(require_admin_key)])
 def list_pipeline_runs(limit: int = Query(default=20, ge=1, le=50)) -> dict[str, Any]:
     return {"runs": store.list_pipeline_runs(limit=limit)}
 
 
-@app.post("/api/models/publish", status_code=201, dependencies=[Depends(require_admin_key)])
+@app.post("/api/models/publish", status_code=201, dependencies=[Security(require_admin_key)])
 def publish_model(body: ModelReleasePublish) -> dict[str, Any]:
     payload = body.model_dump(exclude={"notify_devices"})
     payload["created_at"] = datetime.now(timezone.utc).isoformat()

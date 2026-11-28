@@ -25,7 +25,7 @@
   ],
   "do_not": [
     "Do not give the person anything to eat or drink, even if they ask for water.",
-    "Do not raise the legs if a head, neck, spinal, hip, or leg fracture is suspected.",
+    "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
     "Do not use hot water bottles or direct heat sources that pull blood away from vital organs.",
     "Do not leave the person alone \u2014 circulatory shock can deteriorate rapidly into cardiac arrest."
   ],
@@ -56,14 +56,15 @@
         "type": "question",
         "headline": "Check Head, Spine, Pelvis, Legs & Breathing",
         "instruction": "Confirm NO suspected head, neck, back/spine, pelvic/hip, or leg injury AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
+        "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is difficult.",
         "options": [
           {
-            "label": "Confirmed NO head/neck/back/pelvic/leg injury & breathing okay",
+            "label": "Confirmed NO head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
             "next_node_id": "lay_flat_elevate",
             "style": "primary"
           },
           {
-            "label": "Any suspected head/spine/pelvic/leg injury, unsure, or hard to breathe",
+            "label": "Suspected head/neck/spine/pelvic/hip/leg injury, unsure, or hard to breathe",
             "next_node_id": "keep_still_position",
             "style": "danger"
           }
@@ -73,7 +74,8 @@
         "id": "lay_flat_elevate",
         "type": "action",
         "headline": "Lay Flat & Elevate Legs Slightly",
-        "instruction": "Lay them flat on a blanket to insulate from cold ground. Raise legs ~30 cm (12 in) on a bag or jackets and loosen tight neck, chest, or waist clothing.",
+        "instruction": "Only after confirming no head, neck, back/spinal, pelvic/hip, or leg injury and comfortable breathing: lay them flat on a blanket, raise legs ~30 cm (12 in) on a bag or jackets, and loosen tight neck, chest, or waist clothing.",
+        "warning": "Lower legs immediately if pain, breathing difficulty, or any sign of head, spinal, or pelvic injury appears.",
         "options": [
           {
             "label": "Positioned \u2014 keep warm & monitor",
@@ -86,7 +88,7 @@
         "id": "keep_still_position",
         "type": "action",
         "headline": "Keep Still in a Safe Position",
-        "instruction": "Do NOT raise legs. Keep still for suspected spinal injury, prop upper body slightly for labored breathing, or turn onto side (protecting neck) if vomiting.",
+        "instruction": "Do NOT raise legs. Keep still and avoid unnecessary movement if head, neck, back/spinal, pelvic/hip, or leg injury is suspected; prop upper body slightly for labored breathing, or carefully turn onto side (protecting head and neck) if vomiting.",
         "options": [
           {
             "label": "Positioned \u2014 keep warm & monitor",
@@ -108,7 +110,7 @@
         "id": "unresponsive_shock",
         "type": "terminal",
         "headline": "Protect Airway or Start CPR Immediately",
-        "instruction": "If breathing normally (no spinal injury), roll onto their side and watch breathing. If not breathing or gasping, start CPR (100\u2013120/min) and get an AED.",
+        "instruction": "If breathing normally (no suspected head, neck, or spinal injury), roll onto their side and watch breathing. If not breathing or gasping, start CPR (100\u2013120/min) and get an AED.",
         "call_emergency_prompt": true,
         "options": []
       }

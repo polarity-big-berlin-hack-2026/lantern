@@ -1,20 +1,33 @@
+# Local development stack for Lantern (ClickHouse + FastAPI + Worker).
+# Credentials are loaded exclusively via the gitignored `../.env` file (never inline).
+# Copy `../.env.example` to `../.env` with strong random secrets before starting.
+
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:24.8-alpine
     container_name: lantern-clickhouse
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+      - /var/log/clickhouse-server
+      - /etc/clickhouse-server/users.d
     ports:
       - "127.0.0.1:8123:8123"
       - "127.0.0.1:9000:9000"
+    env_file:
+      - path: ../.env
+        required: true
     environment:
       CLICKHOUSE_DB: emergency_assistant
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ../server/db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8123/ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,46 +37,51 @@ services:
       context: ..
       dockerfile: server/Dockerfile
     container_name: lantern-server
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     depends_on:
       clickhouse:
         condition: service_healthy
     ports:
       - "127.0.0.1:8000:8080"
+    env_file:
+      - path: ../.env
+        required: true
     environment:
       PORT: "8080"
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DATABASE: emergency_assistant
-      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
-      DISTIL_API_KEY: ${DISTIL_API_KEY:-}
-      DISTIL_BASE_DATASET_ID: ${DISTIL_BASE_DATASET_ID:-}
-      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
-      ADMIN_API_KEY: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
-      CLIENT_API_KEY: ${CLIENT_API_KEY:?Set CLIENT_API_KEY in .env}
-      BUNDLE_SIGNING_SECRET: ${BUNDLE_SIGNING_SECRET:-}
 
   worker:
     build:
       context: ..
       dockerfile: server/Dockerfile
     container_name: lantern-worker
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     depends_on:
       clickhouse:
         condition: service_healthy
     command: ["python3", "-m", "workers.pipeline", "--loop"]
+    env_file:
+      - path: ../.env
+        required: true
     environment:
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DATABASE: emergency_assistant
-      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
-      DISTIL_API_KEY: ${DISTIL_API_KEY:-}
-      DISTIL_BASE_DATASET_ID: ${DISTIL_BASE_DATASET_ID:-}
-      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
-      PIPELINE_INTERVAL_SECONDS: ${PIPELINE_INTERVAL_SECONDS:-21600}
+      PIPELINE_INTERVAL_SECONDS: "21600"
 
 volumes:
   clickhouse_data:

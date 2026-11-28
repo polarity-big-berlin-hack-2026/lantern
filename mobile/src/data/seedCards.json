@@ -447,7 +447,7 @@
     "title": "Traumatic Amputation",
     "category": "trauma_bleeding",
     "severity": "critical",
-    "summary": "Immediate bleeding control, tourniquet use, and safe preservation of a severed finger, hand, or limb.",
+    "summary": "Confirm scene and machinery safety first, then perform immediate bleeding control, tourniquet use, and safe preservation of a severed finger, hand, or limb.",
     "call_emergency_immediately": true,
     "keywords": [
       "amputation",
@@ -467,6 +467,7 @@
       "trauma"
     ],
     "do_not": [
+      "Do not approach the victim, touch the wound, or reach for a severed part until machinery, power, traffic, and all scene hazards are shut off and safe.",
       "NEVER place a severed body part directly onto ice, dry ice, or submerged in water—freezing destroys tissue.",
       "Do not delay life-saving bleeding control to search for the severed part.",
       "Do not loosen or remove a tourniquet once applied; leave it for hospital surgeons."
@@ -478,17 +479,17 @@
           "id": "scene_safety",
           "type": "question",
           "headline": "Confirm Scene & Machinery Are Safe",
-          "instruction": "Call 911 / 112 now. Before approaching, confirm saws, machinery, traffic, or electrical hazards are shut off, locked out, and clear.",
+          "instruction": "Call 911 / 112 now. Do NOT approach or touch the victim until saws, machinery, power, traffic, or other hazards are shut off, locked out, and completely clear.",
           "warning": "Do not reach into active machinery or live traffic to rescue a victim or retrieve a severed part.",
           "call_emergency_prompt": true,
           "options": [
             {
-              "label": "Scene is safe & hazard isolated",
+              "label": "Confirmed scene is safe & all hazards isolated",
               "next_node_id": "control_bleeding_first",
               "style": "primary"
             },
             {
-              "label": "Active hazard still present",
+              "label": "Active hazard present or scene safety unsure",
               "next_node_id": "stay_back_call",
               "style": "danger"
             }
@@ -498,7 +499,7 @@
           "id": "stay_back_call",
           "type": "terminal",
           "headline": "Stay Clear & Direct Emergency Responders",
-          "instruction": "Keep bystanders back and stay on the line with 911 / 112. Report the exact hazard (machinery, pinned victim, traffic) so crews bring extrication gear.",
+          "instruction": "Do NOT enter the hazard zone or attempt physical rescue. Keep bystanders back and stay on the line with 911 / 112. Report the exact hazard (machinery, pinned victim, traffic) so crews bring extrication gear.",
           "call_emergency_prompt": true,
           "options": []
         },
@@ -506,7 +507,7 @@
           "id": "control_bleeding_first",
           "type": "question",
           "headline": "Stop Bleeding First & Call 911 / 112",
-          "instruction": "Life before limb — call 911 / 112 on speakerphone. Press clean cloth or gauze firmly onto the stump. Is heavy or spurting bleeding continuing?",
+          "instruction": "Once the scene is confirmed safe, put life before limb — keep 911 / 112 on speakerphone. Press clean cloth or gauze firmly onto the stump. Is heavy or spurting bleeding continuing?",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -6162,7 +6163,7 @@
     ],
     "do_not": [
       "Do not give the person anything to eat or drink, even if they ask for water.",
-      "Do not raise the legs if a head, neck, spinal, hip, or leg fracture is suspected.",
+      "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
       "Do not use hot water bottles or direct heat sources that pull blood away from vital organs.",
       "Do not leave the person alone — circulatory shock can deteriorate rapidly into cardiac arrest."
     ],
@@ -6193,14 +6194,15 @@
           "type": "question",
           "headline": "Check Head, Spine, Pelvis, Legs & Breathing",
           "instruction": "Confirm NO suspected head, neck, back/spine, pelvic/hip, or leg injury AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
+          "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is difficult.",
           "options": [
             {
-              "label": "Confirmed NO head/neck/back/pelvic/leg injury & breathing okay",
+              "label": "Confirmed NO head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
               "next_node_id": "lay_flat_elevate",
               "style": "primary"
             },
             {
-              "label": "Any suspected head/spine/pelvic/leg injury, unsure, or hard to breathe",
+              "label": "Suspected head/neck/spine/pelvic/hip/leg injury, unsure, or hard to breathe",
               "next_node_id": "keep_still_position",
               "style": "danger"
             }
@@ -6210,7 +6212,8 @@
           "id": "lay_flat_elevate",
           "type": "action",
           "headline": "Lay Flat & Elevate Legs Slightly",
-          "instruction": "Lay them flat on a blanket to insulate from cold ground. Raise legs ~30 cm (12 in) on a bag or jackets and loosen tight neck, chest, or waist clothing.",
+          "instruction": "Only after confirming no head, neck, back/spinal, pelvic/hip, or leg injury and comfortable breathing: lay them flat on a blanket, raise legs ~30 cm (12 in) on a bag or jackets, and loosen tight neck, chest, or waist clothing.",
+          "warning": "Lower legs immediately if pain, breathing difficulty, or any sign of head, spinal, or pelvic injury appears.",
           "options": [
             {
               "label": "Positioned — keep warm & monitor",
@@ -6223,7 +6226,7 @@
           "id": "keep_still_position",
           "type": "action",
           "headline": "Keep Still in a Safe Position",
-          "instruction": "Do NOT raise legs. Keep still for suspected spinal injury, prop upper body slightly for labored breathing, or turn onto side (protecting neck) if vomiting.",
+          "instruction": "Do NOT raise legs. Keep still and avoid unnecessary movement if head, neck, back/spinal, pelvic/hip, or leg injury is suspected; prop upper body slightly for labored breathing, or carefully turn onto side (protecting head and neck) if vomiting.",
           "options": [
             {
               "label": "Positioned — keep warm & monitor",
@@ -6245,7 +6248,7 @@
           "id": "unresponsive_shock",
           "type": "terminal",
           "headline": "Protect Airway or Start CPR Immediately",
-          "instruction": "If breathing normally (no spinal injury), roll onto their side and watch breathing. If not breathing or gasping, start CPR (100–120/min) and get an AED.",
+          "instruction": "If breathing normally (no suspected head, neck, or spinal injury), roll onto their side and watch breathing. If not breathing or gasping, start CPR (100–120/min) and get an AED.",
           "call_emergency_prompt": true,
           "options": []
         }
