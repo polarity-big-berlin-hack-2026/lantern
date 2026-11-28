@@ -1,12 +1,14 @@
 import React from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type TextStyle,
 } from "react-native";
 import {
   DEFAULT_SYNC_SERVER_URL,
@@ -33,6 +35,11 @@ interface ProfileSyncScreenProps {
 
 const EMERGENCY_PRESETS = ["112", "911", "999"];
 
+const WEB_INPUT_STYLE: TextStyle | undefined =
+  Platform.OS === "web"
+    ? ({ outlineStyle: "none", outlineWidth: 0 } as unknown as TextStyle)
+    : undefined;
+
 export function ProfileSyncScreen({
   theme,
   profile,
@@ -50,7 +57,9 @@ export function ProfileSyncScreen({
 }: ProfileSyncScreenProps) {
   return (
     <ScrollView
+      style={styles.flex}
       contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.heading, { color: theme.text }]}>Profile</Text>
@@ -109,7 +118,7 @@ export function ProfileSyncScreen({
               onChangeText={(allergies) => onUpdateProfile({ allergies })}
               placeholder="e.g., Peanuts, Penicillin"
               placeholderTextColor={theme.text3}
-              style={[styles.fieldInput, { color: theme.text }]}
+              style={[styles.fieldInput, { color: theme.text }, WEB_INPUT_STYLE]}
             />
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -122,7 +131,7 @@ export function ProfileSyncScreen({
               onChangeText={(medicalNotes) => onUpdateProfile({ medicalNotes })}
               placeholder="e.g., Asthma inhaler, Type-1 diabetes"
               placeholderTextColor={theme.text3}
-              style={[styles.fieldInput, { color: theme.text }]}
+              style={[styles.fieldInput, { color: theme.text }, WEB_INPUT_STYLE]}
             />
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -137,7 +146,7 @@ export function ProfileSyncScreen({
               }
               placeholder="Name"
               placeholderTextColor={theme.text3}
-              style={[styles.fieldInput, { color: theme.text }]}
+              style={[styles.fieldInput, { color: theme.text }, WEB_INPUT_STYLE]}
             />
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -153,7 +162,7 @@ export function ProfileSyncScreen({
               placeholder="+49 …"
               keyboardType="phone-pad"
               placeholderTextColor={theme.text3}
-              style={[styles.fieldInput, { color: theme.text }]}
+              style={[styles.fieldInput, { color: theme.text }, WEB_INPUT_STYLE]}
             />
           </View>
         </View>
@@ -171,30 +180,39 @@ export function ProfileSyncScreen({
           ]}
         >
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
               Saved emergency guides
             </Text>
-            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
+            >
               {cardCount} guides · rev {syncRevision}
             </Text>
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
               Backend status
             </Text>
-            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
+            >
               {profile.backendHealthStatus || "Not synced yet"}
             </Text>
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
               Routing engine
             </Text>
             <Text
               numberOfLines={1}
-              style={[styles.infoValue, { color: theme.text2, maxWidth: "58%" }]}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
             >
               {routerName}
             </Text>
@@ -203,10 +221,14 @@ export function ProfileSyncScreen({
             <>
               <View style={[styles.divider, { backgroundColor: theme.border }]} />
               <View style={styles.infoRow}>
-                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
                   Adapter accuracy &amp; size
                 </Text>
-                <Text style={[styles.infoValue, { color: theme.text2 }]}>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[styles.infoValue, { color: theme.text2 }]}
+                >
                   {(profile.backendEvalScore * 100).toFixed(1)}% ·{" "}
                   {(profile.backendAdapterSizeBytes / (1024 * 1024)).toFixed(1)} MB
                 </Text>
@@ -217,10 +239,14 @@ export function ProfileSyncScreen({
             <>
               <View style={[styles.divider, { backgroundColor: theme.border }]} />
               <View style={styles.infoRow}>
-                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
                   Last synced
                 </Text>
-                <Text style={[styles.infoValue, { color: theme.text2 }]}>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[styles.infoValue, { color: theme.text2 }]}
+                >
                   {new Date(profile.lastSyncedAt).toLocaleTimeString()}
                 </Text>
               </View>
@@ -271,12 +297,13 @@ export function ProfileSyncScreen({
           )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
               Voice readout
             </Text>
             <Text
               numberOfLines={1}
-              style={[styles.infoValue, { color: theme.text2, maxWidth: "60%" }]}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
             >
               {voiceEngineName}
             </Text>
@@ -285,12 +312,13 @@ export function ProfileSyncScreen({
             <>
               <View style={[styles.divider, { backgroundColor: theme.border }]} />
               <View style={styles.infoRow}>
-                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
                   Last match
                 </Text>
                 <Text
                   numberOfLines={1}
-                  style={[styles.infoValue, { color: theme.text2, maxWidth: "58%" }]}
+                  ellipsizeMode="tail"
+                  style={[styles.infoValue, { color: theme.text2 }]}
                 >
                   {lastRouteSummary}
                 </Text>
@@ -299,10 +327,14 @@ export function ProfileSyncScreen({
           )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
               Offline logs queued
             </Text>
-            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
+            >
               {pendingTelemetry}
             </Text>
           </View>
@@ -321,7 +353,7 @@ export function ProfileSyncScreen({
               keyboardType="url"
               placeholder={DEFAULT_SYNC_SERVER_URL}
               placeholderTextColor={theme.text3}
-              style={[styles.fieldInput, { color: theme.text }]}
+              style={[styles.fieldInput, { color: theme.text }, WEB_INPUT_STYLE]}
             />
           </View>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -333,7 +365,10 @@ export function ProfileSyncScreen({
               { opacity: pressed || isSyncing ? 0.65 : 1 },
             ]}
           >
-            <Text style={[styles.syncActionText, { color: theme.blue }]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.syncActionText, { color: theme.blue }]}
+            >
               {isSyncing ? "Checking for updates…" : "Update Knowledge Pack"}
             </Text>
             {isSyncing && <ActivityIndicator size="small" color={theme.blue} />}
@@ -350,56 +385,59 @@ export function ProfileSyncScreen({
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 36,
-    gap: 22,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 28,
+    gap: 18,
   },
   heading: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: "700",
-    letterSpacing: -0.6,
+    letterSpacing: -0.5,
   },
   section: {
-    gap: 8,
+    gap: 7,
   },
   sectionLabel: {
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 0.8,
-    paddingHorizontal: 6,
+    paddingHorizontal: 4,
   },
   presetRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
   },
   presetBtn: {
     flex: 1,
-    paddingVertical: 13,
-    borderRadius: 16,
+    paddingVertical: 11,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: "center",
   },
   presetText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "700",
   },
   groupCard: {
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
     overflow: "hidden",
   },
   fieldRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 3,
   },
   fieldLabel: {
     fontSize: 12,
     fontWeight: "500",
   },
   fieldInput: {
+    width: "100%",
+    minWidth: 0,
     fontSize: 15,
     padding: 0,
   },
@@ -407,28 +445,36 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   infoLabel: {
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  infoValue: {
     fontSize: 14,
     fontWeight: "500",
+    flexShrink: 0,
+  },
+  infoValue: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 14,
+    fontWeight: "500",
+    textAlign: "right",
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    marginLeft: 16,
+    marginLeft: 14,
   },
   syncActionText: {
+    flex: 1,
+    minWidth: 0,
     fontSize: 15,
     fontWeight: "600",
   },
   syncNote: {
     fontSize: 12,
-    paddingHorizontal: 6,
+    lineHeight: 17,
+    paddingHorizontal: 4,
   },
   modelStatusText: {
     fontSize: 13,

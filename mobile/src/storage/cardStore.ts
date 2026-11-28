@@ -86,18 +86,36 @@ const SYNONYM_MAP: Record<string, string[]> = {
   passed: ["unconscious", "unresponsive", "fainting", "overdose"],
   blue: ["choking", "overdose", "not breathing", "hypoxia"],
   apple: ["choking", "airway"],
+  choke: ["choking", "airway"],
   choked: ["choking", "airway"],
   baby: ["infant", "child", "pediatric"],
   toddler: ["child", "infant"],
   wheezing: ["asthma", "anaphylaxis"],
   inhaler: ["asthma"],
+  heart: ["heart attack", "chest pain", "cpr"],
   // Trauma & bleeding
+  cut: ["bleeding", "laceration", "wound"],
+  cuts: ["bleeding", "laceration"],
+  knife: ["bleeding", "cut", "wound"],
+  sliced: ["bleeding", "cut", "wound"],
+  glass: ["bleeding", "cut", "wound"],
+  bleed: ["bleeding"],
+  bleeding: ["bleeding", "hemorrhage"],
+  // Bare "finger" maps to bleeding/cut; amputation is triggered by chopped/severed/detachment phrases
+  finger: ["bleeding", "cut"],
+  chopped: ["amputation", "severed", "cut off"],
+  severed: ["amputation", "cut off"],
+  stabbed: ["penetrating", "chest", "bleeding", "stab wound"],
   spurting: ["bleeding", "arterial", "hemorrhage", "tourniquet"],
   gushing: ["bleeding", "arterial", "hemorrhage"],
   saw: ["bleeding", "cut", "amputation"],
   forearm: ["bleeding", "cut", "fracture"],
+  burned: ["burns", "thermal", "scald"],
+  burnt: ["burns", "thermal", "scald"],
   boiling: ["burns", "scald", "thermal"],
   blistering: ["burns", "thermal"],
+  broken: ["fracture", "dislocation"],
+  sprained: ["fracture", "dislocation"],
   pinned: ["crush", "trapped"],
   concrete: ["crush", "trapped", "earthquake"],
   beam: ["crush", "trapped"],
@@ -108,6 +126,10 @@ const SYNONYM_MAP: Record<string, string[]> = {
   bleach: ["chemical", "eye", "poisoning"],
   splashed: ["chemical", "eye", "burn"],
   // Medical acute
+  peanut: ["anaphylaxis", "allergic"],
+  peanuts: ["anaphylaxis", "allergic"],
+  allergy: ["anaphylaxis", "allergic"],
+  allergic: ["anaphylaxis", "allergic"],
   wasp: ["anaphylaxis", "allergic", "sting"],
   bee: ["anaphylaxis", "allergic", "sting"],
   hives: ["anaphylaxis", "allergic"],
@@ -116,6 +138,9 @@ const SYNONYM_MAP: Record<string, string[]> = {
   slurred: ["stroke", "hypothermia"],
   shaking: ["seizure", "electrical", "hypothermia"],
   foaming: ["seizure", "convulsions"],
+  fainted: ["fainting", "syncope", "unconscious"],
+  dizzy: ["fainting", "shock", "dehydration"],
+  swallowed: ["poisoning", "choking"],
   needle: ["opioid", "overdose", "naloxone"],
   pupils: ["opioid", "overdose", "concussion"],
   // Environmental & toxicology
@@ -132,6 +157,9 @@ const SYNONYM_MAP: Record<string, string[]> = {
   rotten: ["gas leak", "natural gas"],
   hissing: ["gas leak", "propane"],
   furnace: ["gas leak", "carbon monoxide"],
+  bitten: ["bite", "animal", "snakebite"],
+  bit: ["bite", "animal", "snakebite"],
+  dog: ["animal bite", "rabies"],
   rattlesnake: ["snakebite", "venomous"],
   puncture: ["snakebite", "bite", "wound"],
   cable: ["electrical", "electrocution", "shock"],
@@ -139,11 +167,35 @@ const SYNONYM_MAP: Record<string, string[]> = {
   shelves: ["earthquake", "shaking"],
 };
 
+/**
+ * Multi-word emergency intent patterns where stop words (like "off") carry
+ * critical medical meaning ("cut off my finger" / "i cut my finger off" vs "i cut my finger").
+ */
+const PHRASE_INTENT_RULES: Array<{
+  pattern: RegExp;
+  targetKeywords: string[];
+  bonus: number;
+  label: string;
+}> = [
+  {
+    pattern:
+      /\b(?:cut|chop(?:ped)?|slic(?:ed|ing)?|saw(?:ed)?|rip(?:ped)?|tor(?:e|n)|sever(?:ed|ing)?)\b(?:\s+\w+){0,3}\s+\boff\b|\b(?:finger|thumb|toe|hand|foot|arm|leg|limb)\b(?:\s+\w+){0,2}\s+\b(?:chopped|cut|sliced|ripped|torn|sawed|came)\s+off\b/,
+    targetKeywords: ["amputation", "cut off", "cut off finger", "severed limb"],
+    bonus: 16,
+    label: "detachment",
+  },
+];
+
+function hasWholePhrase(paddedNormQuery: string, phrase: string): boolean {
+  return paddedNormQuery.includes(` ${phrase} `);
+}
+
 interface IndexedCard {
   card: EmergencyPlanCard;
   normalizedTitle: string;
   normalizedSummary: string;
   normalizedKeywords: string[];
+  normalizedKeywordSet: Set<string>;
   titleTokens: Set<string>;
   keywordTokens: Set<string>;
   summaryTokens: Set<string>;
@@ -192,6 +244,7 @@ function indexCard(card: EmergencyPlanCard): IndexedCard {
     normalizedTitle,
     normalizedSummary,
     normalizedKeywords,
+    normalizedKeywordSet: new Set(normalizedKeywords),
     titleTokens,
     keywordTokens,
     summaryTokens,
@@ -276,37 +329,62 @@ export class OfflineCardStore implements CardStore {
     const rawTokens = tokenize(query);
     if (!normQuery || rawTokens.length === 0) return [];
 
-    // Expand tokens with domain synonyms (lower weight than direct matches)
+    const paddedQuery = ` ${normQuery} `;
     const directStems = new Set(rawTokens.map(stemToken));
-    const expandedPhrases = new Set<string>();
-    const expandedStems = new Set<string>();
+
+    // Pre-expand per-token synonyms so one query word with multiple synonyms
+    // cannot stack unbounded bonus points and overwhelm direct matches.
+    const tokenSynonymGroups: Array<{
+      sourceToken: string;
+      entries: Array<{ normPhrase: string; stems: string[] }>;
+    }> = [];
+    const seenSourceTokens = new Set<string>();
 
     for (const token of rawTokens) {
-      const syns = SYNONYM_MAP[token] ?? SYNONYM_MAP[stemToken(token)];
-      if (syns) {
-        for (const s of syns) {
-          expandedPhrases.add(normalizeText(s));
-          for (const st of tokenize(s)) {
-            expandedStems.add(stemToken(st));
-          }
-        }
-      }
+      const stem = stemToken(token);
+      const lookupKey = SYNONYM_MAP[token]
+        ? token
+        : SYNONYM_MAP[stem]
+        ? stem
+        : null;
+      if (!lookupKey || seenSourceTokens.has(lookupKey)) continue;
+      seenSourceTokens.add(lookupKey);
+
+      const syns = SYNONYM_MAP[lookupKey];
+      tokenSynonymGroups.push({
+        sourceToken: lookupKey,
+        entries: syns.map((s) => ({
+          normPhrase: normalizeText(s),
+          stems: tokenize(s).map(stemToken),
+        })),
+      });
     }
+
+    const activeIntentRules = PHRASE_INTENT_RULES.filter((rule) =>
+      rule.pattern.test(normQuery)
+    );
 
     const hits: SearchHit[] = [];
 
     for (const entry of this.cardsById.values()) {
       let score = 0;
       const matchedTerms = new Set<string>();
+      const matchedDirectKeywords = new Set<string>();
 
-      // 1. Exact phrase matches against card keywords (strongest signal)
+      // 1. Direct whole-word/phrase matches against card keywords (strongest signal)
       for (const kw of entry.normalizedKeywords) {
-        if (kw.length >= 3 && normQuery.includes(kw)) {
+        if (kw.length >= 3 && hasWholePhrase(paddedQuery, kw)) {
           score += kw.includes(" ") ? 10 : 6;
           matchedTerms.add(kw);
-        } else if (expandedPhrases.has(kw)) {
-          score += 5;
-          matchedTerms.add(kw);
+          matchedDirectKeywords.add(kw);
+        }
+      }
+
+      // 1b. Multi-word emergency intent rules (e.g. "cut ... off" detachment -> amputation)
+      for (const rule of activeIntentRules) {
+        if (rule.targetKeywords.some((kw) => entry.normalizedKeywordSet.has(kw))) {
+          score += rule.bonus;
+          matchedTerms.add(rule.label);
         }
       }
 
@@ -317,24 +395,57 @@ export class OfflineCardStore implements CardStore {
           matchedTerms.add(stem);
         }
         if (entry.keywordTokens.has(stem)) {
-          score += 3.5;
+          score += 3.0;
           matchedTerms.add(stem);
         }
         if (entry.summaryTokens.has(stem)) {
-          score += 2;
+          score += 1.25;
           matchedTerms.add(stem);
         }
       }
 
-      // 3. Synonym token matches (helps panicked descriptions)
-      for (const stem of expandedStems) {
-        if (directStems.has(stem)) continue;
-        if (entry.titleTokens.has(stem)) {
-          score += 2.5;
-          matchedTerms.add(stem);
-        } else if (entry.keywordTokens.has(stem)) {
-          score += 2.0;
-          matchedTerms.add(stem);
+      // 3. Per-token synonym expansion with diminishing returns per query word
+      for (const group of tokenSynonymGroups) {
+        const synScores: Array<{ pts: number; term: string }> = [];
+
+        for (const syn of group.entries) {
+          if (matchedDirectKeywords.has(syn.normPhrase)) continue;
+
+          if (entry.normalizedKeywordSet.has(syn.normPhrase)) {
+            synScores.push({ pts: 5.0, term: syn.normPhrase });
+            continue;
+          }
+
+          let bestStemPts = 0;
+          let bestStemTerm = "";
+          for (const st of syn.stems) {
+            if (directStems.has(st)) continue;
+            if (entry.titleTokens.has(st) && bestStemPts < 2.5) {
+              bestStemPts = 2.5;
+              bestStemTerm = st;
+            } else if (entry.keywordTokens.has(st) && bestStemPts < 2.0) {
+              bestStemPts = 2.0;
+              bestStemTerm = st;
+            }
+          }
+
+          if (bestStemPts > 0) {
+            synScores.push({ pts: bestStemPts, term: bestStemTerm });
+          }
+        }
+
+        if (synScores.length > 0) {
+          synScores.sort((a, b) => b.pts - a.pts);
+          score += synScores[0].pts;
+          matchedTerms.add(synScores[0].term);
+          if (synScores.length > 1) {
+            score += synScores[1].pts * 0.25;
+            matchedTerms.add(synScores[1].term);
+          }
+          if (synScores.length > 2) {
+            score += synScores[2].pts * 0.15;
+            matchedTerms.add(synScores[2].term);
+          }
         }
       }
 

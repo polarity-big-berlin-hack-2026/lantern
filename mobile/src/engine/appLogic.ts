@@ -10,9 +10,21 @@
  */
 
 import type { EmergencyPlanCard } from "../types/contracts";
-import type { CardStore } from "../storage/cardStore";
+import type { CardStore, SearchHit } from "../storage/cardStore";
 import { normalizeText } from "../storage/cardStore";
 import type { ModelAdapter } from "./modelAdapter";
+
+function selectTopGroundedCards(
+  hits: SearchHit[],
+  maxCards: number
+): EmergencyPlanCard[] {
+  if (hits.length === 0) return [];
+  const topScore = hits[0].score;
+  return hits
+    .slice(0, maxCards)
+    .filter((h, idx) => idx === 0 || h.score >= topScore * 0.6)
+    .map((h) => h.card);
+}
 
 export interface JsonValidationResult {
   valid: boolean;
@@ -185,8 +197,45 @@ export async function routeUserMessage(
       const checked = parseAndValidateModelOutput(raw, store);
 
       if (checked.valid && checked.cardIds.length > 0) {
-        const cards = checked.cardIds
-          .slice(0, maxCards)
+        const predictedIds = checked.cardIds.slice(0, maxCards);
+        const lexicalHits = store.searchCards(trimmed, 5);
+        const lexicalScoreById = new Map<string, number>();
+        for (const hit of lexicalHits) {
+          lexicalScoreById.set(hit.card.card_id, hit.score);
+        }
+
+        const topHit = lexicalHits[0];
+        const primaryScore = lexicalScoreById.get(predictedIds[0]) ?? 0;
+        const anyPredictedHasLexicalSupport = predictedIds.some(
+          (id) => (lexicalScoreById.get(id) ?? 0) > 0
+        );
+
+        // Hybrid LLM + Lexical grounding:
+        // - Override when NONE of the LLM predictions have lexical support AND offline search has a strong match.
+        // - Also override when LLM card #1 has zero lexical support AND either another predicted card has lexical support
+        //   or offline search found a strong exact-phrase match (score >= 8).
+        // - Otherwise let the LLM stand (preserving source: "model" for semantic paraphrases).
+        const shouldOverrideWithGrounded =
+          Boolean(topHit) &&
+          ((!anyPredictedHasLexicalSupport && topHit.score >= 3) ||
+            (primaryScore === 0 &&
+              (anyPredictedHasLexicalSupport || topHit.score >= 8)));
+
+        if (shouldOverrideWithGrounded) {
+          const groundedCards = selectTopGroundedCards(lexicalHits, maxCards);
+          return {
+            status: "matched",
+            source: "offline_search",
+            cards: groundedCards,
+            callEmergencyRecommended:
+              redFlag || groundedCards.some((c) => c.call_emergency_immediately),
+            latencyMs: Date.now() - start,
+            adapterVersion: model.adapterVersion,
+            rawModelOutput: raw,
+          };
+        }
+
+        const cards = predictedIds
           .map((id) => store.getCard(id))
           .filter((c): c is EmergencyPlanCard => c !== null);
 
@@ -219,7 +268,7 @@ export async function routeUserMessage(
       // Invalid JSON or hallucinated IDs -> try deterministic offline search before pure fallback
       const rescueHits = store.searchCards(trimmed, maxCards);
       if (rescueHits.length > 0) {
-        const cards = rescueHits.map((h) => h.card);
+        const cards = selectTopGroundedCards(rescueHits, maxCards);
         return {
           status: "matched",
           source: "offline_search",
@@ -252,10 +301,7 @@ export async function routeUserMessage(
   const hits = store.searchCards(trimmed, maxCards);
   if (hits.length > 0) {
     // Keep top hit plus any strong secondary hits (>= 60% of top score)
-    const topScore = hits[0].score;
-    const selected = hits
-      .filter((h, idx) => idx === 0 || h.score >= topScore * 0.6)
-      .map((h) => h.card);
+    const selected = selectTopGroundedCards(hits, maxCards);
 
     return {
       status: "matched",

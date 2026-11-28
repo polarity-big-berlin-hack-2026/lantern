@@ -1,0 +1,915 @@
+{
+  "generated_at_utc": "2026-11-28T22:41:05Z",
+  "benchmark": {
+    "eval_file": "contracts/examples/routing-io.examples.jsonl",
+    "num_examples": 20,
+    "emergency_examples": 19,
+    "out_of_scope_examples": 1,
+    "taxonomy_card_count": 50,
+    "system_prompt_chars": 1821,
+    "temperature": 0.0,
+    "max_tokens": 96,
+    "warmup_requests": 1,
+    "distil_platform_heldout_eval_score": 0.9418
+  },
+  "base": {
+    "label": "Untuned Base (SmolLM2-135M-Instruct-Q4_K_M.gguf)",
+    "server": {
+      "model_id": "smollm2-135m-base",
+      "meta": {
+        "n_params": 134515008,
+        "n_ctx": 2048,
+        "n_vocab": 49152,
+        "n_embd": 576,
+        "size": 103668480,
+        "ftype": "Q4_K - Medium"
+      },
+      "lora_adapters": []
+    },
+    "metrics": {
+      "num_examples": 20,
+      "valid_json_count": 0,
+      "valid_json_rate": 0.0,
+      "strict_raw_json_count": 0,
+      "strict_raw_json_rate": 0.0,
+      "valid_taxonomy_ids_only_count": 0,
+      "valid_taxonomy_ids_only_rate": 0.0,
+      "primary_card_hit_count": 0,
+      "primary_card_hit_rate": 0.0,
+      "top1_exact_count": 0,
+      "top1_exact_rate": 0.0,
+      "set_exact_count": 0,
+      "set_exact_rate": 0.0,
+      "macro_set_f1": 0.0,
+      "hallucinated_id_count": 0,
+      "mean_latency_ms": 959.7,
+      "median_latency_ms": 1116.5,
+      "p95_latency_ms": 1302.3
+    },
+    "examples": [
+      {
+        "idx": 1,
+        "input": "my dad just collapsed on the kitchen floor he isnt waking up and hes only making weird gasping noises",
+        "gold_card_ids": [
+          "cpr-adult-unresponsive"
+        ],
+        "raw_output": "I'm sorry to hear that your dad is struggling with a serious medical emergency. It's always important to prioritize your family's safety and well-being.\n\nCan you please tell me more about what happened? When did you first notice the symptoms, and did your dad have any prior medical conditions that could be contributing to his condition? Additionally, have you noticed any changes in his breathing patterns or heart rate?\n\nAlso, have you spoken to your doctor about your dad",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1012.8,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 2,
+        "input": "my 6 month old baby choked on a piece of apple turning blue cant cry",
+        "gold_card_ids": [
+          "choking-infant"
+        ],
+        "raw_output": "It sounds like your baby's choking episode was severe and caused a blue color to appear in their mouth. Here's what you can do:\n\n1. **Immediate attention**: Immediately assess the situation and assess the severity of the choking episode. If the baby is conscious and able to breathe, you can try to suction the apple from their mouth. If the baby is unconscious, you can try to suction the apple from their throat.\n\n2. **Cough**: If the",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1125.1,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 3,
+        "input": "coworker cut his forearm on table saw blood is spurting everywhere",
+        "gold_card_ids": [
+          "severe-bleeding-control",
+          "shock-circulatory"
+        ],
+        "raw_output": "\"Coworker, please, get to the hospital immediately. I'm afraid you're bleeding profusely. I'm going to have to call for an ambulance right away.\"",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 505.6,
+        "completion_tokens": 38
+      },
+      {
+        "idx": 4,
+        "input": "friend stung by wasp throat feels tight hives all over chest dizzy",
+        "gold_card_ids": [
+          "anaphylaxis-allergic-reaction"
+        ],
+        "raw_output": "Here's a JSON object of the exact form {\"card_ids\": [\"cpr-adult-unresponsive\", \"cpr-child-infant\", \"choking-adult-child\", \"choking-infant\", \"heart-attack-chest-pain\", \"heart-attack-chest-pain\", \"heart-attack-chest-pain\", \"heart-attack-chest-pain\", \"heart-attack-chest-pain",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1104.3,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 5,
+        "input": "grandmas left side of face is drooping she cant lift her arm and her words make no sense",
+        "gold_card_ids": [
+          "stroke-fast-assessment"
+        ],
+        "raw_output": "The user's description of the situation is clear: Grandma is drooping her facial features, and her words are unclear. The user explicitly states that Grandma cannot lift her arm and her words are unclear.\n\nTo provide a more accurate response, you could add a few more details:\n\nGrandma's facial features are drooping, and her words are unclear. The user explicitly states that Grandma cannot lift her arm and her words are unclear.\n\nHere",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1147.1,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 6,
+        "input": "found roommate passed out on couch blue lips barely breathing tiny pupils needle nearby",
+        "gold_card_ids": [
+          "opioid-overdose-naloxone",
+          "cpr-adult-unresponsive"
+        ],
+        "raw_output": "Here's the JSON object with the valid card_ids:\n\n```json\n{\n  \"card_ids\": [\n    {\n      \"id\": \"cpr-adult-unresponsive\",\n      \"card_name\": \"adult\",\n      \"card_description\": \"A person is unconscious and unable to breathe.\",\n      \"card_id\": \"cpr-child-infant\",\n      \"card_description\": \"A person is unconscious and unable to breathe.\",",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1240.8,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 7,
+        "input": "car flipped on highway driver stuck inside smells like fuel and neck hurts",
+        "gold_card_ids": [
+          "vehicle-crash-scene-safety",
+          "spinal-neck-injury"
+        ],
+        "raw_output": "Here's the JSON object with the valid card_ids:\n\n```json\n{\n  \"card_ids\": [\n    {\n      \"id\": \"cpr-adult-unresponsive\",\n      \"name\": \"adult\",\n      \"description\": \"A person is experiencing a severe allergic reaction to a medication.\",\n      \"card_ids\": [\n        {\n          \"id\": \"cpr-child-infant\",\n          \"name\": \"child\",\n          \"description",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1158.7,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 8,
+        "input": "toddler pulled boiling pasta pot onto chest skin blistering badly",
+        "gold_card_ids": [
+          "burns-thermal"
+        ],
+        "raw_output": "\"Toddler, you're going to have to get the emergency response team to the scene ASAP. We need to get the emergency response team to the scene ASAP. We need to get the emergency response team to the scene ASAP. We need to get the emergency response team to the scene ASAP. We need to get the emergency response team to the scene ASAP. We need to get the emergency response team to the scene ASAP. We need to get",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1116.9,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 9,
+        "input": "someone shaking violently on the subway floor foaming at mouth hitting head",
+        "gold_card_ids": [
+          "seizure-first-aid"
+        ],
+        "raw_output": "\"I'm so sorry, I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry.",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1116.1,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 10,
+        "input": "co alarm beeping loudly whole family has headaches and nausea indoors",
+        "gold_card_ids": [
+          "carbon-monoxide-poisoning"
+        ],
+        "raw_output": "\"Co alarm beeping loudly whole family has headaches and nausea indoors\"",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 246.4,
+        "completion_tokens": 15
+      },
+      {
+        "idx": 11,
+        "input": "hiker fell into freezing river shivering uncontrollably slurring words",
+        "gold_card_ids": [
+          "hypothermia-cold-exposure"
+        ],
+        "raw_output": "\"Frozen River Shivering\"",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 195.7,
+        "completion_tokens": 9
+      },
+      {
+        "idx": 12,
+        "input": "runner collapsed at finish line super hot dry skin confused talking gibberish",
+        "gold_card_ids": [
+          "heatstroke-hyperthermia"
+        ],
+        "raw_output": "\"I'm so sorry, I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry. I'm so sorry.",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1149.9,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 13,
+        "input": "pulled child out of pool unconscious not breathing",
+        "gold_card_ids": [
+          "drowning-water-rescue",
+          "cpr-child-infant"
+        ],
+        "raw_output": "\"Pulled child out of pool unconscious not breathing\"\n\nThe user described a situation where a child was pulled out of a pool unconscious, but the child was not breathing.",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 456.9,
+        "completion_tokens": 37
+      },
+      {
+        "idx": 14,
+        "input": "smell strong rotten eggs in basement hissing sound by furnace",
+        "gold_card_ids": [
+          "gas-leak-explosion-risk"
+        ],
+        "raw_output": "\"Smell strong rotten eggs in basement, by furnace. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement. Smell rotten eggs in basement.",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1255.6,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 15,
+        "input": "earthquake shaking right now stuff falling off shelves in apartment",
+        "gold_card_ids": [
+          "earthquake-drop-cover-hold"
+        ],
+        "raw_output": "Here's a JSON object of the exact form {\"card_ids\": [\"1\", \"2\", \"3\"]} containing 1 to 3 matching card_ids from the list below, ordered from most urgent/relevant to least.\n\n```json\n{\n  \"card_ids\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Heart-Awake\",\n      \"description\": \"Heart-Awake is a new emergency response device designed",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1102.6,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 16,
+        "input": "wall collapsed onto worker legs pinned under concrete beam for 25 minutes",
+        "gold_card_ids": [
+          "crush-injury-trapped-limb",
+          "severe-bleeding-control"
+        ],
+        "raw_output": "\"Wall collapsed onto worker legs pinned under concrete beam for 25 minutes. Worker's legs were pinned under concrete beam for 25 minutes. Worker's legs were pinned under concrete beam for 25 minutes. Worker's legs were pinned under concrete beam for 25 minutes. Worker's legs were pinned under concrete beam for 25 minutes. Worker's legs were pinned under concrete beam for 25 minutes. Worker's legs were",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1185.5,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 17,
+        "input": "rattlesnake bit my ankle on trail two puncture marks swelling fast",
+        "gold_card_ids": [
+          "snakebite-venomous"
+        ],
+        "raw_output": "rattlesnake bite:\n- 1 puncture mark\n- 1 swelling\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1 fast\n- 1",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 1146.9,
+        "completion_tokens": 96
+      },
+      {
+        "idx": 18,
+        "input": "bleach splashed directly into both eyes burning terribly",
+        "gold_card_ids": [
+          "eye-injury-chemical-foreign"
+        ],
+        "raw_output": "\"bleach splashed directly into both eyes burning terribly\"",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 274.3,
+        "completion_tokens": 13
+      },
+      {
+        "idx": 19,
+        "input": "neighbor touched broken electrical cable still holding it shaking",
+        "gold_card_ids": [
+          "electrical-shock-electrocution"
+        ],
+        "raw_output": "\"Neighbor touched broken electrical cable still holding it shaking\"",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 462.7,
+        "completion_tokens": 13
+      },
+      {
+        "idx": 20,
+        "input": "what is a good recipe for tomato soup",
+        "gold_card_ids": [],
+        "raw_output": "A good recipe for tomato soup is a classic favorite among home cooks. Here's a simple recipe that's easy to make and can be adapted to suit different tastes:\n\nIngredients:\n- 1 pound fresh or frozen tomatoes\n- 1/2 cup fresh basil leaves\n- 1/2 cup fresh basil leaves\n- 1/2 cup fresh basil leaves\n- 1/2 cup fresh basil leaves\n- 1/2 cup fresh basil leaves",
+        "valid_json": false,
+        "strict_raw_json": false,
+        "valid_taxonomy_only": false,
+        "predicted_card_ids": null,
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 2189.9,
+        "completion_tokens": 96
+      }
+    ]
+  },
+  "tuned": {
+    "label": "Distil Labs LoRA v1 (SmolLM2-135M-Instruct-Q4_K_M.gguf + adapter-v1.gguf)",
+    "server": {
+      "model_id": "smollm2-135m-lora",
+      "meta": {
+        "n_params": 134515008,
+        "n_ctx": 2048,
+        "n_vocab": 49152,
+        "n_embd": 576,
+        "size": 103668480,
+        "ftype": "Q4_K - Medium"
+      },
+      "lora_adapters": [
+        {
+          "id": 0,
+          "file": "adapter-v1.gguf",
+          "scale": 1.0
+        }
+      ]
+    },
+    "metrics": {
+      "num_examples": 20,
+      "valid_json_count": 20,
+      "valid_json_rate": 1.0,
+      "strict_raw_json_count": 20,
+      "strict_raw_json_rate": 1.0,
+      "valid_taxonomy_ids_only_count": 20,
+      "valid_taxonomy_ids_only_rate": 1.0,
+      "primary_card_hit_count": 19,
+      "primary_card_hit_rate": 0.95,
+      "top1_exact_count": 18,
+      "top1_exact_rate": 0.9,
+      "set_exact_count": 15,
+      "set_exact_rate": 0.75,
+      "macro_set_f1": 0.875,
+      "hallucinated_id_count": 0,
+      "mean_latency_ms": 324.6,
+      "median_latency_ms": 316.6,
+      "p95_latency_ms": 424.7
+    },
+    "examples": [
+      {
+        "idx": 1,
+        "input": "my dad just collapsed on the kitchen floor he isnt waking up and hes only making weird gasping noises",
+        "gold_card_ids": [
+          "cpr-adult-unresponsive"
+        ],
+        "raw_output": "{\"card_ids\": [\"cpr-adult-unresponsive\", \"gas-leak-explosion-risk\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "cpr-adult-unresponsive",
+          "gas-leak-explosion-risk"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": false,
+        "set_f1": 0.6667,
+        "latency_ms": 404.6,
+        "completion_tokens": 27
+      },
+      {
+        "idx": 2,
+        "input": "my 6 month old baby choked on a piece of apple turning blue cant cry",
+        "gold_card_ids": [
+          "choking-infant"
+        ],
+        "raw_output": "{\"card_ids\": [\"choking-infant\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "choking-infant"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 301.4,
+        "completion_tokens": 14
+      },
+      {
+        "idx": 3,
+        "input": "coworker cut his forearm on table saw blood is spurting everywhere",
+        "gold_card_ids": [
+          "severe-bleeding-control",
+          "shock-circulatory"
+        ],
+        "raw_output": "{\"card_ids\": [\"severe-bleeding-control\", \"animal-bite-rabies-risk\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "severe-bleeding-control",
+          "animal-bite-rabies-risk"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": false,
+        "set_f1": 0.5,
+        "latency_ms": 423.4,
+        "completion_tokens": 26
+      },
+      {
+        "idx": 4,
+        "input": "friend stung by wasp throat feels tight hives all over chest dizzy",
+        "gold_card_ids": [
+          "anaphylaxis-allergic-reaction"
+        ],
+        "raw_output": "{\"card_ids\": [\"anaphylaxis-allergic-reaction\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "anaphylaxis-allergic-reaction"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 360.5,
+        "completion_tokens": 17
+      },
+      {
+        "idx": 5,
+        "input": "grandmas left side of face is drooping she cant lift her arm and her words make no sense",
+        "gold_card_ids": [
+          "stroke-fast-assessment"
+        ],
+        "raw_output": "{\"card_ids\": [\"stroke-fast-assessment\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "stroke-fast-assessment"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 334.7,
+        "completion_tokens": 14
+      },
+      {
+        "idx": 6,
+        "input": "found roommate passed out on couch blue lips barely breathing tiny pupils needle nearby",
+        "gold_card_ids": [
+          "opioid-overdose-naloxone",
+          "cpr-adult-unresponsive"
+        ],
+        "raw_output": "{\"card_ids\": [\"opioid-overdose-naloxone\", \"cpr-adult-unresponsive\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "opioid-overdose-naloxone",
+          "cpr-adult-unresponsive"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 449.1,
+        "completion_tokens": 27
+      },
+      {
+        "idx": 7,
+        "input": "car flipped on highway driver stuck inside smells like fuel and neck hurts",
+        "gold_card_ids": [
+          "vehicle-crash-scene-safety",
+          "spinal-neck-injury"
+        ],
+        "raw_output": "{\"card_ids\": [\"vehicle-crash-scene-safety\", \"vehicle-crash-scene-safety\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "vehicle-crash-scene-safety",
+          "vehicle-crash-scene-safety"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": false,
+        "set_f1": 0.6667,
+        "latency_ms": 410.2,
+        "completion_tokens": 27
+      },
+      {
+        "idx": 8,
+        "input": "toddler pulled boiling pasta pot onto chest skin blistering badly",
+        "gold_card_ids": [
+          "burns-thermal"
+        ],
+        "raw_output": "{\"card_ids\": [\"burns-thermal\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "burns-thermal"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 254.4,
+        "completion_tokens": 13
+      },
+      {
+        "idx": 9,
+        "input": "someone shaking violently on the subway floor foaming at mouth hitting head",
+        "gold_card_ids": [
+          "seizure-first-aid"
+        ],
+        "raw_output": "{\"card_ids\": [\"severe-bleeding-control\", \"shock-circulatory\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "severe-bleeding-control",
+          "shock-circulatory"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": false,
+        "top1_exact": false,
+        "set_exact": false,
+        "set_f1": 0.0,
+        "latency_ms": 374.7,
+        "completion_tokens": 24
+      },
+      {
+        "idx": 10,
+        "input": "co alarm beeping loudly whole family has headaches and nausea indoors",
+        "gold_card_ids": [
+          "carbon-monoxide-poisoning"
+        ],
+        "raw_output": "{\"card_ids\": [\"carbon-monoxide-poisoning\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "carbon-monoxide-poisoning"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 337.9,
+        "completion_tokens": 17
+      },
+      {
+        "idx": 11,
+        "input": "hiker fell into freezing river shivering uncontrollably slurring words",
+        "gold_card_ids": [
+          "hypothermia-cold-exposure"
+        ],
+        "raw_output": "{\"card_ids\": [\"hypothermia-cold-exposure\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "hypothermia-cold-exposure"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 287.7,
+        "completion_tokens": 15
+      },
+      {
+        "idx": 12,
+        "input": "runner collapsed at finish line super hot dry skin confused talking gibberish",
+        "gold_card_ids": [
+          "heatstroke-hyperthermia"
+        ],
+        "raw_output": "{\"card_ids\": [\"heatstroke-hyperthermia\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "heatstroke-hyperthermia"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 275.1,
+        "completion_tokens": 15
+      },
+      {
+        "idx": 13,
+        "input": "pulled child out of pool unconscious not breathing",
+        "gold_card_ids": [
+          "drowning-water-rescue",
+          "cpr-child-infant"
+        ],
+        "raw_output": "{\"card_ids\": [\"cpr-child-infant\", \"drowning-water-rescue\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "cpr-child-infant",
+          "drowning-water-rescue"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": false,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 372.5,
+        "completion_tokens": 26
+      },
+      {
+        "idx": 14,
+        "input": "smell strong rotten eggs in basement hissing sound by furnace",
+        "gold_card_ids": [
+          "gas-leak-explosion-risk"
+        ],
+        "raw_output": "{\"card_ids\": [\"gas-leak-explosion-risk\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "gas-leak-explosion-risk"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 301.0,
+        "completion_tokens": 18
+      },
+      {
+        "idx": 15,
+        "input": "earthquake shaking right now stuff falling off shelves in apartment",
+        "gold_card_ids": [
+          "earthquake-drop-cover-hold"
+        ],
+        "raw_output": "{\"card_ids\": [\"earthquake-drop-cover-hold\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "earthquake-drop-cover-hold"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 285.6,
+        "completion_tokens": 17
+      },
+      {
+        "idx": 16,
+        "input": "wall collapsed onto worker legs pinned under concrete beam for 25 minutes",
+        "gold_card_ids": [
+          "crush-injury-trapped-limb",
+          "severe-bleeding-control"
+        ],
+        "raw_output": "{\"card_ids\": [\"crush-injury-trapped-limb\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "crush-injury-trapped-limb"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": false,
+        "set_f1": 0.6667,
+        "latency_ms": 331.8,
+        "completion_tokens": 20
+      },
+      {
+        "idx": 17,
+        "input": "rattlesnake bit my ankle on trail two puncture marks swelling fast",
+        "gold_card_ids": [
+          "snakebite-venomous"
+        ],
+        "raw_output": "{\"card_ids\": [\"snakebite-venomous\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "snakebite-venomous"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 271.3,
+        "completion_tokens": 14
+      },
+      {
+        "idx": 18,
+        "input": "bleach splashed directly into both eyes burning terribly",
+        "gold_card_ids": [
+          "eye-injury-chemical-foreign"
+        ],
+        "raw_output": "{\"card_ids\": [\"eye-injury-chemical-foreign\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "eye-injury-chemical-foreign"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 280.3,
+        "completion_tokens": 17
+      },
+      {
+        "idx": 19,
+        "input": "neighbor touched broken electrical cable still holding it shaking",
+        "gold_card_ids": [
+          "electrical-shock-electrocution"
+        ],
+        "raw_output": "{\"card_ids\": [\"electrical-shock-electrocution\"]}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [
+          "electrical-shock-electrocution"
+        ],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 280.4,
+        "completion_tokens": 18
+      },
+      {
+        "idx": 20,
+        "input": "what is a good recipe for tomato soup",
+        "gold_card_ids": [],
+        "raw_output": "{\"card_ids\": []}",
+        "valid_json": true,
+        "strict_raw_json": true,
+        "valid_taxonomy_only": true,
+        "predicted_card_ids": [],
+        "invalid_card_ids": [],
+        "primary_hit": true,
+        "top1_exact": true,
+        "set_exact": true,
+        "set_f1": 1.0,
+        "latency_ms": 154.4,
+        "completion_tokens": 8
+      }
+    ]
+  },
+  "delta_tuned_minus_base": {
+    "valid_json_rate_pp": 100.0,
+    "valid_taxonomy_ids_only_rate_pp": 100.0,
+    "primary_card_hit_rate_pp": 95.0,
+    "top1_exact_rate_pp": 90.0,
+    "set_exact_rate_pp": 75.0,
+    "macro_set_f1_pp": 87.5,
+    "mean_latency_ms": -635.1,
+    "median_latency_ms": -799.9
+  }
+}

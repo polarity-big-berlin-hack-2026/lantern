@@ -41,6 +41,7 @@ import {
   type TtsStatusUpdate,
 } from "./src/speech/ttsAdapter";
 import { getTheme } from "./src/ui/theme";
+import { AndroidSimulatorFrame } from "./src/ui/components/AndroidSimulatorFrame";
 import { Header } from "./src/ui/components/Header";
 import { EmergencyCallModal } from "./src/ui/components/EmergencyCallModal";
 import { HelpHomeScreen } from "./src/ui/screens/HelpHomeScreen";
@@ -74,8 +75,30 @@ function LanternShell() {
   const [modelTick, setModelTick] = useState(0);
   const [nativeModelProgress, setNativeModelProgress] =
     useState<NativeModelProgress | null>(null);
+  const [isOffline, setIsOffline] = useState<boolean>(() => {
+    if (
+      Platform.OS === "web" &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.onLine === "boolean"
+    ) {
+      return !navigator.onLine;
+    }
+    return false;
+  });
   const nativeAdapterRef = useRef<LlamaRnModelAdapter | null>(null);
   const nativeSyncInFlightRef = useRef(false);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   const syncAndLoadNativeModel = useCallback(
     async (
@@ -291,26 +314,36 @@ function LanternShell() {
     };
   }, [syncAndLoadNativeModel]);
 
+  const canGoBack =
+    callModalVisible || tab === "profile" || helpView !== "home";
+
+  const handleHardwareBack = useCallback(() => {
+    if (callModalVisible) {
+      setCallModalVisible(false);
+      return true;
+    }
+    if (tab === "profile") {
+      setTab("help");
+      return true;
+    }
+    if (helpView !== "home") {
+      setActiveQuery("");
+      setFallbackQuery("");
+      setHelpView("home");
+      return true;
+    }
+    return false;
+  }, [callModalVisible, tab, helpView]);
+
   // Android hardware back button handling
   useEffect(() => {
     if (Platform.OS !== "android" || !BackHandler?.addEventListener) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (callModalVisible) {
-        setCallModalVisible(false);
-        return true;
-      }
-      if (tab === "profile") {
-        setTab("help");
-        return true;
-      }
-      if (helpView !== "home") {
-        setHelpView("home");
-        return true;
-      }
-      return false;
-    });
+    const sub = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleHardwareBack
+    );
     return () => sub.remove();
-  }, [callModalVisible, tab, helpView]);
+  }, [handleHardwareBack]);
 
   const theme = useMemo(() => getTheme(profile.theme), [profile.theme]);
   const tts = useMemo(() => createDefaultTtsAdapter(), []);
@@ -436,151 +469,162 @@ function LanternShell() {
 
   if (!backend) {
     return (
-      <SafeAreaView style={[styles.loadingWrap, { backgroundColor: theme.bg }]}>
-        <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-        <ActivityIndicator size="small" color={theme.blue} />
-      </SafeAreaView>
+      <AndroidSimulatorFrame theme={theme} isOffline={isOffline}>
+        <SafeAreaView
+          style={[styles.loadingWrap, { backgroundColor: theme.bg }]}
+        >
+          <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
+          <ActivityIndicator size="small" color={theme.blue} />
+        </SafeAreaView>
+      </AndroidSimulatorFrame>
     );
   }
 
   return (
-    <SafeAreaView
-      style={[styles.root, { backgroundColor: theme.bg }]}
-      edges={["top", "bottom"]}
+    <AndroidSimulatorFrame
+      theme={theme}
+      isOffline={isOffline}
+      canGoBack={canGoBack}
+      onBack={handleHardwareBack}
     >
-      <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-
-      {/* Minimal Persistent Header */}
-      <Header
-        theme={theme}
-        emergencyNumber={profile.emergencyNumber}
-        onChangeTheme={handleChangeTheme}
-        onPressEmergency={() => setCallModalVisible(true)}
-      />
-
-      {/* Main Content Area */}
-      <View style={styles.content}>
-        {tab === "profile" ? (
-          <ProfileSyncScreen
-            theme={theme}
-            profile={profile}
-            cardCount={totalCards}
-            syncRevision={Math.max(
-              profile.syncRevision,
-              backend.cards.getLatestVersion()
-            )}
-            pendingTelemetry={pendingTelemetry}
-            routerName={routerDisplayName}
-            nativeModelProgress={nativeModelProgress}
-            voiceEngineName={ttsStatus.label}
-            lastRouteSummary={lastRouteSummary}
-            isSyncing={isSyncing}
-            syncStatusMessage={syncStatusMessage}
-            onUpdateProfile={handleUpdateProfile}
-            onSyncNow={handleSyncNow}
-          />
-        ) : helpView === "tree" && activeCard ? (
-          <DecisionTreeScreen
-            theme={theme}
-            tts={tts}
-            matchedCards={matchedCards}
-            initialCard={activeCard}
-            userQuery={activeQuery}
-            emergencyNumber={profile.emergencyNumber}
-            autoSpeakSteps={profile.autoSpeakSteps}
-            onToggleAutoSpeak={(enabled) =>
-              handleUpdateProfile({ autoSpeakSteps: enabled })
-            }
-            onExit={() => {
-              setActiveQuery("");
-              setHelpView("home");
-            }}
-            onPressEmergency={() => setCallModalVisible(true)}
-            onSwitchCard={(c) => setActiveCard(c)}
-          />
-        ) : helpView === "browse" ? (
-          <BrowseFallbackScreen
-            theme={theme}
-            store={backend.cards}
-            initialQuery={fallbackQuery}
-            emergencyNumber={profile.emergencyNumber}
-            onBack={() => {
-              setFallbackQuery("");
-              setHelpView("home");
-            }}
-            onSelectCard={handleOpenCard}
-            onPressEmergency={() => setCallModalVisible(true)}
-          />
-        ) : (
-          <HelpHomeScreen
-            theme={theme}
-            quickCards={quickCards}
-            totalCardCount={totalCards}
-            isRouting={isRouting}
-            onSubmitMessage={handleSubmitMessage}
-            onSelectCard={handleOpenCard}
-            onBrowseAll={() => {
-              setFallbackQuery("");
-              setHelpView("browse");
-            }}
-          />
-        )}
-      </View>
-
-      {/* Minimal 2-Tab Bottom Bar */}
-      <View
-        style={[
-          styles.tabBar,
-          { backgroundColor: theme.tabBg, borderTopColor: theme.border },
-        ]}
+      <SafeAreaView
+        style={[styles.root, { backgroundColor: theme.bg }]}
+        edges={["top", "bottom"]}
       >
-        <Pressable
-          onPress={() => setTab("help")}
-          style={styles.tabItem}
-        >
-          <Ionicons
-            name={tab === "help" ? "shield" : "shield-outline"}
-            size={22}
-            color={tab === "help" ? theme.blue : theme.text3}
-          />
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: tab === "help" ? theme.blue : theme.text3 },
-            ]}
-          >
-            Help
-          </Text>
-        </Pressable>
+        <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
 
-        <Pressable
-          onPress={() => setTab("profile")}
-          style={styles.tabItem}
-        >
-          <Ionicons
-            name={tab === "profile" ? "person" : "person-outline"}
-            size={22}
-            color={tab === "profile" ? theme.blue : theme.text3}
-          />
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: tab === "profile" ? theme.blue : theme.text3 },
-            ]}
-          >
-            Profile
-          </Text>
-        </Pressable>
-      </View>
+        {/* Minimal Persistent Header */}
+        <Header
+          theme={theme}
+          emergencyNumber={profile.emergencyNumber}
+          onChangeTheme={handleChangeTheme}
+          onPressEmergency={() => setCallModalVisible(true)}
+        />
 
-      {/* Emergency Call Confirmation Bottom Sheet */}
-      <EmergencyCallModal
-        visible={callModalVisible}
-        emergencyNumber={profile.emergencyNumber}
-        theme={theme}
-        onClose={() => setCallModalVisible(false)}
-      />
-    </SafeAreaView>
+        {/* Main Content Area */}
+        <View style={styles.content}>
+          {tab === "profile" ? (
+            <ProfileSyncScreen
+              theme={theme}
+              profile={profile}
+              cardCount={totalCards}
+              syncRevision={Math.max(
+                profile.syncRevision,
+                backend.cards.getLatestVersion()
+              )}
+              pendingTelemetry={pendingTelemetry}
+              routerName={routerDisplayName}
+              nativeModelProgress={nativeModelProgress}
+              voiceEngineName={ttsStatus.label}
+              lastRouteSummary={lastRouteSummary}
+              isSyncing={isSyncing}
+              syncStatusMessage={syncStatusMessage}
+              onUpdateProfile={handleUpdateProfile}
+              onSyncNow={handleSyncNow}
+            />
+          ) : helpView === "tree" && activeCard ? (
+            <DecisionTreeScreen
+              theme={theme}
+              tts={tts}
+              matchedCards={matchedCards}
+              initialCard={activeCard}
+              userQuery={activeQuery}
+              emergencyNumber={profile.emergencyNumber}
+              autoSpeakSteps={profile.autoSpeakSteps}
+              onToggleAutoSpeak={(enabled) =>
+                handleUpdateProfile({ autoSpeakSteps: enabled })
+              }
+              onExit={() => {
+                setActiveQuery("");
+                setHelpView("home");
+              }}
+              onPressEmergency={() => setCallModalVisible(true)}
+              onSwitchCard={(c) => setActiveCard(c)}
+            />
+          ) : helpView === "browse" ? (
+            <BrowseFallbackScreen
+              theme={theme}
+              store={backend.cards}
+              initialQuery={fallbackQuery}
+              emergencyNumber={profile.emergencyNumber}
+              onBack={() => {
+                setFallbackQuery("");
+                setHelpView("home");
+              }}
+              onSelectCard={handleOpenCard}
+              onPressEmergency={() => setCallModalVisible(true)}
+            />
+          ) : (
+            <HelpHomeScreen
+              theme={theme}
+              quickCards={quickCards}
+              totalCardCount={totalCards}
+              isRouting={isRouting}
+              onSubmitMessage={handleSubmitMessage}
+              onSelectCard={handleOpenCard}
+              onBrowseAll={() => {
+                setFallbackQuery("");
+                setHelpView("browse");
+              }}
+            />
+          )}
+        </View>
+
+        {/* Minimal 2-Tab Bottom Bar */}
+        <View
+          style={[
+            styles.tabBar,
+            { backgroundColor: theme.tabBg, borderTopColor: theme.border },
+          ]}
+        >
+          <Pressable
+            onPress={() => setTab("help")}
+            style={styles.tabItem}
+          >
+            <Ionicons
+              name={tab === "help" ? "shield" : "shield-outline"}
+              size={22}
+              color={tab === "help" ? theme.blue : theme.text3}
+            />
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: tab === "help" ? theme.blue : theme.text3 },
+              ]}
+            >
+              Help
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setTab("profile")}
+            style={styles.tabItem}
+          >
+            <Ionicons
+              name={tab === "profile" ? "person" : "person-outline"}
+              size={22}
+              color={tab === "profile" ? theme.blue : theme.text3}
+            />
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: tab === "profile" ? theme.blue : theme.text3 },
+              ]}
+            >
+              Profile
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* Emergency Call Confirmation Bottom Sheet */}
+        <EmergencyCallModal
+          visible={callModalVisible}
+          emergencyNumber={profile.emergencyNumber}
+          theme={theme}
+          onClose={() => setCallModalVisible(false)}
+        />
+      </SafeAreaView>
+    </AndroidSimulatorFrame>
   );
 }
 

@@ -105,16 +105,28 @@ export function DecisionTreeScreen({
   }, [initialCard.card_id, stopSpeech]);
 
   // Auto-read step aloud when autoSpeakSteps is ON; always stop previous speech on node change
+  const hasCompletedTrail = session.completedSteps.length > 0;
   useEffect(() => {
     stopSpeech();
     if (autoSpeakSteps) {
       speakNode(node);
     }
     const t = setTimeout(() => {
-      scrollRef.current?.scrollToEnd({ animated: true });
+      if (hasCompletedTrail) {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      } else {
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
+      }
     }, 90);
     return () => clearTimeout(t);
-  }, [node.id, session.card.card_id, autoSpeakSteps, speakNode, stopSpeech]);
+  }, [
+    node.id,
+    session.card.card_id,
+    hasCompletedTrail,
+    autoSpeakSteps,
+    speakNode,
+    stopSpeech,
+  ]);
 
   // Countdown timer for nodes with timer_seconds
   const [remainingSec, setRemainingSec] = useState<number>(
@@ -181,6 +193,7 @@ export function DecisionTreeScreen({
   return (
     <ScrollView
       ref={scrollRef}
+      style={styles.flex}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
@@ -254,6 +267,7 @@ export function DecisionTreeScreen({
       {matchedCards.length > 1 && (
         <ScrollView
           horizontal
+          style={styles.switcherScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.switcherRow}
         >
@@ -452,7 +466,7 @@ export function DecisionTreeScreen({
           <View
             style={[styles.timerBox, { backgroundColor: theme.surface2 }]}
           >
-            <View>
+            <View style={styles.timerMeta}>
               <Text style={[styles.timerLabel, { color: theme.text2 }]}>
                 TIMER
               </Text>
@@ -620,26 +634,30 @@ export function DecisionTreeScreen({
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 4,
-    paddingBottom: 32,
-    gap: 12,
+    paddingBottom: 24,
+    gap: 10,
   },
   navRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   navBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
+    flexShrink: 0,
   },
   navRightGroup: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    flexShrink: 1,
   },
   navText: {
     fontSize: 15,
@@ -653,27 +671,32 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
+    flexShrink: 0,
   },
   voiceToggleText: {
     fontSize: 12,
     fontWeight: "600",
   },
   queryBubble: {
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   queryText: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  switcherScroll: {
+    flexGrow: 0,
   },
   switcherRow: {
     gap: 8,
     paddingVertical: 2,
   },
   switcherPill: {
+    flexShrink: 0,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
     maxWidth: 220,
@@ -686,16 +709,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    gap: 8,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   sosBannerLeft: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: 8,
   },
   sosBannerText: {
+    flexShrink: 1,
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
@@ -706,44 +733,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   trailStack: {
-    gap: 7,
+    gap: 6,
   },
   trailRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 14,
     borderWidth: 1,
   },
   trailLeft: {
     flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
   trailHeadline: {
     flex: 1,
+    minWidth: 0,
     fontSize: 13,
     fontWeight: "600",
   },
   trailAnswerPill: {
+    flexShrink: 0,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    maxWidth: 120,
+    maxWidth: 128,
   },
   trailAnswerText: {
     fontSize: 11,
     fontWeight: "600",
   },
   stepCard: {
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1.5,
-    padding: 20,
-    gap: 12,
+    padding: 16,
+    gap: 10,
   },
   stepTopRow: {
     flexDirection: "row",
@@ -754,6 +784,8 @@ const styles = StyleSheet.create({
   stepBadgeRow: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 1,
+    minWidth: 0,
   },
   nowLabel: {
     fontSize: 11,
@@ -773,11 +805,12 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   speakBtn: {
+    flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   speakBtnText: {
@@ -785,35 +818,41 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   headline: {
-    fontSize: 24,
+    fontSize: 21,
     fontWeight: "700",
-    letterSpacing: -0.5,
-    lineHeight: 29,
+    letterSpacing: -0.4,
+    lineHeight: 26,
   },
   instruction: {
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 22,
   },
   warningBox: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 10,
-    padding: 13,
-    borderRadius: 14,
+    gap: 9,
+    padding: 11,
+    borderRadius: 12,
   },
   warningText: {
     flex: 1,
+    minWidth: 0,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 19,
     fontWeight: "500",
   },
   timerBox: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 16,
+    gap: 10,
+    padding: 12,
+    borderRadius: 14,
     marginTop: 2,
+  },
+  timerMeta: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   timerLabel: {
     fontSize: 11,
@@ -821,7 +860,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   timerValue: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
@@ -829,10 +868,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    flexShrink: 0,
   },
   timerBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     borderRadius: 12,
   },
   timerBtnText: {
@@ -841,32 +881,34 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   timerResetBtn: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
   optionsStack: {
-    gap: 10,
-    paddingTop: 4,
+    gap: 8,
+    marginTop: 4,
   },
   optionBtn: {
-    minHeight: 54,
-    borderRadius: 16,
+    minHeight: 48,
+    borderRadius: 14,
     borderWidth: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
   },
   optionText: {
-    fontSize: 16,
+    flexShrink: 1,
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: "600",
     textAlign: "center",
   },
   doNotCard: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     overflow: "hidden",
   },
@@ -874,23 +916,27 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   doNotHeaderLeft: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
   doNotTitle: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: "600",
   },
   doNotBody: {
     borderTopWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 7,
   },
   doNotItem: {
     fontSize: 13,

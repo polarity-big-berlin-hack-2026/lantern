@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { EmergencyCategory, EmergencyPlanCard } from "../../types/contracts";
@@ -21,6 +23,11 @@ interface BrowseFallbackScreenProps {
   onSelectCard: (card: EmergencyPlanCard) => void;
   onPressEmergency: () => void;
 }
+
+const WEB_INPUT_STYLE: TextStyle | undefined =
+  Platform.OS === "web"
+    ? ({ outlineStyle: "none", outlineWidth: 0 } as unknown as TextStyle)
+    : undefined;
 
 export function BrowseFallbackScreen({
   theme,
@@ -63,6 +70,7 @@ export function BrowseFallbackScreen({
   return (
     <View style={styles.flex}>
       <ScrollView
+        style={styles.flex}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -89,7 +97,8 @@ export function BrowseFallbackScreen({
             onChangeText={setQuery}
             placeholder="Search offline guides…"
             placeholderTextColor={theme.text3}
-            style={[styles.searchInput, { color: theme.text }]}
+            returnKeyType="search"
+            style={[styles.searchInput, { color: theme.text }, WEB_INPUT_STYLE]}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")} hitSlop={8}>
@@ -101,6 +110,7 @@ export function BrowseFallbackScreen({
         {/* Horizontal Category Filter Pills */}
         <ScrollView
           horizontal
+          style={styles.catScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.catRow}
         >
@@ -205,14 +215,15 @@ export function BrowseFallbackScreen({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 4,
-    paddingBottom: 32,
-    gap: 14,
+    paddingBottom: 24,
+    gap: 12,
   },
   backRow: {
     flexDirection: "row",
     alignItems: "center",
+    alignSelf: "flex-start",
     gap: 2,
   },
   backText: {
@@ -220,31 +231,37 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   heading: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: "700",
     letterSpacing: -0.5,
+    lineHeight: 30,
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderRadius: 14,
+    borderRadius: 13,
     borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 15,
     padding: 0,
   },
+  catScroll: {
+    flexGrow: 0,
+  },
   catRow: {
-    gap: 8,
+    gap: 7,
     paddingVertical: 2,
   },
   catPill: {
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    flexShrink: 0,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
   },
@@ -253,19 +270,21 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   list: {
-    gap: 9,
+    gap: 8,
   },
   rowCard: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
-    borderRadius: 18,
+    gap: 10,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
   },
   rowTextWrap: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   rowTitle: {
@@ -281,13 +300,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 16,
-    borderRadius: 18,
-    marginTop: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 16,
+    marginTop: 4,
   },
   sosText: {
     color: "#FFFFFF",
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "700",
   },
 });

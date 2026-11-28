@@ -58,7 +58,7 @@ async function run() {
   const quick = getQuickSituations(store, 4);
   assert.equal(quick.length, 4, "Expected 4 DB-driven quick situations");
   console.log(
-    "PASS [1/6] Seed catalog loaded:",
+    "PASS [1/7] Seed catalog loaded:",
     store.listCards().length,
     "cards across",
     store.getCategories().length,
@@ -103,7 +103,7 @@ async function run() {
       }
     }
   }
-  console.log(`PASS [2/6] Model-less offline routing on 20 benchmark examples: ${hits}/${lines.length}`);
+  console.log(`PASS [2/7] Model-less offline routing on 20 benchmark examples: ${hits}/${lines.length}`);
   if (misses.length > 0) {
     console.log("  Misses:", misses);
   }
@@ -133,7 +133,7 @@ async function run() {
   const fallbackRes = await routeUserMessage("zzzz qqqq unknown", store, brokenModel);
   assert.equal(fallbackRes.status, "fallback");
   assert.equal(fallbackRes.fallbackReason, "invalid_json");
-  console.log("PASS [3/6] Strict JSON validator & invalid-JSON fallback verified");
+  console.log("PASS [3/7] Strict JSON validator & invalid-JSON fallback verified");
 
   // 4. Verify interactive decision-tree engine (forward, Option B timeline trail, terminal, back, restart)
   const cprCard = store.getCard("cpr-adult-unresponsive");
@@ -168,7 +168,7 @@ async function run() {
   assert.equal(getCurrentNode(session).id, rootId);
   assert.equal(session.completedSteps.length, 0);
   console.log(
-    "PASS [4/6] Decision tree engine verified (Option B timeline trail, terminal, back, restart)"
+    "PASS [4/7] Decision tree engine verified (Option B timeline trail, terminal, back, restart)"
   );
 
   // 5. Verify incremental delta sync upsert, monotonic serverRevision & tombstone deletion
@@ -181,7 +181,7 @@ async function run() {
   assert.equal(delResult.deleted, 1);
   assert.equal(delResult.latestVersion, 5);
   assert.equal(store.getCard("nosebleed-severe"), null);
-  console.log("PASS [5/6] Incremental delta sync (monotonic revision + tombstone) verified");
+  console.log("PASS [5/7] Incremental delta sync (monotonic revision + tombstone) verified");
 
   // 6. Verify local profile, anonymized SHA-256 telemetry & Knowledge Pack sync client
   const profileStore = new LocalProfileStore();
@@ -255,7 +255,127 @@ async function run() {
   assert.equal(insecureRun.ok, false);
   assert.match(insecureRun.message, /HTTPS/i);
 
-  console.log("PASS [6/6] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
+  console.log("PASS [6/7] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
+
+  // 7. Verify everyday trauma synonyms & hybrid LLM + Lexical hallucination grounding
+  const hybridStore = new OfflineCardStore(seedCards);
+
+  // 7a. Lexical ranking checks for short everyday phrases
+  const cutFingerHits = hybridStore.searchCards("i cut my finger", 5);
+  assert.ok(cutFingerHits.length > 0, "Expected lexical hits for 'i cut my finger'");
+  assert.equal(
+    cutFingerHits[0].card.card_id,
+    "severe-bleeding-control",
+    `Expected 'i cut my finger' #1 to be severe-bleeding-control, got ${cutFingerHits[0].card.card_id}`
+  );
+  const ampCutScore =
+    cutFingerHits.find((h) => h.card.card_id === "amputation-first-aid")?.score ?? 0;
+  const biteCutScore =
+    cutFingerHits.find((h) => h.card.card_id === "animal-bite-rabies-risk")?.score ?? 0;
+  assert.ok(
+    cutFingerHits[0].score > ampCutScore && cutFingerHits[0].score > biteCutScore,
+    "severe-bleeding-control must strictly outrank amputation and animal-bite on 'i cut my finger'"
+  );
+
+  for (const ampPhrase of [
+    "finger chopped off",
+    "cut off finger",
+    "cut off my finger",
+    "i cut my finger off",
+    "severed finger",
+  ]) {
+    const ampRes = await routeUserMessage(ampPhrase, hybridStore, new NoModelAdapter());
+    assert.equal(ampRes.status, "matched", `Expected matched for '${ampPhrase}'`);
+    assert.equal(
+      ampRes.cards[0]?.card_id,
+      "amputation-first-aid",
+      `Expected '${ampPhrase}' to route #1 to amputation-first-aid, got ${ampRes.cards[0]?.card_id}`
+    );
+  }
+
+  // 7b. Hallucinated LLM on "i cut my finger" -> grounded override to severe-bleeding-control
+  const hallucinatingCutModel = new MockJsonModelAdapter(
+    () => '{"card_ids": ["animal-bite-rabies-risk"]}'
+  );
+  const cutGrounded = await routeUserMessage(
+    "i cut my finger",
+    hybridStore,
+    hallucinatingCutModel
+  );
+  assert.equal(cutGrounded.status, "matched");
+  assert.equal(cutGrounded.source, "offline_search");
+  assert.equal(cutGrounded.cards[0]?.card_id, "severe-bleeding-control");
+  assert.equal(cutGrounded.rawModelOutput, '{"card_ids": ["animal-bite-rabies-risk"]}');
+
+  // 7c. Hallucinated LLM on "finger chopped off" -> grounded override to amputation-first-aid
+  const hallucinatingAmpModel = new MockJsonModelAdapter(
+    () => '{"card_ids": ["electrical-shock-electrocution", "fracture-dislocation"]}'
+  );
+  const ampGrounded = await routeUserMessage(
+    "finger chopped off",
+    hybridStore,
+    hallucinatingAmpModel
+  );
+  assert.equal(ampGrounded.status, "matched");
+  assert.equal(ampGrounded.source, "offline_search");
+  assert.equal(ampGrounded.cards[0]?.card_id, "amputation-first-aid");
+
+  // 7d. Partially hallucinated LLM (card #1 ungrounded, card #2 grounded) -> prefers grounded match
+  const partialHallucinationModel = new MockJsonModelAdapter(
+    () => '{"card_ids": ["electrical-shock-electrocution", "amputation-first-aid"]}'
+  );
+  const partialGrounded = await routeUserMessage(
+    "finger chopped off",
+    hybridStore,
+    partialHallucinationModel
+  );
+  assert.equal(partialGrounded.status, "matched");
+  assert.equal(partialGrounded.source, "offline_search");
+  assert.equal(partialGrounded.cards[0]?.card_id, "amputation-first-aid");
+
+  // 7e. Accurate semantic LLM match preserves source === "model"
+  const accurateStrokeModel = new MockJsonModelAdapter(
+    () => '{"card_ids": ["stroke-fast-assessment"]}'
+  );
+  const semanticStroke = await routeUserMessage(
+    "my grandfather suddenly has a drooping face",
+    hybridStore,
+    accurateStrokeModel
+  );
+  assert.equal(semanticStroke.status, "matched");
+  assert.equal(semanticStroke.source, "model");
+  assert.equal(semanticStroke.cards[0]?.card_id, "stroke-fast-assessment");
+
+  // Pure semantic paraphrase with zero lexical hits also keeps source === "model"
+  const pureParaphraseStroke = await routeUserMessage(
+    "my uncle suddenly cannot lift one side of his body",
+    hybridStore,
+    accurateStrokeModel
+  );
+  assert.equal(pureParaphraseStroke.status, "matched");
+  assert.equal(pureParaphraseStroke.source, "model");
+  assert.equal(pureParaphraseStroke.cards[0]?.card_id, "stroke-fast-assessment");
+
+  // 7f. Non-emergencies cleanly return fallback (both model-less and model empty_result)
+  for (const nonEmergency of ["what is the capital of france", "hello"]) {
+    const offlineFallback = await routeUserMessage(
+      nonEmergency,
+      hybridStore,
+      new NoModelAdapter()
+    );
+    assert.equal(offlineFallback.status, "fallback");
+    assert.equal(offlineFallback.cards.length, 0);
+
+    const modelEmptyFallback = await routeUserMessage(
+      nonEmergency,
+      hybridStore,
+      new MockJsonModelAdapter(() => '{"card_ids": []}')
+    );
+    assert.equal(modelEmptyFallback.status, "fallback");
+    assert.equal(modelEmptyFallback.cards.length, 0);
+  }
+
+  console.log("PASS [7/7] Everyday trauma synonyms & hybrid LLM+Lexical grounding verified");
 
   console.log("\nALL OFFLINE BACKEND CHECKS PASSED.");
 }
