@@ -1,15 +1,21 @@
 /**
  * Pure, immutable state machine for navigating any EmergencyPlanCard decision tree.
- * Supports forward branching, Back history, Restart, terminal detection, and
- * emergency-call prompt checks.
+ * Tracks both node history and chosen option labels so Option B's Progressive Step
+ * Timeline can render collapsed green checkmarks above the active step card.
  */
 
 import type { DecisionNode, EmergencyPlanCard } from "../types/contracts";
+
+export interface CompletedTreeStep {
+  nodeId: string;
+  chosenLabel: string;
+}
 
 export interface TreeSession {
   card: EmergencyPlanCard;
   currentNodeId: string;
   history: string[];
+  completedSteps: CompletedTreeStep[];
   startedAt: number;
 }
 
@@ -24,6 +30,7 @@ export function createTreeSession(card: EmergencyPlanCard): TreeSession {
     card,
     currentNodeId: rootId,
     history: [rootId],
+    completedSteps: [],
     startedAt: Date.now(),
   };
 }
@@ -40,15 +47,26 @@ export function getCurrentNode(session: TreeSession): DecisionNode {
 
 export function selectOption(
   session: TreeSession,
-  nextNodeId: string
+  nextNodeId: string,
+  chosenLabel?: string
 ): TreeSession {
   if (!session.card.decision_tree.nodes[nextNodeId]) {
     return session;
   }
+  const current = getCurrentNode(session);
+  const resolvedLabel =
+    chosenLabel ??
+    current.options?.find((o) => o.next_node_id === nextNodeId)?.label ??
+    "Next";
+
   return {
     ...session,
     currentNodeId: nextNodeId,
     history: [...session.history, nextNodeId],
+    completedSteps: [
+      ...session.completedSteps,
+      { nodeId: session.currentNodeId, chosenLabel: resolvedLabel },
+    ],
   };
 }
 
@@ -63,6 +81,21 @@ export function goBack(session: TreeSession): TreeSession {
     ...session,
     currentNodeId: nextHistory[nextHistory.length - 1],
     history: nextHistory,
+    completedSteps: session.completedSteps.slice(0, -1),
+  };
+}
+
+export function jumpToHistoryIndex(
+  session: TreeSession,
+  index: number
+): TreeSession {
+  if (index < 0 || index >= session.history.length - 1) return session;
+  const nextHistory = session.history.slice(0, index + 1);
+  return {
+    ...session,
+    currentNodeId: nextHistory[nextHistory.length - 1],
+    history: nextHistory,
+    completedSteps: session.completedSteps.slice(0, index),
   };
 }
 

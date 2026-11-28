@@ -16,6 +16,7 @@
     "@expo/vector-icons": "^14.0.4",
     "expo": "~52.0.38",
     "expo-haptics": "~14.0.1",
+    "expo-speech": "~13.0.1",
     "expo-sqlite": "~15.1.2",
     "expo-status-bar": "~2.0.1",
     "react": "18.3.1",

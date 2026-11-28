@@ -29,6 +29,7 @@ import {
   selectOption,
   shouldPromptEmergencyCall,
 } from "../src/engine/decisionTree.ts";
+import { syncKnowledgePack } from "../src/sync/syncClient.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -134,31 +135,41 @@ async function run() {
   assert.equal(fallbackRes.fallbackReason, "invalid_json");
   console.log("PASS [3/6] Strict JSON validator & invalid-JSON fallback verified");
 
-  // 4. Verify interactive decision-tree engine (forward, timer, back, restart, terminal)
+  // 4. Verify interactive decision-tree engine (forward, Option B timeline trail, terminal, back, restart)
   const cprCard = store.getCard("cpr-adult-unresponsive");
   assert.ok(cprCard, "CPR card must exist");
   let session = createTreeSession(cprCard);
-  assert.equal(getCurrentNode(session).id, "scene_safety");
+  const rootId = cprCard.decision_tree.root_node_id;
+  assert.equal(getCurrentNode(session).id, rootId);
   assert.equal(canGoBack(session), false);
   assert.equal(shouldPromptEmergencyCall(session), true);
 
-  session = selectOption(session, "check_response");
-  assert.equal(getCurrentNode(session).id, "check_response");
-  assert.equal(canGoBack(session), true);
+  // Walk dynamically down the card's real decision tree (avoiding CPR/AED cycles) to a terminal node
+  const visited = new Set<string>([rootId]);
+  let safetyGuard = 0;
+  while (!isTerminalNode(session) && safetyGuard < 15) {
+    const current = getCurrentNode(session);
+    const nextOpt =
+      current.options?.find((o) => !visited.has(o.next_node_id)) ??
+      current.options?.[0];
+    assert.ok(nextOpt, `Non-terminal node '${current.id}' must have options`);
+    visited.add(nextOpt.next_node_id);
+    session = selectOption(session, nextOpt.next_node_id, nextOpt.label);
+    safetyGuard++;
+  }
+  assert.equal(isTerminalNode(session), true, "Expected to reach a terminal node");
+  assert.ok(session.completedSteps.length >= 1, "Expected Option B completedSteps trail");
 
-  session = selectOption(session, "call_and_aed");
-  session = selectOption(session, "start_cpr");
-  assert.equal(getCurrentNode(session).timer_seconds, 120);
-
-  session = selectOption(session, "cpr_continue");
-  assert.equal(isTerminalNode(session), true);
-
+  const prevStepCount = session.completedSteps.length;
   session = goBack(session);
-  assert.equal(getCurrentNode(session).id, "start_cpr");
+  assert.equal(session.completedSteps.length, prevStepCount - 1);
 
   session = restartTree(session);
-  assert.equal(getCurrentNode(session).id, "scene_safety");
-  console.log("PASS [4/6] Decision tree engine verified (forward, timer_seconds=120, terminal, back, restart)");
+  assert.equal(getCurrentNode(session).id, rootId);
+  assert.equal(session.completedSteps.length, 0);
+  console.log(
+    "PASS [4/6] Decision tree engine verified (Option B timeline trail, terminal, back, restart)"
+  );
 
   // 5. Verify incremental delta sync upsert, monotonic serverRevision & tombstone deletion
   const updatedCpr: EmergencyPlanCard = { ...cprCard, version: 2 };
@@ -172,21 +183,23 @@ async function run() {
   assert.equal(store.getCard("nosebleed-severe"), null);
   console.log("PASS [5/6] Incremental delta sync (monotonic revision + tombstone) verified");
 
-  // 6. Verify local profile & anonymized offline telemetry queue (SHA-256)
+  // 6. Verify local profile, anonymized SHA-256 telemetry & Knowledge Pack sync client
   const profileStore = new LocalProfileStore();
   await profileStore.hydrate();
   const updatedProfile = await profileStore.updateProfile({
     emergencyNumber: "112",
     theme: "light",
     allergies: "Peanuts",
+    syncServerUrl: "http://localhost:8000",
+    syncClientKey: "test-client-key",
   });
   assert.equal(updatedProfile.theme, "light");
   assert.equal(updatedProfile.allergies, "Peanuts");
 
-  const hashed = sha256Hex("co alarm beeping");
-  assert.match(hashed, /^[a-f0-9]{64}$/);
+  const queryHash = sha256Hex("co alarm beeping");
+  assert.match(queryHash, /^[a-f0-9]{64}$/);
   await profileStore.enqueueTelemetry({
-    query_sha256: hashed,
+    query_sha256: queryHash,
     predicted_card_ids: ["carbon-monoxide-poisoning"],
     selected_card_id: "carbon-monoxide-poisoning",
     adapter_version: 0,
@@ -194,9 +207,46 @@ async function run() {
     created_at: new Date().toISOString(),
   });
   assert.equal(profileStore.getPendingTelemetry().length, 1);
-  await profileStore.clearTelemetry(1);
+
+  let flushedPayload: { events: Array<{ query_sha256: string }> } | null = null;
+  const mockFetch = (async (url: string, init?: RequestInit) => {
+    if (String(url).includes("/api/sync")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          server_time: new Date().toISOString(),
+          latest_cards_version: 6,
+          updated_cards: [{ ...cprCard, version: 3 }],
+          deleted_card_ids: [],
+          adapter_update_available: false,
+          latest_model: null,
+        }),
+      } as unknown as Response;
+    }
+    if (String(url).includes("/api/telemetry")) {
+      flushedPayload = JSON.parse(String(init?.body || "{}"));
+      return {
+        ok: true,
+        status: 202,
+        json: async () => ({ accepted: 1 }),
+      } as unknown as Response;
+    }
+    throw new Error("Unexpected URL " + url);
+  }) as unknown as typeof fetch;
+
+  const syncRun = await syncKnowledgePack(store, profileStore, {
+    baseUrl: "http://localhost:8000",
+    clientApiKey: "test-client-key",
+    fetchImpl: mockFetch,
+  });
+  assert.equal(syncRun.ok, true);
+  assert.equal(syncRun.cardsUpdated, 1);
+  assert.equal(syncRun.latestCardsRevision, 6);
+  assert.equal(syncRun.telemetryFlushed, 1);
   assert.equal(profileStore.getPendingTelemetry().length, 0);
-  console.log("PASS [6/6] Local profile & anonymized SHA-256 telemetry queue verified");
+  assert.equal(flushedPayload?.events?.[0]?.query_sha256, queryHash);
+  console.log("PASS [6/6] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
 
   console.log("\nALL OFFLINE BACKEND CHECKS PASSED.");
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,9 +15,15 @@ interface ProfileSyncScreenProps {
   theme: LanternTheme;
   profile: LocalUserProfile;
   cardCount: number;
-  cardsVersion: number;
+  syncRevision: number;
   pendingTelemetry: number;
+  routerName: string;
+  voiceEngineName: string;
+  lastRouteSummary: string;
+  isSyncing: boolean;
+  syncStatusMessage: string;
   onUpdateProfile: (patch: Partial<LocalUserProfile>) => void;
+  onSyncNow: () => void;
 }
 
 const EMERGENCY_PRESETS = ["112", "911", "999"];
@@ -25,9 +32,15 @@ export function ProfileSyncScreen({
   theme,
   profile,
   cardCount,
-  cardsVersion,
+  syncRevision,
   pendingTelemetry,
+  routerName,
+  voiceEngineName,
+  lastRouteSummary,
+  isSyncing,
+  syncStatusMessage,
   onUpdateProfile,
+  onSyncNow,
 }: ProfileSyncScreenProps) {
   return (
     <ScrollView
@@ -140,7 +153,7 @@ export function ProfileSyncScreen({
         </View>
       </View>
 
-      {/* Offline Knowledge Pack Status */}
+      {/* Offline Knowledge Pack Status & Sync */}
       <View style={styles.section}>
         <Text style={[styles.sectionLabel, { color: theme.text3 }]}>
           OFFLINE KNOWLEDGE PACK
@@ -156,9 +169,43 @@ export function ProfileSyncScreen({
               Saved emergency guides
             </Text>
             <Text style={[styles.infoValue, { color: theme.text2 }]}>
-              {cardCount} guides · v{cardsVersion}
+              {cardCount} guides · rev {syncRevision}
             </Text>
           </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={styles.infoRow}>
+            <Text style={[styles.infoLabel, { color: theme.text }]}>
+              Routing engine
+            </Text>
+            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+              {routerName}
+            </Text>
+          </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={styles.infoRow}>
+            <Text style={[styles.infoLabel, { color: theme.text }]}>
+              Voice readout
+            </Text>
+            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+              {voiceEngineName}
+            </Text>
+          </View>
+          {!!lastRouteSummary && (
+            <>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              <View style={styles.infoRow}>
+                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                  Last match
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.infoValue, { color: theme.text2, maxWidth: "58%" }]}
+                >
+                  {lastRouteSummary}
+                </Text>
+              </View>
+            </>
+          )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: theme.text }]}>
@@ -168,7 +215,44 @@ export function ProfileSyncScreen({
               {pendingTelemetry}
             </Text>
           </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={styles.fieldRow}>
+            <Text style={[styles.fieldLabel, { color: theme.text2 }]}>
+              Sync server URL (optional)
+            </Text>
+            <TextInput
+              value={profile.syncServerUrl}
+              onChangeText={(syncServerUrl) =>
+                onUpdateProfile({ syncServerUrl })
+              }
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              placeholder="http://10.0.2.2:8000"
+              placeholderTextColor={theme.text3}
+              style={[styles.fieldInput, { color: theme.text }]}
+            />
+          </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <Pressable
+            onPress={onSyncNow}
+            disabled={isSyncing}
+            style={({ pressed }) => [
+              styles.infoRow,
+              { opacity: pressed || isSyncing ? 0.65 : 1 },
+            ]}
+          >
+            <Text style={[styles.syncActionText, { color: theme.blue }]}>
+              {isSyncing ? "Checking for updates…" : "Update Knowledge Pack"}
+            </Text>
+            {isSyncing && <ActivityIndicator size="small" color={theme.blue} />}
+          </Pressable>
         </View>
+        {!!syncStatusMessage && (
+          <Text style={[styles.syncNote, { color: theme.text2 }]}>
+            {syncStatusMessage}
+          </Text>
+        )}
       </View>
     </ScrollView>
   );
@@ -246,5 +330,13 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginLeft: 16,
+  },
+  syncActionText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  syncNote: {
+    fontSize: 12,
+    paddingHorizontal: 6,
   },
 });

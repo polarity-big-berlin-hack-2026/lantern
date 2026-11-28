@@ -1,7 +1,7 @@
 /**
  * Single entry point for Lantern's 100% offline mobile app backend.
- * Runs completely offline without a model today, and accepts a hot-swappable
- * ModelAdapter (e.g. llama.rn) + SQLite persistence adapter when ready.
+ * Runs completely offline without a model today, syncs Knowledge Pack deltas
+ * from `server/` when online, and accepts a hot-swappable ModelAdapter (e.g. llama.rn).
  */
 
 import type { EmergencyPlanCard } from "./types/contracts";
@@ -20,14 +20,21 @@ import {
   routeUserMessage,
   type RouteResult,
 } from "./engine/appLogic";
+import {
+  syncKnowledgePack,
+  type SyncOptions,
+  type SyncRunResult,
+} from "./sync/syncClient";
 
 export * from "./types/contracts";
 export * from "./storage/cardStore";
 export * from "./storage/localProfile";
+export * from "./storage/hash";
 export * from "./engine/modelAdapter";
 export * from "./engine/systemPrompt";
 export * from "./engine/appLogic";
 export * from "./engine/decisionTree";
+export * from "./sync/syncClient";
 
 export interface OfflineBackendOptions {
   seedCards: EmergencyPlanCard[];
@@ -73,6 +80,17 @@ export class LanternOfflineBackend {
     return getQuickSituations(this.cards, limit);
   }
 
+  async syncNow(overrides?: Partial<SyncOptions>): Promise<SyncRunResult> {
+    const p = this.profile.getProfile();
+    return syncKnowledgePack(this.cards, this.profile, {
+      baseUrl: overrides?.baseUrl ?? p.syncServerUrl,
+      clientApiKey: overrides?.clientApiKey ?? p.syncClientKey,
+      adapterVersion: overrides?.adapterVersion ?? this.model.adapterVersion,
+      timeoutMs: overrides?.timeoutMs,
+      fetchImpl: overrides?.fetchImpl,
+    });
+  }
+
   async logCardSelection(params: {
     queryText: string;
     predictedCardIds: string[];
@@ -84,7 +102,7 @@ export class LanternOfflineBackend {
       predicted_card_ids: params.predictedCardIds.slice(0, 5),
       selected_card_id: params.selectedCardId,
       adapter_version: this.model.adapterVersion,
-      latency_ms: params.latencyMs,
+      latency_ms: Math.max(0, Math.round(params.latencyMs)),
       created_at: new Date().toISOString(),
     });
   }

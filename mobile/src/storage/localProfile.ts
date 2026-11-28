@@ -1,7 +1,8 @@
 /**
- * On-device local profile & offline telemetry queue.
- * Keeps all personal settings (emergency number, Dark/Light preference, medical notes)
- * and offline triage logs strictly on the phone until optional reconnect sync.
+ * On-device local profile & anonymized offline telemetry queue.
+ * Keeps all personal settings (emergency number, Dark/Light preference, medical notes,
+ * knowledge-pack sync cursor) strictly on the phone. Telemetry stores ONLY SHA-256
+ * query hashes (`query_sha256`), never raw free-text user health narratives.
  */
 
 export type ThemePreference = "dark" | "light";
@@ -9,10 +10,15 @@ export type ThemePreference = "dark" | "light";
 export interface LocalUserProfile {
   emergencyNumber: string;
   theme: ThemePreference;
+  autoSpeakSteps: boolean;
   medicalNotes: string;
   allergies: string;
   iceContactName: string;
   iceContactPhone: string;
+  syncServerUrl: string;
+  syncClientKey: string;
+  syncRevision: number;
+  lastSyncedAt: string;
 }
 
 export interface QueuedTelemetryEvent {
@@ -30,15 +36,20 @@ export interface KeyValueStorage {
 }
 
 const PROFILE_KEY = "lantern:local_profile:v1";
-const TELEMETRY_KEY = "lantern:telemetry_queue:v1";
+const TELEMETRY_KEY = "lantern:telemetry_queue:v2";
 
 export const DEFAULT_LOCAL_PROFILE: LocalUserProfile = {
   emergencyNumber: "112",
   theme: "dark",
+  autoSpeakSteps: false,
   medicalNotes: "",
   allergies: "",
   iceContactName: "",
   iceContactPhone: "",
+  syncServerUrl: "",
+  syncClientKey: "",
+  syncRevision: 1,
+  lastSyncedAt: "",
 };
 
 class MemoryKeyValueStorage implements KeyValueStorage {
@@ -74,7 +85,16 @@ export class LocalProfileStore {
     if (rawQueue) {
       try {
         const parsed = JSON.parse(rawQueue);
-        if (Array.isArray(parsed)) this.telemetryQueue = parsed;
+        if (Array.isArray(parsed)) {
+          this.telemetryQueue = parsed.filter(
+            (e): e is QueuedTelemetryEvent =>
+              Boolean(
+                e &&
+                  typeof e.query_sha256 === "string" &&
+                  /^[a-f0-9]{64}$/.test(e.query_sha256)
+              )
+          );
+        }
       } catch {
         this.telemetryQueue = [];
       }

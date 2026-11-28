@@ -25,6 +25,7 @@ import {
   SqliteCardPersistence,
   SqliteKeyValueStorage,
 } from "./src/storage/sqliteAdapter";
+import { createDefaultTtsAdapter } from "./src/speech/ttsAdapter";
 import { getTheme } from "./src/ui/theme";
 import { Header } from "./src/ui/components/Header";
 import { EmergencyCallModal } from "./src/ui/components/EmergencyCallModal";
@@ -47,10 +48,15 @@ function LanternShell() {
   const [helpView, setHelpView] = useState<HelpView>("home");
   const [matchedCards, setMatchedCards] = useState<EmergencyPlanCard[]>([]);
   const [activeCard, setActiveCard] = useState<EmergencyPlanCard | null>(null);
+  const [activeQuery, setActiveQuery] = useState("");
   const [fallbackQuery, setFallbackQuery] = useState("");
   const [isRouting, setIsRouting] = useState(false);
   const [callModalVisible, setCallModalVisible] = useState(false);
   const [pendingTelemetry, setPendingTelemetry] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncStatusMessage, setSyncStatusMessage] = useState("");
+  const [lastRouteSummary, setLastRouteSummary] = useState("");
+  const [catalogTick, setCatalogTick] = useState(0);
 
   // Boot offline backend with SQLite persistence (graceful in-memory fallback)
   useEffect(() => {
@@ -103,6 +109,7 @@ function LanternShell() {
   }, [callModalVisible, tab, helpView]);
 
   const theme = useMemo(() => getTheme(profile.theme), [profile.theme]);
+  const tts = useMemo(() => createDefaultTtsAdapter(), []);
 
   const handleUpdateProfile = async (patch: Partial<LocalUserProfile>) => {
     setProfile((prev) => ({ ...prev, ...patch }));
@@ -124,7 +131,11 @@ function LanternShell() {
       if (res.status === "matched" && res.cards.length > 0) {
         setMatchedCards(res.cards);
         setActiveCard(res.cards[0]);
+        setActiveQuery(text);
         setHelpView("tree");
+        setLastRouteSummary(
+          `${res.cards[0].card_id} · ${res.latencyMs}ms`
+        );
         await backend.logCardSelection({
           queryText: text,
           predictedCardIds: res.cards.map((c) => c.card_id),
@@ -133,6 +144,7 @@ function LanternShell() {
         });
         setPendingTelemetry(backend.profile.getPendingTelemetry().length);
       } else {
+        setLastRouteSummary(`fallback · ${res.latencyMs}ms`);
         setFallbackQuery(text);
         setHelpView("browse");
       }
@@ -144,9 +156,36 @@ function LanternShell() {
   const handleOpenCard = (card: EmergencyPlanCard) => {
     setMatchedCards([card]);
     setActiveCard(card);
+    setActiveQuery("");
     setTab("help");
     setHelpView("tree");
   };
+
+  const handleSyncNow = async () => {
+    if (!backend || isSyncing) return;
+    setIsSyncing(true);
+    try {
+      const result = await backend.syncNow();
+      setProfile(backend.profile.getProfile());
+      setPendingTelemetry(backend.profile.getPendingTelemetry().length);
+      setSyncStatusMessage(result.message);
+      if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
+        setCatalogTick((t) => t + 1);
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  // Recomputed whenever the local Knowledge Pack updates via sync (called before early return)
+  const quickCards = useMemo(
+    () => (backend ? backend.getQuickSituations(4) : []),
+    [backend, catalogTick]
+  );
+  const totalCards = useMemo(
+    () => (backend ? backend.cards.listCards().length : 0),
+    [backend, catalogTick]
+  );
 
   if (!backend) {
     return (
@@ -156,9 +195,6 @@ function LanternShell() {
       </SafeAreaView>
     );
   }
-
-  const quickCards = backend.getQuickSituations(4);
-  const totalCards = backend.cards.listCards().length;
 
   return (
     <SafeAreaView
@@ -182,17 +218,39 @@ function LanternShell() {
             theme={theme}
             profile={profile}
             cardCount={totalCards}
-            cardsVersion={backend.cards.getLatestVersion()}
+            syncRevision={Math.max(
+              profile.syncRevision,
+              backend.cards.getLatestVersion()
+            )}
             pendingTelemetry={pendingTelemetry}
+            routerName={
+              backend.getModelAdapter().isReady()
+                ? `${backend.getModelAdapter().name} (v${backend.getModelAdapter().adapterVersion})`
+                : "Offline search"
+            }
+            voiceEngineName={tts.name}
+            lastRouteSummary={lastRouteSummary}
+            isSyncing={isSyncing}
+            syncStatusMessage={syncStatusMessage}
             onUpdateProfile={handleUpdateProfile}
+            onSyncNow={handleSyncNow}
           />
         ) : helpView === "tree" && activeCard ? (
           <DecisionTreeScreen
             theme={theme}
+            tts={tts}
             matchedCards={matchedCards}
             initialCard={activeCard}
+            userQuery={activeQuery}
             emergencyNumber={profile.emergencyNumber}
-            onExit={() => setHelpView("home")}
+            autoSpeakSteps={profile.autoSpeakSteps}
+            onToggleAutoSpeak={(enabled) =>
+              handleUpdateProfile({ autoSpeakSteps: enabled })
+            }
+            onExit={() => {
+              setActiveQuery("");
+              setHelpView("home");
+            }}
             onPressEmergency={() => setCallModalVisible(true)}
             onSwitchCard={(c) => setActiveCard(c)}
           />
