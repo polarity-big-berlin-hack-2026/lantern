@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -19,8 +19,18 @@ import {
   LocalLlamaHttpModelAdapter,
   type EmergencyPlanCard,
   type LocalUserProfile,
+  type ModelRelease,
   type ThemePreference,
 } from "./src";
+import {
+  checkLlamaRnAvailable,
+  LlamaRnModelAdapter,
+} from "./src/engine/llamaRnAdapter";
+import {
+  ensureNativeModelSynced,
+  loadCachedNativeModelManifest,
+  type NativeModelProgress,
+} from "./src/engine/nativeModelManager";
 import {
   initLanternSqlite,
   SqliteCardPersistence,
@@ -58,6 +68,97 @@ function LanternShell() {
   const [syncStatusMessage, setSyncStatusMessage] = useState("");
   const [lastRouteSummary, setLastRouteSummary] = useState("");
   const [catalogTick, setCatalogTick] = useState(0);
+  const [modelTick, setModelTick] = useState(0);
+  const [nativeModelProgress, setNativeModelProgress] =
+    useState<NativeModelProgress | null>(null);
+  const nativeAdapterRef = useRef<LlamaRnModelAdapter | null>(null);
+  const nativeSyncInFlightRef = useRef(false);
+
+  const syncAndLoadNativeModel = useCallback(
+    async (
+      instance: LanternOfflineBackend,
+      release: ModelRelease,
+      syncServerUrl: string
+    ) => {
+      if (Platform.OS !== "android" && Platform.OS !== "ios") return;
+      if (nativeSyncInFlightRef.current) return;
+
+      // Skip if the requested adapter version is already loaded in native llama.rn
+      const existing = nativeAdapterRef.current;
+      if (
+        existing &&
+        existing.isReady() &&
+        existing.adapterVersion >= release.adapter_version
+      ) {
+        return;
+      }
+
+      const nativeAvailable = await checkLlamaRnAvailable();
+      if (!nativeAvailable) {
+        setNativeModelProgress({
+          stage: "unavailable",
+          message:
+            "On-device GGUF inference activates in a built Android/iOS APK (using Offline search in Expo Go).",
+        });
+        return;
+      }
+
+      nativeSyncInFlightRef.current = true;
+      try {
+        const manifest = await ensureNativeModelSynced(
+          release,
+          syncServerUrl,
+          (p) => setNativeModelProgress(p)
+        );
+
+        setNativeModelProgress({
+          stage: "loading",
+          message: `Loading on-device AI (LoRA v${manifest.adapterVersion})…`,
+        });
+
+        const adapter =
+          nativeAdapterRef.current ?? new LlamaRnModelAdapter();
+        nativeAdapterRef.current = adapter;
+
+        const shortBase =
+          manifest.baseModelId.split("/").pop() || "SmolLM2-135M";
+        const loadRes = await adapter.load({
+          baseModelPath: manifest.baseModelPath,
+          adapterPath: manifest.adapterPath,
+          adapterVersion: manifest.adapterVersion,
+          systemPrompt: manifest.systemPrompt,
+          name: `${shortBase} · On-Device`,
+        });
+
+        if (loadRes.ok) {
+          instance.setModelAdapter(adapter);
+          setModelTick((t) => t + 1);
+          setNativeModelProgress({
+            stage: "ready",
+            message: `On-device AI ready · LoRA v${manifest.adapterVersion} (Airplane-Mode ready)`,
+          });
+        } else {
+          setNativeModelProgress({
+            stage: loadRes.unavailableNativeBinary ? "unavailable" : "error",
+            message:
+              loadRes.error ||
+              "Could not initialize on-device model — using Offline search.",
+          });
+        }
+      } catch (err) {
+        setNativeModelProgress({
+          stage: "error",
+          message:
+            err instanceof Error
+              ? err.message
+              : "Model download interrupted — tap Update Knowledge Pack to retry.",
+        });
+      } finally {
+        nativeSyncInFlightRef.current = false;
+      }
+    },
+    []
+  );
 
   // Boot offline backend with SQLite persistence (graceful in-memory fallback)
   useEffect(() => {
@@ -100,7 +201,50 @@ function LanternShell() {
       setProfile(initialProfile);
       setPendingTelemetry(instance.profile.getPendingTelemetry().length);
 
-      // Non-blocking startup sync from backend so cards, model metadata & health stay live
+      // 1. Offline-first native boot: immediately load cached GGUF + LoRA on Android/iOS (works in Airplane Mode)
+      if (
+        (Platform.OS === "android" || Platform.OS === "ios") &&
+        !localLlmUrl
+      ) {
+        const nativeAvailable = await checkLlamaRnAvailable();
+        if (!mounted) return;
+        if (nativeAvailable) {
+          const cached = await loadCachedNativeModelManifest();
+          if (mounted && cached) {
+            setNativeModelProgress({
+              stage: "loading",
+              message: `Loading cached on-device AI (LoRA v${cached.adapterVersion})…`,
+            });
+            const adapter = new LlamaRnModelAdapter();
+            nativeAdapterRef.current = adapter;
+            const shortBase =
+              cached.baseModelId.split("/").pop() || "SmolLM2-135M";
+            const loadRes = await adapter.load({
+              baseModelPath: cached.baseModelPath,
+              adapterPath: cached.adapterPath,
+              adapterVersion: cached.adapterVersion,
+              systemPrompt: cached.systemPrompt,
+              name: `${shortBase} · On-Device`,
+            });
+            if (mounted && loadRes.ok) {
+              instance.setModelAdapter(adapter);
+              setModelTick((t) => t + 1);
+              setNativeModelProgress({
+                stage: "ready",
+                message: `On-device AI ready · LoRA v${cached.adapterVersion} (Airplane-Mode ready)`,
+              });
+            }
+          }
+        } else {
+          setNativeModelProgress({
+            stage: "unavailable",
+            message:
+              "On-device GGUF inference activates in a built Android/iOS APK (using Offline search in Expo Go).",
+          });
+        }
+      }
+
+      // 2. Non-blocking startup sync from backend so cards, model metadata & LoRA stay live
       if (initialProfile.syncServerUrl.trim()) {
         const webProxy =
           Platform.OS === "web"
@@ -111,11 +255,24 @@ function LanternShell() {
           .syncNow(webProxy ? { baseUrl: webProxy } : undefined)
           .then((result) => {
             if (!mounted) return;
-            setProfile(instance.profile.getProfile());
+            const updatedProfile = instance.profile.getProfile();
+            setProfile(updatedProfile);
             setPendingTelemetry(instance.profile.getPendingTelemetry().length);
             setSyncStatusMessage(result.message);
             if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
               setCatalogTick((t) => t + 1);
+            }
+            if (
+              result.ok &&
+              result.latestModel &&
+              (Platform.OS === "android" || Platform.OS === "ios") &&
+              !localLlmUrl
+            ) {
+              void syncAndLoadNativeModel(
+                instance,
+                result.latestModel,
+                updatedProfile.syncServerUrl
+              );
             }
           })
           .finally(() => {
@@ -126,8 +283,10 @@ function LanternShell() {
     boot();
     return () => {
       mounted = false;
+      void nativeAdapterRef.current?.release();
+      nativeAdapterRef.current = null;
     };
-  }, []);
+  }, [syncAndLoadNativeModel]);
 
   // Android hardware back button handling
   useEffect(() => {
@@ -214,11 +373,24 @@ function LanternShell() {
       const result = await backend.syncNow(
         webProxy ? { baseUrl: webProxy } : undefined
       );
-      setProfile(backend.profile.getProfile());
+      const updatedProfile = backend.profile.getProfile();
+      setProfile(updatedProfile);
       setPendingTelemetry(backend.profile.getPendingTelemetry().length);
       setSyncStatusMessage(result.message);
       if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
         setCatalogTick((t) => t + 1);
+      }
+      if (
+        result.ok &&
+        result.latestModel &&
+        (Platform.OS === "android" || Platform.OS === "ios") &&
+        !process.env.EXPO_PUBLIC_LOCAL_LLM_URL?.trim()
+      ) {
+        void syncAndLoadNativeModel(
+          backend,
+          result.latestModel,
+          updatedProfile.syncServerUrl
+        );
       }
     } finally {
       setIsSyncing(false);
@@ -234,6 +406,18 @@ function LanternShell() {
     () => (backend ? backend.cards.listCards().length : 0),
     [backend, catalogTick]
   );
+
+  const routerDisplayName = useMemo(() => {
+    if (!backend) return "Offline search";
+    const adapter = backend.getModelAdapter();
+    if (adapter.isReady()) {
+      return `${adapter.name} (v${adapter.adapterVersion})`;
+    }
+    if (profile.backendModelId) {
+      return `Offline search · ${profile.backendModelId.split("/").pop()} v${profile.backendAdapterVersion} available`;
+    }
+    return "Offline search";
+  }, [backend, modelTick, profile.backendModelId, profile.backendAdapterVersion]);
 
   if (!backend) {
     return (
@@ -271,13 +455,8 @@ function LanternShell() {
               backend.cards.getLatestVersion()
             )}
             pendingTelemetry={pendingTelemetry}
-            routerName={
-              profile.backendModelId
-                ? `${profile.backendModelId.split("/").pop()} · LoRA v${profile.backendAdapterVersion}`
-                : backend.getModelAdapter().isReady()
-                ? `${backend.getModelAdapter().name} (v${backend.getModelAdapter().adapterVersion})`
-                : "Offline search"
-            }
+            routerName={routerDisplayName}
+            nativeModelProgress={nativeModelProgress}
             voiceEngineName={tts.name}
             lastRouteSummary={lastRouteSummary}
             isSyncing={isSyncing}

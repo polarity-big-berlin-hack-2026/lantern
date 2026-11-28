@@ -49,8 +49,7 @@ function rotr(x: number, n: number): number {
   return (x >>> n) | (x << (32 - n));
 }
 
-export function sha256Hex(input: string): string {
-  const msg = utf8Bytes(input);
+export function sha256BytesHex(msg: Uint8Array): string {
   const bitLen = msg.length * 8;
   const paddedLen = (((msg.length + 9 + 63) >> 6) << 6);
   const buf = new Uint8Array(paddedLen);
@@ -100,4 +99,8 @@ export function sha256Hex(input: string): string {
   return [h0, h1, h2, h3, h4, h5, h6, h7]
     .map((n) => n.toString(16).padStart(8, "0"))
     .join("");
+}
+
+export function sha256Hex(input: string): string {
+  return sha256BytesHex(utf8Bytes(input));
 }

@@ -82,10 +82,20 @@ npx expo run:ios
 
 ---
 
-## Plugging in On-Device `llama.rn` Inference
+## On-Device Android / iOS `llama.rn` Inference (Wired!)
 
-1. Install `llama.rn` and run `npx expo prebuild` (native C++ bindings require an Expo Dev Build via `npx expo run:android` / `npx expo run:ios`, not Expo Go).
-2. Implement `ModelAdapter` (`src/engine/modelAdapter.ts`) calling `initLlama({ model: baseGgufPath, lora: adapterGgufPath })` with:
-   - `system_prompt`: `LANTERN_ROUTER_SYSTEM_PROMPT` from `src/engine/systemPrompt.ts` (exact parity with `ml/distil/job_description.json`)
-   - `temperature: 0`
-3. Attach it via `backend.setModelAdapter(adapter)` in `App.tsx` — zero UI changes required.
+`llama.rn` + `expo-file-system` are installed and wired automatically via:
+- `src/engine/nativeModelManager.ts` — downloads `SmolLM2-135M-Instruct-Q4_K_M.gguf` (~105 MB, **once**) and the latest Distil Labs LoRA adapter (`/api/models/{version}/adapter`, ~7.4 MB) with live progress, enforces HTTPS + SHA-256 verification, and caches `manifest.json` for Airplane-Mode cold boots.
+- `src/engine/llamaRnAdapter.ts` — wraps `initLlama(...)` + `applyLoraAdapters(...)` for zero-reload LoRA hot-swapping, and gracefully falls back to `Offline search` in Expo Go / Web.
+
+To build and test the native Android APK on a real phone:
+```bash
+cd mobile
+# Cloud APK build (recommended — no local Android SDK required):
+npx eas-cli build --platform android --profile preview
+
+# Or local Android Studio / SDK build:
+npx expo prebuild --platform android
+npx expo run:android
+```
+On first launch while online, the APK automatically downloads the base model + `adapter-v1.gguf` (watch progress in **Profile → On-device AI model**), loads `SmolLM2-135M · On-Device (v1)`, and continues working 100% offline in **Airplane Mode**.

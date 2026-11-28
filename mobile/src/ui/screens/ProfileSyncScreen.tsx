@@ -12,6 +12,7 @@ import {
   DEFAULT_SYNC_SERVER_URL,
   type LocalUserProfile,
 } from "../../storage/localProfile";
+import type { NativeModelProgress } from "../../engine/nativeModelManager";
 import type { LanternTheme } from "../theme";
 
 interface ProfileSyncScreenProps {
@@ -21,6 +22,7 @@ interface ProfileSyncScreenProps {
   syncRevision: number;
   pendingTelemetry: number;
   routerName: string;
+  nativeModelProgress: NativeModelProgress | null;
   voiceEngineName: string;
   lastRouteSummary: string;
   isSyncing: boolean;
@@ -38,6 +40,7 @@ export function ProfileSyncScreen({
   syncRevision,
   pendingTelemetry,
   routerName,
+  nativeModelProgress,
   voiceEngineName,
   lastRouteSummary,
   isSyncing,
@@ -223,6 +226,49 @@ export function ProfileSyncScreen({
               </View>
             </>
           )}
+          {nativeModelProgress && (
+            <>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              <View style={styles.fieldRow}>
+                <Text style={[styles.fieldLabel, { color: theme.text2 }]}>
+                  On-device AI model (Android / iOS)
+                </Text>
+                <Text
+                  style={[
+                    styles.modelStatusText,
+                    {
+                      color:
+                        nativeModelProgress.stage === "ready"
+                          ? theme.green
+                          : nativeModelProgress.stage === "error"
+                          ? theme.red
+                          : theme.text,
+                    },
+                  ]}
+                >
+                  {nativeModelProgress.message}
+                </Text>
+                {typeof nativeModelProgress.progress === "number" && (
+                  <View
+                    style={[
+                      styles.progressTrack,
+                      { backgroundColor: theme.surface2 },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.progressFill,
+                        {
+                          backgroundColor: theme.blue,
+                          width: `${Math.round(nativeModelProgress.progress * 100)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                )}
+              </View>
+            </>
+          )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: theme.text }]}>
@@ -380,5 +426,20 @@ const styles = StyleSheet.create({
   syncNote: {
     fontSize: 12,
     paddingHorizontal: 6,
+  },
+  modelStatusText: {
+    fontSize: 13,
+    fontWeight: "500",
+    lineHeight: 18,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: 999,
+    overflow: "hidden",
+    marginTop: 6,
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 999,
   },
 });
