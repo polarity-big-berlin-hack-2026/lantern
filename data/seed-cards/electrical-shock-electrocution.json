@@ -16,11 +16,15 @@
     "outlet",
     "shocked",
     "downed line",
-    "transformer"
+    "transformer",
+    "electrical shock",
+    "downed power line",
+    "fallen wire",
+    "cpr"
   ],
   "do_not": [
     "Do not touch the victim while they may still be in contact with a live electrical source.",
-    "Do not approach a downed power line — stay at least 10 meters (35 feet) away.",
+    "Do not approach a downed power line \u2014 stay at least 10 meters (35 feet) away.",
     "Do not use metal or wet objects to move a wire away from a person.",
     "Do not exit a vehicle touching a power line unless the vehicle is on fire."
   ],
@@ -30,32 +34,52 @@
       "assess_source": {
         "id": "assess_source",
         "type": "question",
-        "headline": "Stop — Identify the Power Source First",
-        "instruction": "Call 911 / 112 immediately. Do NOT touch the victim until you are certain the electricity is off or the victim is completely clear of the source. What type of power source is involved?",
+        "headline": "Stop \u2014 Identify the Power Source First",
+        "instruction": "Call 911 / 112 now. Do NOT touch the victim until power is confirmed off or they are fully clear. Identify the source:",
         "warning": "Touching someone still in contact with live current can electrocute you too.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Downed power line, utility pole, or car touching wire", "next_node_id": "high_voltage_standback", "style": "danger" },
-          { "label": "Household outlet, cord, or appliance", "next_node_id": "isolate_household_power", "style": "danger" },
-          { "label": "Victim is already clear of all electricity", "next_node_id": "check_victim_response", "style": "primary" }
+          {
+            "label": "Downed power line, utility pole, or car touching wire",
+            "next_node_id": "high_voltage_standback",
+            "style": "danger"
+          },
+          {
+            "label": "Household outlet, cord, or appliance",
+            "next_node_id": "isolate_household_power",
+            "style": "danger"
+          },
+          {
+            "label": "Victim is already clear of all electricity",
+            "next_node_id": "check_victim_response",
+            "style": "primary"
+          }
         ]
       },
       "high_voltage_standback": {
         "id": "high_voltage_standback",
         "type": "question",
         "headline": "Stay Back 10 Meters (35 Feet)",
-        "instruction": "Keep yourself and bystanders at least 10 meters (35 feet) away — high voltage energizes the ground around downed lines. Never try to move a utility line yourself. If you are inside a vehicle touching a wire, stay inside and wait for the power company.",
+        "instruction": "Stay at least 10 m (35 ft) back\u2014downed lines energize the ground. Never touch utility wires; if in a car touching a line, stay inside until the utility cuts power.",
         "warning": "Assume every downed or sagging wire is live and lethal, even if it is not sparking.",
         "options": [
-          { "label": "Vehicle is on fire — emergency exit steps", "next_node_id": "vehicle_fire_exit", "style": "danger" },
-          { "label": "Utility confirmed power is off — check victim", "next_node_id": "check_victim_response", "style": "primary" }
+          {
+            "label": "Vehicle is on fire \u2014 emergency exit steps",
+            "next_node_id": "vehicle_fire_exit",
+            "style": "danger"
+          },
+          {
+            "label": "Utility confirmed power is off \u2014 check victim",
+            "next_node_id": "check_victim_response",
+            "style": "primary"
+          }
         ]
       },
       "vehicle_fire_exit": {
         "id": "vehicle_fire_exit",
         "type": "terminal",
         "headline": "Jump Clear & Shuffle Away",
-        "instruction": "Open the door without touching outside metal. Stand on the sill, fold your arms, and jump clear so BOTH feet land together — never touch the vehicle and ground at the same time. Shuffle or hop away keeping both feet touching side by side until at least 10 meters (35 feet) clear. Call 911 / 112.",
+        "instruction": "Jump clear without touching car and ground at once\u2014land with BOTH feet together, arms folded. Shuffle or hop with feet touching at least 10 m (35 ft) away; call 911 / 112.",
         "warning": "Taking normal steps across energized ground can send lethal voltage between your legs.",
         "call_emergency_prompt": true,
         "options": []
@@ -64,26 +88,38 @@
         "id": "isolate_household_power",
         "type": "action",
         "headline": "Shut Off Power Before Touching",
-        "instruction": "Turn off the circuit breaker, main fuse switch, or unplug the cord safely. If you cannot shut off power, stand on dry insulating material (dry wood, rubber mat, thick stack of dry paper) and push the wire or victim apart using a completely dry non-conductive object like a wooden broom handle or plastic chair.",
+        "instruction": "Cut the breaker/main switch or unplug safely. If unable, stand on dry wood or rubber and push wire or victim apart using a dry wooden broom or plastic item.",
         "options": [
-          { "label": "Power is off / victim is separated", "next_node_id": "check_victim_response", "style": "primary" }
+          {
+            "label": "Power is off / victim is separated",
+            "next_node_id": "check_victim_response",
+            "style": "primary"
+          }
         ]
       },
       "check_victim_response": {
         "id": "check_victim_response",
         "type": "question",
         "headline": "Check Responsiveness & Breathing",
-        "instruction": "Only touch the victim once the electrical hazard is completely removed. Tap their shoulders firmly and shout. Watch the chest for normal breathing for up to 10 seconds. Electrical shocks frequently cause sudden cardiac arrest.",
+        "instruction": "Once power is off/clear, tap shoulders firmly and shout. Watch the chest up to 10 sec for normal breathing\u2014electric shock often causes cardiac arrest.",
         "options": [
-          { "label": "Unresponsive & NOT breathing (or only gasping)", "next_node_id": "cpr_and_aed", "style": "danger" },
-          { "label": "Breathing normally", "next_node_id": "burn_and_medical_care", "style": "primary" }
+          {
+            "label": "Unresponsive & NOT breathing (or only gasping)",
+            "next_node_id": "cpr_and_aed",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing normally",
+            "next_node_id": "burn_and_medical_care",
+            "style": "primary"
+          }
         ]
       },
       "cpr_and_aed": {
         "id": "cpr_and_aed",
         "type": "terminal",
         "headline": "Start CPR & Apply AED Immediately",
-        "instruction": "Place the victim flat on a firm surface. Push hard and fast in the center of the chest at 100–120 compressions per minute (5–6 cm deep). Send someone for an AED and follow its voice prompts as soon as it arrives. Continue without interruption until EMS takes over or normal breathing returns.",
+        "instruction": "Lay flat on a firm surface; push center of chest 5\u20136 cm deep at 100\u2013120/min. Send for an AED and follow prompts\u2014keep going until EMS takes over or breathing returns.",
         "timer_seconds": 120,
         "call_emergency_prompt": true,
         "options": []
@@ -92,21 +128,26 @@
         "id": "burn_and_medical_care",
         "type": "terminal",
         "headline": "Cover Burns & Get Hospital Evaluation",
-        "instruction": "Keep the person lying still and warm — avoid moving their neck if they fell from a height. Cover any visible entry or exit burns loosely with sterile non-stick gauze; do not apply ice or ointments. Even if they feel fine, get immediate hospital evaluation because electricity can cause hidden internal burns or delayed heart arrhythmias.",
+        "instruction": "Keep still and warm (protect neck if fallen); loosely cover burns with sterile non-stick gauze\u2014no ice or ointment. Get ER care now for hidden internal burns or arrhythmia.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "NHS — Electric Shock First Aid",
+      "name": "NHS \u2014 Electric Shock First Aid",
       "url": "https://www.nhs.uk/conditions/electric-shock/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "Ready.gov — Power Outages & Downed Power Lines",
+      "name": "Ready.gov \u2014 Power Outages & Downed Power Lines",
       "url": "https://www.ready.gov/power-outages",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "What to Do to Protect Yourself From Electrical Hazards | Natural Disasters | CDC",
+      "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+      "retrieved_at": "2026-11-28T14:59:46Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

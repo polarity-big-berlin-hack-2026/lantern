@@ -15,7 +15,8 @@
     "gasping",
     "no pulse",
     "aed",
-    "heart stopped"
+    "heart stopped",
+    "defibrillator"
   ],
   "do_not": [
     "Do not delay chest compressions to search for a pulse if you are untrained.",
@@ -29,18 +30,26 @@
         "id": "scene_safety",
         "type": "question",
         "headline": "Check Scene Safety",
-        "instruction": "Look around for traffic, fire, electricity, or violence. Only approach if it is safe for you.",
+        "instruction": "Check for traffic, fire, wires, or violence. Approach only if the scene is safe.",
         "warning": "If downed power lines or active fire are present, do not approach.",
         "options": [
-          { "label": "Scene is safe", "next_node_id": "check_response", "style": "primary" },
-          { "label": "Scene is unsafe", "next_node_id": "stay_back_call", "style": "danger" }
+          {
+            "label": "Scene is safe",
+            "next_node_id": "check_response",
+            "style": "primary"
+          },
+          {
+            "label": "Scene is unsafe",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
         ]
       },
       "stay_back_call": {
         "id": "stay_back_call",
         "type": "terminal",
         "headline": "Stay Safe & Call Emergency Services",
-        "instruction": "Move to a safe distance and call 911 / 112 immediately. Report the exact hazard so trained rescuers bring proper equipment.",
+        "instruction": "Move to a safe distance and call 911 / 112 now. Report the exact hazard so rescuers bring proper gear.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -48,57 +57,89 @@
         "id": "check_response",
         "type": "question",
         "headline": "Check Responsiveness & Breathing",
-        "instruction": "Tap shoulders firmly and shout 'Are you okay?' Look at the chest for 5–10 seconds for normal breathing. Occasional gasping (agonal breathing) is NOT normal breathing.",
+        "instruction": "Tap shoulders firmly and shout. Watch the chest 5\u201310 sec for normal breathing\u2014occasional gasping does NOT count.",
         "options": [
-          { "label": "Not responding & NOT breathing normally", "next_node_id": "call_and_aed", "style": "danger" },
-          { "label": "Not responding, breathing normally", "next_node_id": "monitor_recovery", "style": "secondary" },
-          { "label": "Responds & wakes up", "next_node_id": "awake_check", "style": "primary" }
+          {
+            "label": "Not responding & NOT breathing normally",
+            "next_node_id": "call_and_aed",
+            "style": "danger"
+          },
+          {
+            "label": "Not responding, breathing normally",
+            "next_node_id": "monitor_recovery",
+            "style": "secondary"
+          },
+          {
+            "label": "Responds & wakes up",
+            "next_node_id": "awake_check",
+            "style": "primary"
+          }
         ]
       },
       "call_and_aed": {
         "id": "call_and_aed",
         "type": "action",
         "headline": "Call 911 / 112 & Send for AED",
-        "instruction": "Call emergency services on speakerphone NOW. Point to a specific bystander to fetch an AED (defibrillator). Place the person flat on their back on a firm surface.",
+        "instruction": "Call 911 / 112 on speakerphone NOW and send someone for an AED. Lay the person flat on their back on a firm surface.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Start Chest Compressions", "next_node_id": "start_cpr", "style": "danger" }
+          {
+            "label": "Start Chest Compressions",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
         ]
       },
       "start_cpr": {
         "id": "start_cpr",
         "type": "question",
-        "headline": "Push Hard & Fast (100–120/min)",
-        "instruction": "Place heel of one hand in center of chest, other hand on top, interlock fingers. Push straight down 5–6 cm (2 inches) at 100–120 beats/min (beat of 'Stayin' Alive'). Let chest fully recoil after every push.",
+        "headline": "Push Hard & Fast (100\u2013120/min)",
+        "instruction": "Stack hands in center of chest, fingers locked. Push straight down 5\u20136 cm (2 in) at 100\u2013120/min, letting the chest fully recoil each push.",
         "timer_seconds": 120,
         "options": [
-          { "label": "AED has arrived", "next_node_id": "use_aed", "style": "primary" },
-          { "label": "Person starts breathing/moving", "next_node_id": "monitor_recovery", "style": "secondary" },
-          { "label": "EMS arrived / keep going", "next_node_id": "cpr_continue", "style": "secondary" }
+          {
+            "label": "AED has arrived",
+            "next_node_id": "use_aed",
+            "style": "primary"
+          },
+          {
+            "label": "Person starts breathing/moving",
+            "next_node_id": "monitor_recovery",
+            "style": "secondary"
+          },
+          {
+            "label": "EMS arrived / keep going",
+            "next_node_id": "cpr_continue",
+            "style": "secondary"
+          }
         ]
       },
       "use_aed": {
         "id": "use_aed",
         "type": "action",
         "headline": "Turn On AED & Follow Voice Prompts",
-        "instruction": "Bare and dry the chest. Stick pads as shown on diagrams. Stand completely clear while AED analyzes. If shock advised, ensure nobody touches the person and press SHOCK. Immediately resume chest compressions after shock.",
+        "instruction": "Bare and dry the chest, then apply pads as shown. Stand clear during analysis and shock, then immediately resume compressions.",
         "warning": "Resume CPR immediately after any shock or 'no shock advised' prompt.",
         "options": [
-          { "label": "Resume Chest Compressions", "next_node_id": "start_cpr", "style": "danger" }
+          {
+            "label": "Resume Chest Compressions",
+            "next_node_id": "start_cpr",
+            "style": "danger"
+          }
         ]
       },
       "cpr_continue": {
         "id": "cpr_continue",
         "type": "terminal",
         "headline": "Continue Until EMS Takes Over",
-        "instruction": "Swap compressors every 2 minutes if another helper is present to avoid fatigue. Do not stop until paramedics take over or the person shows clear signs of life.",
+        "instruction": "Swap rescuers every 2 minutes if you have help. Keep pushing until EMS takes over or clear signs of life return.",
         "options": []
       },
       "monitor_recovery": {
         "id": "monitor_recovery",
         "type": "terminal",
         "headline": "Place in Recovery Position & Monitor",
-        "instruction": "If no spinal injury is suspected, roll the person onto their side with head tilted slightly back to keep the airway open. Call 911 / 112 and watch breathing continuously. If breathing stops, start CPR immediately.",
+        "instruction": "If no spinal injury is suspected, roll them onto their side with head tilted slightly back. Call 911 / 112 and watch breathing\u2014start CPR if it stops.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -106,16 +147,28 @@
         "id": "awake_check",
         "type": "terminal",
         "headline": "Keep Calm & Check for Other Symptoms",
-        "instruction": "Keep the person resting comfortably. Check for chest pain, slurred speech, severe bleeding, or confusion, and call emergency services if any red flags appear.",
+        "instruction": "Keep them resting and calm. Call 911 / 112 if chest pain, slurred speech, severe bleeding, or confusion appears.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Heart Association — Hands-Only CPR",
+      "name": "American Heart Association \u2014 Hands-Only CPR",
       "url": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "CPR Steps | How to Perform CPR | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps"
+    },
+    {
+      "name": "Unresponsive, not breathing with an AED available",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/unresponsive-and-not-breathing-when-an-aed-is-available"
+    },
+    {
+      "name": "How to do CPR | St John Ambulance",
+      "url": "https://www.nhs.uk/tests-and-treatments/first-aid/cpr"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

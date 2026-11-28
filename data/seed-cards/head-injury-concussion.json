@@ -16,7 +16,11 @@
     "headache after fall",
     "vomiting after head hit",
     "dizzy hit head",
-    "unequal pupils"
+    "unequal pupils",
+    "head bump",
+    "headache",
+    "drowsy",
+    "head trauma"
   ],
   "do_not": [
     "Do not allow a person with a suspected concussion to return to sports or physical activity the same day.",
@@ -30,70 +34,122 @@
         "id": "check_red_flags",
         "type": "question",
         "headline": "Check for Danger Red Flags",
-        "instruction": "Check immediately for ANY red flag: loss of consciousness (even briefly), confusion or slurred speech, repeated vomiting, seizure, unequal pupil sizes, worsening severe headache, weakness/numbness, or clear fluid/blood draining from nose or ears.",
+        "instruction": "Check for ANY red flag: blackout, confusion/slurred speech, repeated vomiting, seizure, unequal pupils, severe headache, weakness, or ear/nose blood/fluid.",
         "options": [
-          { "label": "YES — any red flag is present", "next_node_id": "emergency_head_care", "style": "danger" },
-          { "label": "NO — awake, alert, no red flags", "next_node_id": "assess_bleeding", "style": "primary" }
+          {
+            "label": "YES \u2014 any red flag is present",
+            "next_node_id": "emergency_head_care",
+            "style": "danger"
+          },
+          {
+            "label": "NO \u2014 awake, alert, no red flags",
+            "next_node_id": "assess_bleeding",
+            "style": "primary"
+          }
         ]
       },
       "emergency_head_care": {
         "id": "emergency_head_care",
         "type": "action",
         "headline": "Call 911 / 112 & Keep Still",
-        "instruction": "Call emergency services immediately. Have the person lie still with their head and shoulders slightly elevated only if no neck injury is suspected; otherwise keep head and neck completely still in line with the spine. Do not remove a helmet unless needed to manage breathing.",
+        "instruction": "Call 911 / 112 now. Keep head and neck still inline with the spine (elevate slightly only if no neck injury). Do NOT remove a helmet unless airway is blocked.",
         "warning": "Treat any severe head blow as a possible neck injury until paramedics evaluate.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Monitor closely until EMS arrives", "next_node_id": "wait_for_ems", "style": "danger" }
+          {
+            "label": "Monitor closely until EMS arrives",
+            "next_node_id": "wait_for_ems",
+            "style": "danger"
+          }
         ]
       },
       "assess_bleeding": {
         "id": "assess_bleeding",
         "type": "question",
         "headline": "Check Scalp for Bleeding or Swelling",
-        "instruction": "Inspect the scalp gently for cuts, bleeding, or swelling. Also check whether the person takes blood thinners (warfarin, apixaban, etc.), which requires urgent hospital evaluation even after mild bumps.",
+        "instruction": "Gently check the scalp for cuts, bleeding, or swelling. Ask if they take blood thinners (e.g., warfarin, apixaban)\u2014that needs urgent hospital care.",
         "options": [
-          { "label": "Scalp is bleeding", "next_node_id": "scalp_bleeding", "style": "primary" },
-          { "label": "Bump only (no active bleeding)", "next_node_id": "concussion_rest", "style": "secondary" },
-          { "label": "Takes blood thinners or symptoms worsen", "next_node_id": "emergency_head_care", "style": "danger" }
+          {
+            "label": "Scalp is bleeding",
+            "next_node_id": "scalp_bleeding",
+            "style": "primary"
+          },
+          {
+            "label": "Bump only (no active bleeding)",
+            "next_node_id": "concussion_rest",
+            "style": "secondary"
+          },
+          {
+            "label": "Takes blood thinners or symptoms worsen",
+            "next_node_id": "emergency_head_care",
+            "style": "danger"
+          }
         ]
       },
       "scalp_bleeding": {
         "id": "scalp_bleeding",
         "type": "action",
         "headline": "Control Scalp Bleeding Carefully",
-        "instruction": "Press a clean cloth or sterile gauze firmly against the bleeding cut. If the injury came from a hard impact or the skull feels soft, indented, or spongy, apply only gentle pressure around the edges—do not press on the skull bone itself.",
+        "instruction": "Press clean cloth or gauze firmly on the cut. If the skull feels soft, indented, or spongy, apply only gentle pressure around the edges\u2014not directly.",
         "options": [
-          { "label": "Bleeding controlled — monitor closely", "next_node_id": "concussion_rest", "style": "primary" },
-          { "label": "Heavy bleeding or red flags appear", "next_node_id": "emergency_head_care", "style": "danger" }
+          {
+            "label": "Bleeding controlled \u2014 monitor closely",
+            "next_node_id": "concussion_rest",
+            "style": "primary"
+          },
+          {
+            "label": "Heavy bleeding or red flags appear",
+            "next_node_id": "emergency_head_care",
+            "style": "danger"
+          }
         ]
       },
       "concussion_rest": {
         "id": "concussion_rest",
         "type": "terminal",
-        "headline": "Rest, Ice Bump & Watch for 24–48 Hours",
-        "instruction": "Stop all sports, driving, and strenuous activity immediately. Apply a cloth-wrapped ice pack to any bump for 15–20 minutes. Have a responsible adult stay with them for 24–48 hours and arrange medical evaluation. Call 911 / 112 right away if drowsiness, confusion, vomiting, or worsening headache develops.",
+        "headline": "Rest, Ice Bump & Watch for 24\u201348 Hours",
+        "instruction": "Stop sports/driving and ice any bump (wrapped) 15\u201320 min. Stay with them 24\u201348 hours, arrange a medical check, and call 911 / 112 if red flags appear.",
         "options": []
       },
       "wait_for_ems": {
         "id": "wait_for_ems",
         "type": "terminal",
         "headline": "Monitor Breathing & Alertness for EMS",
-        "instruction": "Keep the person warm and still. Give nothing to eat, drink, or swallow (no painkillers). If they vomit, carefully roll them onto their side keeping head, neck, and spine aligned as one unit. If breathing stops, start CPR immediately.",
+        "instruction": "Keep them warm, still, and give NO food, drink, or painkillers. If vomiting, roll them onto their side keeping spine aligned; start CPR if breathing stops.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC HEADS UP — Concussion Danger Signs",
+      "name": "CDC HEADS UP \u2014 Concussion Danger Signs",
       "url": "https://www.cdc.gov/heads-up/signs-symptoms/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Head Injury and Concussion",
+      "name": "NHS \u2014 Head Injury and Concussion",
       "url": "https://www.nhs.uk/conditions/head-injury-and-concussion/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "First aid for a baby or child who has a head injury",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/head-injury",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "Learn first aid for a head injury | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/head-injury",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "What to do After a Concussion | HEADS UP | CDC",
+      "url": "https://www.cdc.gov/heads-up/guidelines/recovery-from-concussion.html",
+      "retrieved_at": "2026-11-28T14:21:09Z"
+    },
+    {
+      "name": "Head injury and concussion - NHS",
+      "url": "https://www.nhs.uk/conditions/head-injury-and-concussion",
+      "retrieved_at": "2026-11-28T14:21:09Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

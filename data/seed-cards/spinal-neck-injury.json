@@ -16,7 +16,13 @@
     "neck pain crash",
     "paralyzed",
     "spine trauma",
-    "fell off roof"
+    "fell off roof",
+    "neck injury",
+    "back pain",
+    "fall",
+    "car crash",
+    "diving injury",
+    "numbness"
   ],
   "do_not": [
     "Do not move, lift, or sit the person up unless they face immediate life-threatening danger like fire.",
@@ -30,50 +36,86 @@
         "id": "check_scene_and_call",
         "type": "action",
         "headline": "Call 911 / 112 & Keep Person Still",
-        "instruction": "Confirm scene safety and call 911 / 112 immediately on speakerphone. Reassure the person calmly: 'Do not move your head or neck—look straight ahead and answer with your voice only.'",
+        "instruction": "Check scene safety and call 911 / 112 on speaker. Tell them calmly: 'Keep your head and neck still\u2014answer with your voice only.'",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Person is awake & breathing", "next_node_id": "stabilize_head", "style": "primary" },
-          { "label": "Person is unresponsive", "next_node_id": "unresponsive_check", "style": "danger" }
+          {
+            "label": "Person is awake & breathing",
+            "next_node_id": "stabilize_head",
+            "style": "primary"
+          },
+          {
+            "label": "Person is unresponsive",
+            "next_node_id": "unresponsive_check",
+            "style": "danger"
+          }
         ]
       },
       "stabilize_head": {
         "id": "stabilize_head",
         "type": "action",
         "headline": "Hold Head & Neck Still in Place",
-        "instruction": "Kneel above the person's head. Place your hands gently on both sides of their head to hold the head and neck completely still in the exact position found. Do not pull on the neck or force it straight.",
+        "instruction": "Kneel above their head and hold both sides gently to keep head and neck still in the exact position found. Never pull or force it straight.",
         "warning": "Leave helmets on unless you must access the airway for vomiting or stopped breathing.",
         "options": [
-          { "label": "Breathing steady — hold until EMS", "next_node_id": "hold_until_ems", "style": "primary" },
-          { "label": "Starts vomiting or stops breathing", "next_node_id": "unresponsive_check", "style": "danger" }
+          {
+            "label": "Breathing steady \u2014 hold until EMS",
+            "next_node_id": "hold_until_ems",
+            "style": "primary"
+          },
+          {
+            "label": "Starts vomiting or stops breathing",
+            "next_node_id": "unresponsive_check",
+            "style": "danger"
+          }
         ]
       },
       "unresponsive_check": {
         "id": "unresponsive_check",
         "type": "question",
         "headline": "Check Breathing Without Twisting Neck",
-        "instruction": "Steady the head while watching the chest for 5–10 seconds. Is the person breathing normally, choking on vomit, or not breathing at all?",
+        "instruction": "Hold the head steady and watch the chest 5\u201310 seconds. Are they breathing normally, vomiting, or not breathing?",
         "options": [
-          { "label": "NOT breathing or only gasping", "next_node_id": "spinal_cpr", "style": "danger" },
-          { "label": "Vomiting / airway blocked", "next_node_id": "log_roll_airway", "style": "danger" },
-          { "label": "Breathing normally", "next_node_id": "stabilize_head", "style": "primary" }
+          {
+            "label": "NOT breathing or only gasping",
+            "next_node_id": "spinal_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Vomiting / airway blocked",
+            "next_node_id": "log_roll_airway",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing normally",
+            "next_node_id": "stabilize_head",
+            "style": "primary"
+          }
         ]
       },
       "log_roll_airway": {
         "id": "log_roll_airway",
         "type": "action",
         "headline": "Log-Roll Together to Clear Airway",
-        "instruction": "A clear airway always comes first. With helpers if available—one person solely holding the head and neck aligned—gently roll the person onto their side as a single straight unit so the head, neck, and spine turn together and fluid drains out.",
+        "instruction": "Airway comes first. With one person dedicated to holding head and neck aligned, log-roll the body onto its side as one straight unit so fluid drains.",
         "options": [
-          { "label": "Airway clear & breathing — hold steady", "next_node_id": "hold_until_ems", "style": "primary" },
-          { "label": "Breathing stops", "next_node_id": "spinal_cpr", "style": "danger" }
+          {
+            "label": "Airway clear & breathing \u2014 hold steady",
+            "next_node_id": "hold_until_ems",
+            "style": "primary"
+          },
+          {
+            "label": "Breathing stops",
+            "next_node_id": "spinal_cpr",
+            "style": "danger"
+          }
         ]
       },
       "spinal_cpr": {
         "id": "spinal_cpr",
         "type": "terminal",
-        "headline": "Life First — Start CPR Immediately",
-        "instruction": "If they are not breathing, saving life takes priority over spinal movement. Carefully position them flat on their back while minimizing neck twisting, ensure 911 / 112 and an AED are coming, and start chest compressions (100–120/min) immediately.",
+        "headline": "Life First \u2014 Start CPR Immediately",
+        "instruction": "Life comes before spine. Carefully lay them flat on their back minimizing neck twist, confirm 911 / 112 and an AED, and start CPR (100\u2013120/min).",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -81,21 +123,36 @@
         "id": "hold_until_ems",
         "type": "terminal",
         "headline": "Maintain Support Until Paramedics Take Over",
-        "instruction": "Do not release head support until EMS secures the spine. Have a helper cover the person with a blanket to keep warm and control any external bleeding without shifting the spine. Report any numbness, tingling, or weakness to paramedics.",
+        "instruction": "Hold head support until EMS takes over. Have a helper keep them warm and control bleeding without shifting the spine; report any numbness or weakness.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Red Cross — Head, Neck & Spinal Injuries",
+      "name": "American Red Cross \u2014 Head, Neck & Spinal Injuries",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — First Aid Advice",
+      "name": "NHS \u2014 First Aid Advice",
       "url": "https://www.nhs.uk/conditions/first-aid/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "First Aid Steps | Perform First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+      "retrieved_at": "2026-11-28T14:22:49Z"
+    },
+    {
+      "name": "Community First Aid Response Pocket Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf",
+      "retrieved_at": "2026-11-28T14:22:49Z"
+    },
+    {
+      "name": "Head, Neck, and Spinal Injury | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/head-neck-spinal-injury",
+      "retrieved_at": "2026-11-28T14:22:49Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

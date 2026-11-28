@@ -16,10 +16,13 @@
     "tourniquet",
     "wound",
     "laceration",
-    "stab"
+    "stab",
+    "heavy bleeding",
+    "blood loss",
+    "spurting blood"
   ],
   "do_not": [
-    "Do not remove an impaled object — pack around it instead.",
+    "Do not remove an impaled object \u2014 pack around it instead.",
     "Do not loosen a properly placed tourniquet once applied.",
     "Do not use thin string or wire as a tourniquet."
   ],
@@ -30,54 +33,94 @@
         "id": "locate_bleeding",
         "type": "question",
         "headline": "Expose Wound & Check Severity",
-        "instruction": "Call 911 / 112 immediately. Expose the injury to see where blood is coming from. Is blood spurting, pooling rapidly, soaking clothes, or coming from an amputated limb?",
+        "instruction": "Call 911 / 112 and expose the wound. Is blood spurting, pooling fast, soaking clothes, or from an amputated limb?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Life-threatening bleeding on ARM or LEG", "next_node_id": "limb_bleeding", "style": "danger" },
-          { "label": "Heavy bleeding on TORSO, NECK, or GROIN", "next_node_id": "pack_and_press", "style": "danger" },
-          { "label": "Moderate steady bleeding", "next_node_id": "direct_pressure", "style": "primary" }
+          {
+            "label": "Life-threatening bleeding on ARM or LEG",
+            "next_node_id": "limb_bleeding",
+            "style": "danger"
+          },
+          {
+            "label": "Heavy bleeding on TORSO, NECK, or GROIN",
+            "next_node_id": "pack_and_press",
+            "style": "danger"
+          },
+          {
+            "label": "Moderate steady bleeding",
+            "next_node_id": "direct_pressure",
+            "style": "primary"
+          }
         ]
       },
       "limb_bleeding": {
         "id": "limb_bleeding",
         "type": "question",
         "headline": "Do You Have a Commercial Tourniquet?",
-        "instruction": "For severe arm or leg bleeding that threatens life, a commercial tourniquet (e.g., CAT, SOF-T) is fastest.",
+        "instruction": "For life-threatening arm or leg bleeding, a commercial tourniquet (CAT, SOF-T) is fastest.",
         "options": [
-          { "label": "Yes — apply tourniquet now", "next_node_id": "apply_tourniquet", "style": "danger" },
-          { "label": "No — apply firm direct pressure / packing", "next_node_id": "pack_and_press", "style": "primary" }
+          {
+            "label": "Yes \u2014 apply tourniquet now",
+            "next_node_id": "apply_tourniquet",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 apply firm direct pressure / packing",
+            "next_node_id": "pack_and_press",
+            "style": "primary"
+          }
         ]
       },
       "apply_tourniquet": {
         "id": "apply_tourniquet",
         "type": "terminal",
         "headline": "Apply Tourniquet High & Tight",
-        "instruction": "Place tourniquet 5–8 cm (2–3 inches) above the wound (never over a joint). Pull strap tight and twist windlass until bright red bleeding STOPS completely. Lock windlass and write the exact application time on the strap or victim's forehead. Keep victim warm and monitor for shock.",
-        "warning": "It will hurt — do NOT loosen it once bleeding stops. Only EMS/hospital staff should remove it.",
+        "instruction": "Place 5\u20138 cm (2\u20133 in) above the wound, never on a joint. Tighten and twist windlass until bleeding STOPS, lock it, write the time, and keep them warm.",
+        "warning": "It will hurt \u2014 do NOT loosen it once bleeding stops. Only EMS/hospital staff should remove it.",
         "options": []
       },
       "pack_and_press": {
         "id": "pack_and_press",
         "type": "terminal",
         "headline": "Pack Wound & Hold Constant Pressure",
-        "instruction": "Stuff clean gauze, hemostatic dressing, or clean cloth deeply into the wound cavity (do NOT pack open chest or abdomen wounds — apply flat pressure only). Press down with both hands using full body weight without lifting to peek. Maintain continuous pressure until EMS takes over.",
-        "warning": "If blood soaks through, stack more cloth on top — never remove the first layer.",
+        "instruction": "Pack gauze or clean cloth deep into the wound (never pack open chest or belly\u2014flat pressure only). Press hard with both hands and do NOT lift until EMS arrives.",
+        "warning": "If blood soaks through, stack more cloth on top \u2014 never remove the first layer.",
         "options": []
       },
       "direct_pressure": {
         "id": "direct_pressure",
         "type": "terminal",
         "headline": "Apply Firm Direct Pressure",
-        "instruction": "Press a clean dressing firmly onto the wound for at least 10 minutes without lifting. Once bleeding slows, wrap snugly with a bandage. Watch for pale clammy skin, dizziness, or confusion (signs of shock) and seek urgent medical care.",
+        "instruction": "Press clean cloth firmly for at least 10 minutes without lifting, then wrap snugly. Watch for shock (pale clammy skin, dizziness) and seek care.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Stop the Bleed — American College of Surgeons",
+      "name": "Stop the Bleed \u2014 American College of Surgeons",
       "url": "https://www.stopthebleed.org/training/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Bleeding (Life-Threatening External) | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external",
+      "retrieved_at": "2026-11-28T14:18:11Z"
+    },
+    {
+      "name": "Part 8: First Aid",
+      "url": "https://cpr.heart.org/en/resuscitation-science/first-aid-guidelines/first-aid",
+      "retrieved_at": "2026-11-28T14:18:11Z"
+    },
+    {
+      "name": "Applying a Tourniquet",
+      "url": "https://www.dhs.gov/sites/default/files/publications/STB_Applying_Tourniquet_08-06-2018_0.pdf",
+      "retrieved_at": "2026-11-28T14:18:11Z"
+    },
+    {
+      "name": "Learn first aid for an adult bleeding heavily",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/bleeding-heavily",
+      "retrieved_at": "2026-11-28T14:18:11Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

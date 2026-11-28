@@ -16,13 +16,15 @@
     "trapped",
     "building collapse",
     "tsunami",
-    "drop cover hold"
+    "drop cover hold",
+    "shaking",
+    "debris"
   ],
   "do_not": [
-    "Do not run outside while shaking is happening — falling glass and masonry cause most injuries.",
-    "Do not stand in a doorway — modern doorways are no stronger than other parts of a building.",
+    "Do not run outside while shaking is happening \u2014 falling glass and masonry cause most injuries.",
+    "Do not stand in a doorway \u2014 modern doorways are no stronger than other parts of a building.",
     "Do not use elevators or light matches and flames after an earthquake.",
-    "Do not shout continuously if trapped under rubble — tap pipes or blow a whistle to save air."
+    "Do not shout continuously if trapped under rubble \u2014 tap pipes or blow a whistle to save air."
   ],
   "decision_tree": {
     "root_node_id": "shaking_status",
@@ -31,47 +33,79 @@
         "id": "shaking_status",
         "type": "question",
         "headline": "Is the Ground Shaking Right Now?",
-        "instruction": "Act immediately to shield your head and neck from falling objects. Choose what is happening right now.",
+        "instruction": "Shield your head and neck from falling debris immediately. Select your current situation.",
         "options": [
-          { "label": "YES — shaking now & I am INDOORS", "next_node_id": "drop_cover_hold", "style": "danger" },
-          { "label": "YES — shaking now & OUTDOORS or IN CAR", "next_node_id": "outdoor_or_car", "style": "danger" },
-          { "label": "Shaking has STOPPED", "next_node_id": "after_shaking_check", "style": "primary" }
+          {
+            "label": "YES \u2014 shaking now & I am INDOORS",
+            "next_node_id": "drop_cover_hold",
+            "style": "danger"
+          },
+          {
+            "label": "YES \u2014 shaking now & OUTDOORS or IN CAR",
+            "next_node_id": "outdoor_or_car",
+            "style": "danger"
+          },
+          {
+            "label": "Shaking has STOPPED",
+            "next_node_id": "after_shaking_check",
+            "style": "primary"
+          }
         ]
       },
       "drop_cover_hold": {
         "id": "drop_cover_hold",
         "type": "action",
         "headline": "DROP, COVER, and HOLD ON",
-        "instruction": "DROP onto your hands and knees so shaking cannot throw you down. COVER your head and neck under a sturdy table or desk — or crouch against an interior wall away from windows, mirrors, and tall shelves. HOLD ON until shaking completely stops. If in bed, stay there and shield your head with a pillow.",
+        "instruction": "DROP to hands and knees, COVER head/neck under a sturdy table (or interior wall away from glass), and HOLD ON until shaking stops. In bed, cover your head with a pillow.",
         "options": [
-          { "label": "Shaking has stopped", "next_node_id": "after_shaking_check", "style": "primary" }
+          {
+            "label": "Shaking has stopped",
+            "next_node_id": "after_shaking_check",
+            "style": "primary"
+          }
         ]
       },
       "outdoor_or_car": {
         "id": "outdoor_or_car",
         "type": "action",
         "headline": "Stay Clear of Buildings, Trees & Wires",
-        "instruction": "Outdoors: move quickly to an open space away from buildings, streetlights, glass, and power lines; drop low and protect your head. In a vehicle: pull over clear of bridges, overpasses, trees, and wires, set the parking brake, and stay belted inside until shaking stops.",
+        "instruction": "Outdoors: move clear of buildings, glass, and wires; drop low and cover your head. In a car: pull over away from bridges, trees, and wires, set brake, stay belted.",
         "options": [
-          { "label": "Shaking has stopped", "next_node_id": "after_shaking_check", "style": "primary" }
+          {
+            "label": "Shaking has stopped",
+            "next_node_id": "after_shaking_check",
+            "style": "primary"
+          }
         ]
       },
       "after_shaking_check": {
         "id": "after_shaking_check",
         "type": "question",
         "headline": "Check for Traps, Coastline & Hazards",
-        "instruction": "Expect strong aftershocks. Put on sturdy shoes to avoid broken glass. Check yourself and others for injuries, fire, gas smells, or structural damage. Which situation applies right now?",
+        "instruction": "Expect aftershocks. Put on sturdy shoes against glass and check for injuries, fire, gas smells, or building damage.",
         "options": [
-          { "label": "Trapped under debris", "next_node_id": "trapped_under_debris", "style": "danger" },
-          { "label": "Near the coast after strong or long shaking", "next_node_id": "tsunami_evacuate", "style": "danger" },
-          { "label": "Able to move — inspect hazards & exit if damaged", "next_node_id": "post_quake_safety", "style": "primary" }
+          {
+            "label": "Trapped under debris",
+            "next_node_id": "trapped_under_debris",
+            "style": "danger"
+          },
+          {
+            "label": "Near the coast after strong or long shaking",
+            "next_node_id": "tsunami_evacuate",
+            "style": "danger"
+          },
+          {
+            "label": "Able to move \u2014 inspect hazards & exit if damaged",
+            "next_node_id": "post_quake_safety",
+            "style": "primary"
+          }
         ]
       },
       "trapped_under_debris": {
         "id": "trapped_under_debris",
         "type": "terminal",
         "headline": "Conserve Air & Signal Rescuers",
-        "instruction": "Do NOT light flames or kick up dust. Cover your nose and mouth with a shirt or cloth. Tap steadily on a pipe or wall, blow a whistle, or send a text message to 911 / 112 (texts often get through when voice calls fail). Shout only as a last resort when you hear rescuers close by.",
+        "instruction": "No flames; cover mouth/nose with cloth. Tap pipes/walls, blow a whistle, or text 911 / 112; shout only as a last resort when rescuers are close.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -79,28 +113,33 @@
         "id": "tsunami_evacuate",
         "type": "terminal",
         "headline": "Move Immediately to High Ground",
-        "instruction": "If you are in a coastal area and felt strong shaking or shaking lasting over 20 seconds, do NOT wait for an official tsunami warning. Move on foot immediately inland or to high ground at least 30 meters (100 feet) above sea level. Stay there until officials declare it safe — dangerous waves can keep arriving for hours.",
+        "instruction": "After strong or 20+ sec coastal shaking, do not wait for alerts\u2014walk inland or up 30 m (100 ft) now. Stay until official all-clear; waves can arrive for hours.",
         "options": []
       },
       "post_quake_safety": {
         "id": "post_quake_safety",
         "type": "terminal",
         "headline": "Avoid Hazards & Prepare for Aftershocks",
-        "instruction": "If the building shows major cracks or damage, evacuate calmly via stairs (never elevators) and stay clear of chimneys, glass, and downed wires. If you smell gas or hear hissing, leave immediately without flipping switches. Keep phone calls for life-threatening emergencies and text family instead. Drop, Cover, and Hold On during every aftershock.",
+        "instruction": "Exit damaged buildings by stairs (never elevators), clear of glass and wires. On gas smell/hiss, leave without flipping switches; text family and Drop, Cover, Hold On for aftershocks.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Ready.gov — Earthquakes",
+      "name": "Ready.gov \u2014 Earthquakes",
       "url": "https://www.ready.gov/earthquakes",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Earthquake Safety",
+      "name": "American Red Cross \u2014 Earthquake Safety",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Safety Guidelines: During an Earthquake | Earthquakes | CDC",
+      "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html",
+      "retrieved_at": "2026-11-28T15:03:44Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

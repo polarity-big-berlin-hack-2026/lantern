@@ -16,13 +16,18 @@
     "heavy smoke",
     "clothes on fire",
     "soot mouth",
-    "fire escape"
+    "fire escape",
+    "fire",
+    "smoke",
+    "trapped",
+    "flames",
+    "evacuation"
   ],
   "do_not": [
-    "Do not use elevators during a fire — always use stairs.",
+    "Do not use elevators during a fire \u2014 always use stairs.",
     "Do not stop to gather belongings, and NEVER re-enter a burning building for people, pets, or items.",
     "Do not open a door that feels hot to the back of your hand or has heavy smoke pouring beneath it.",
-    "Do not run if your clothes catch fire — running fans the flames."
+    "Do not run if your clothes catch fire \u2014 running fans the flames."
   ],
   "decision_tree": {
     "root_node_id": "check_escape_route",
@@ -31,37 +36,57 @@
         "id": "check_escape_route",
         "type": "question",
         "headline": "Alert Others & Test Your Exit Route",
-        "instruction": "Shout 'FIRE!' and trigger the fire alarm if nearby. Feel closed doors and handles with the back of your hand before opening. Is the door cool and your escape path clear of heavy flames?",
+        "instruction": "Shout 'FIRE!' and pull the alarm if nearby. Test closed doors with the back of your hand \u2014 is the door cool and exit clear?",
         "options": [
-          { "label": "Yes — exit path is passable", "next_node_id": "crawl_low_and_exit", "style": "primary" },
-          { "label": "No — door is hot or exit blocked by fire/smoke", "next_node_id": "shelter_and_seal_room", "style": "danger" },
-          { "label": "Someone's clothes are on fire", "next_node_id": "stop_drop_roll", "style": "danger" }
+          {
+            "label": "Yes \u2014 exit path is passable",
+            "next_node_id": "crawl_low_and_exit",
+            "style": "primary"
+          },
+          {
+            "label": "No \u2014 door is hot or exit blocked by fire/smoke",
+            "next_node_id": "shelter_and_seal_room",
+            "style": "danger"
+          },
+          {
+            "label": "Someone's clothes are on fire",
+            "next_node_id": "stop_drop_roll",
+            "style": "danger"
+          }
         ]
       },
       "stop_drop_roll": {
         "id": "stop_drop_roll",
         "type": "action",
         "headline": "STOP, DROP & ROLL Immediately",
-        "instruction": "STOP moving right away. DROP to the ground, cover your face with your hands, and ROLL back and forth until the flames are completely smothered. Smother flames with a heavy blanket or coat if helping someone else, then evacuate immediately.",
+        "instruction": "STOP moving, DROP down, cover your face, and ROLL until flames are out. Use a heavy blanket or coat to smother flames on someone else, then exit.",
         "options": [
-          { "label": "Flames are out — check exit route", "next_node_id": "check_escape_route", "style": "primary" }
+          {
+            "label": "Flames are out \u2014 check exit route",
+            "next_node_id": "check_escape_route",
+            "style": "primary"
+          }
         ]
       },
       "crawl_low_and_exit": {
         "id": "crawl_low_and_exit",
         "type": "action",
         "headline": "Crawl Low Under Smoke & Close Doors Behind You",
-        "instruction": "Stay low to the floor where air is cooler and less toxic. Close doors firmly behind you as you leave to slow fire spread. Use stairs (never elevators) and go directly outside to a safe area well away from the building.",
+        "instruction": "Crawl low under smoke and close doors behind you to slow fire. Take stairs (never elevators) straight outside, well away from the building.",
         "warning": "Superheated smoke and toxic gases rise and can cause unconsciousness in seconds.",
         "options": [
-          { "label": "Safely outside the building", "next_node_id": "outside_check_smoke_inhalation", "style": "primary" }
+          {
+            "label": "Safely outside the building",
+            "next_node_id": "outside_check_smoke_inhalation",
+            "style": "primary"
+          }
         ]
       },
       "shelter_and_seal_room": {
         "id": "shelter_and_seal_room",
         "type": "terminal",
         "headline": "Keep Door Closed, Seal Gaps & Signal Window",
-        "instruction": "Keep the door CLOSED between you and the fire. Stuff wet towels, sheets, or clothing tightly under the door and over vents to block smoke. Call 911 / 112 immediately and give your exact floor and room number. Stay low by a window, wave a bright cloth or flashlight to signal firefighters, and open the window slightly only if smoke is not entering from outside.",
+        "instruction": "Keep door CLOSED; pack wet towels under it and over vents. Call 911 / 112 with floor/room. Stay low by window, signal with cloth/light; crack only if no outside smoke.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -69,18 +94,26 @@
         "id": "outside_check_smoke_inhalation",
         "type": "question",
         "headline": "Call 911 & Check for Smoke Inhalation",
-        "instruction": "Call 911 / 112 now if not already called. Count everyone — NEVER go back inside. Does anyone have soot around the nose or mouth, singed nose hairs, hoarse voice, coughing, wheezing, confusion, or burns?",
+        "instruction": "Call 911 / 112 and count everyone \u2014 NEVER re-enter. Check for mouth/nose soot, singed hairs, hoarse voice, coughing, wheezing, confusion, or burns.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Yes — smoke inhalation or burn signs", "next_node_id": "smoke_inhalation_care", "style": "danger" },
-          { "label": "No — everyone is breathing clearly and uninjured", "next_node_id": "stay_out_terminal", "style": "primary" }
+          {
+            "label": "Yes \u2014 smoke inhalation or burn signs",
+            "next_node_id": "smoke_inhalation_care",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 everyone is breathing clearly and uninjured",
+            "next_node_id": "stay_out_terminal",
+            "style": "primary"
+          }
         ]
       },
       "smoke_inhalation_care": {
         "id": "smoke_inhalation_care",
         "type": "terminal",
         "headline": "Urgent EMS Care for Airway & Smoke Injury",
-        "instruction": "Tell 911 / 112 immediately that someone has smoke inhalation or airway burn signs. Move them upwind into clean air, sit them upright, loosen tight clothing around the neck, and monitor breathing continuously. Do not leave them alone — throat swelling can worsen rapidly.",
+        "instruction": "Report smoke inhalation to 911 / 112 now. Move upwind into clean air, sit upright, loosen collar, and monitor breathing \u2014 throat swelling can worsen fast.",
         "call_emergency_prompt": true,
         "warning": "Soot in the mouth/nose or a hoarse voice can signal dangerous internal airway swelling.",
         "options": []
@@ -89,26 +122,31 @@
         "id": "stay_out_terminal",
         "type": "terminal",
         "headline": "Stay Out & Report Missing Occupants to Firefighters",
-        "instruction": "Stay well clear of the building and emergency vehicles until firefighters explicitly declare it safe to re-enter. Immediately inform arriving firefighters if any person or pet is unaccounted for and their last known room.",
+        "instruction": "Stay well back until firefighters clear the building. Immediately tell crews if any person or pet is missing and their last room.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Ready.gov — Home Fires",
+      "name": "Ready.gov \u2014 Home Fires",
       "url": "https://www.ready.gov/home-fires",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NFPA — Escape Planning & Fire Safety",
+      "name": "NFPA \u2014 Escape Planning & Fire Safety",
       "url": "https://www.nfpa.org/education-and-research/home-fire-safety/escape-planning",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Home Fire Safety",
+      "name": "American Red Cross \u2014 Home Fire Safety",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "What To Do If A Fire Starts | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire/if-a-fire-starts.html",
+      "retrieved_at": "2026-11-28T14:57:04Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

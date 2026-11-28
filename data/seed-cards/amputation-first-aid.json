@@ -15,10 +15,16 @@
     "finger chopped off",
     "severed toe",
     "detached limb",
-    "tourniquet amputation"
+    "tourniquet amputation",
+    "severed limb",
+    "cut off",
+    "heavy bleeding",
+    "tourniquet",
+    "spurting blood",
+    "trauma"
   ],
   "do_not": [
-    "NEVER place a severed body part directly onto ice, dry ice, or submerged in water—freezing destroys tissue.",
+    "NEVER place a severed body part directly onto ice, dry ice, or submerged in water\u2014freezing destroys tissue.",
     "Do not delay life-saving bleeding control to search for the severed part.",
     "Do not loosen or remove a tourniquet once applied; leave it for hospital surgeons."
   ],
@@ -29,19 +35,27 @@
         "id": "scene_safety",
         "type": "question",
         "headline": "Confirm Scene & Machinery Are Safe",
-        "instruction": "Call 911 / 112 immediately. Before approaching or touching the injured person, confirm power saws, heavy machinery, traffic, or electrical hazards are shut off, locked out, or cleared.",
+        "instruction": "Call 911 / 112 now. Before approaching, confirm saws, machinery, traffic, or electrical hazards are shut off, locked out, and clear.",
         "warning": "Do not reach into active machinery or live traffic to rescue a victim or retrieve a severed part.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Scene is safe & hazard isolated", "next_node_id": "control_bleeding_first", "style": "primary" },
-          { "label": "Active hazard still present", "next_node_id": "stay_back_call", "style": "danger" }
+          {
+            "label": "Scene is safe & hazard isolated",
+            "next_node_id": "control_bleeding_first",
+            "style": "primary"
+          },
+          {
+            "label": "Active hazard still present",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
         ]
       },
       "stay_back_call": {
         "id": "stay_back_call",
         "type": "terminal",
         "headline": "Stay Clear & Direct Emergency Responders",
-        "instruction": "Keep bystanders back at a safe distance. Stay on the line with 911 / 112 and report the exact hazard (live machinery, pinned victim, or traffic) so rescue crews bring lockout and extrication tools.",
+        "instruction": "Keep bystanders back and stay on the line with 911 / 112. Report the exact hazard (machinery, pinned victim, traffic) so crews bring extrication gear.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -49,72 +63,114 @@
         "id": "control_bleeding_first",
         "type": "question",
         "headline": "Stop Bleeding First & Call 911 / 112",
-        "instruction": "Save life before limb. Call 911 / 112 on speakerphone immediately. Apply firm, steady direct pressure directly onto the stump with sterile gauze or a clean cloth. Is heavy or spurting bleeding continuing despite firm pressure?",
+        "instruction": "Life before limb \u2014 call 911 / 112 on speakerphone. Press clean cloth or gauze firmly onto the stump. Is heavy or spurting bleeding continuing?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "YES — heavy bleeding continues", "next_node_id": "apply_tourniquet", "style": "danger" },
-          { "label": "NO — bleeding controlled with pressure", "next_node_id": "check_amputation_type", "style": "primary" }
+          {
+            "label": "YES \u2014 heavy bleeding continues",
+            "next_node_id": "apply_tourniquet",
+            "style": "danger"
+          },
+          {
+            "label": "NO \u2014 bleeding controlled with pressure",
+            "next_node_id": "check_amputation_type",
+            "style": "primary"
+          }
         ]
       },
       "apply_tourniquet": {
         "id": "apply_tourniquet",
         "type": "action",
         "headline": "Apply Tourniquet Above Wound",
-        "instruction": "Place a commercial tourniquet 5–7 cm (2–3 inches) above the amputation site (never over a joint). Pull strap tight, twist the windlass rod until bright red bleeding stops completely, lock it in place, and write the exact time applied on the tourniquet or person's forehead.",
-        "warning": "Expect severe pain when tightening—do NOT loosen the tourniquet once bleeding stops.",
+        "instruction": "Place tourniquet 5\u20137 cm (2\u20133 in) above wound (never on a joint). Twist windlass until bright red bleeding stops, lock it, and write the exact time.",
+        "warning": "Expect severe pain when tightening\u2014do NOT loosen the tourniquet once bleeding stops.",
         "options": [
-          { "label": "Bleeding stopped — continue care", "next_node_id": "check_amputation_type", "style": "primary" }
+          {
+            "label": "Bleeding stopped \u2014 continue care",
+            "next_node_id": "check_amputation_type",
+            "style": "primary"
+          }
         ]
       },
       "check_amputation_type": {
         "id": "check_amputation_type",
         "type": "question",
         "headline": "Lay Flat for Shock & Check Severed Part",
-        "instruction": "Have the injured person lie flat and cover them with a blanket to prevent shock. Keep the stump bandaged. Only after bleeding is controlled, check whether the body part is completely detached or still partially attached.",
+        "instruction": "Lay them flat under a blanket for shock and keep the stump bandaged. Once bleeding is controlled, check if the part is fully detached.",
         "options": [
-          { "label": "Completely severed & found", "next_node_id": "preserve_part", "style": "primary" },
-          { "label": "Still partially attached by skin/tissue", "next_node_id": "partial_amputation", "style": "secondary" },
-          { "label": "Severed part not found", "next_node_id": "monitor_until_ems", "style": "secondary" }
+          {
+            "label": "Completely severed & found",
+            "next_node_id": "preserve_part",
+            "style": "primary"
+          },
+          {
+            "label": "Still partially attached by skin/tissue",
+            "next_node_id": "partial_amputation",
+            "style": "secondary"
+          },
+          {
+            "label": "Severed part not found",
+            "next_node_id": "monitor_until_ems",
+            "style": "secondary"
+          }
         ]
       },
       "preserve_part": {
         "id": "preserve_part",
         "type": "action",
         "headline": "Wrap Damp, Seal Bag, Keep Cool",
-        "instruction": "If visibly dirty, gently rinse the severed part with clean water or sterile saline—do not scrub or use soap. Wrap it in clean damp gauze or cloth, seal it inside a watertight plastic bag, and place that sealed bag ON TOP OF ice or inside a second bag of ice water.",
+        "instruction": "Gently rinse dirt with clean water/saline (no soap/scrub). Wrap in damp gauze, seal in a watertight plastic bag, and set that bag on ice or in ice water.",
         "warning": "Never let ice or water touch the severed tissue directly.",
         "options": [
-          { "label": "Part preserved — monitor for EMS", "next_node_id": "monitor_until_ems", "style": "primary" }
+          {
+            "label": "Part preserved \u2014 monitor for EMS",
+            "next_node_id": "monitor_until_ems",
+            "style": "primary"
+          }
         ]
       },
       "partial_amputation": {
         "id": "partial_amputation",
         "type": "action",
         "headline": "Support Partially Attached Part",
-        "instruction": "Do NOT sever the remaining skin or tissue. Gently align the part into a comfortable natural position without forcing it, wrap it in bulky sterile dressings, and splint or cushion it so it does not twist or pull.",
+        "instruction": "Do NOT cut remaining tissue. Gently align in a natural position, wrap in bulky sterile dressings, and splint or cushion against twisting.",
         "options": [
-          { "label": "Supported — monitor for EMS", "next_node_id": "monitor_until_ems", "style": "primary" }
+          {
+            "label": "Supported \u2014 monitor for EMS",
+            "next_node_id": "monitor_until_ems",
+            "style": "primary"
+          }
         ]
       },
       "monitor_until_ems": {
         "id": "monitor_until_ems",
         "type": "terminal",
         "headline": "Treat for Shock & Hand Off to EMS",
-        "instruction": "Keep the person lying flat, warm, and calm with nothing to eat or drink in case surgery is needed. Label the sealed bag with the person's name and time of injury to hand directly to paramedics. Watch breathing and bleeding continuously.",
+        "instruction": "Keep them flat, warm, and calm \u2014 no food or drink. Label the bag with name and injury time for EMS, and watch breathing and bleeding.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Stop the Bleed — Bleeding Control Guidelines",
+      "name": "Stop the Bleed \u2014 Bleeding Control Guidelines",
       "url": "https://www.stopthebleed.org/training/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — First Aid Steps",
+      "name": "American Red Cross \u2014 First Aid Steps",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Community First Aid Response Pocket Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf",
+      "retrieved_at": "2026-11-28T14:20:03Z"
+    },
+    {
+      "name": "First Aid for Severe Trauma (FAST) Training | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-training/first-aid-classes/fast-training",
+      "retrieved_at": "2026-11-28T14:20:03Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

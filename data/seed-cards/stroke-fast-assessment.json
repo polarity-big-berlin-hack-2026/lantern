@@ -17,12 +17,14 @@
     "one side numb",
     "sudden confusion",
     "cant speak clearly",
-    "sudden vision loss"
+    "sudden vision loss",
+    "fast",
+    "numbness"
   ],
   "do_not": [
-    "Do not give aspirin or any medication — it can worsen a bleeding (hemorrhagic) stroke.",
+    "Do not give aspirin or any medication \u2014 it can worsen a bleeding (hemorrhagic) stroke.",
     "Do not give food, water, or pills; stroke can weaken swallowing and cause choking.",
-    "Do not drive the person to the hospital yourself — paramedics alert the stroke unit and start care en route.",
+    "Do not drive the person to the hospital yourself \u2014 paramedics alert the stroke unit and start care en route.",
     "Do not wait to see if symptoms pass; even brief symptoms (TIA) are a medical emergency."
   ],
   "decision_tree": {
@@ -32,54 +34,78 @@
         "id": "fast_check",
         "type": "question",
         "headline": "Run the FAST Stroke Check Now",
-        "instruction": "Check Face (ask them to smile — does one side droop?), Arms (raise both arms — does one drift down?), and Speech (repeat a simple phrase — is speech slurred or garbled?). Also watch for sudden numbness, confusion, balance loss, vision loss, or severe headache.",
+        "instruction": "Check Face (smile droop?), Arms (one drifts down?), Speech (slurred/garbled?). Also note sudden numbness, confusion, vision or balance loss, or severe headache.",
         "options": [
-          { "label": "Any FAST sign present right now", "next_node_id": "call_911_time", "style": "danger" },
-          { "label": "Signs appeared then faded (possible TIA)", "next_node_id": "tia_urgency", "style": "danger" }
+          {
+            "label": "Any FAST sign present right now",
+            "next_node_id": "call_911_time",
+            "style": "danger"
+          },
+          {
+            "label": "Signs appeared then faded (possible TIA)",
+            "next_node_id": "tia_urgency",
+            "style": "danger"
+          }
         ]
       },
       "tia_urgency": {
         "id": "tia_urgency",
         "type": "action",
         "headline": "Treat Fading Symptoms as an Emergency",
-        "instruction": "Brief stroke symptoms that resolve (a transient ischemic attack or mini-stroke) are a major warning of an imminent full stroke. Do not dismiss them — immediate emergency evaluation is still required.",
+        "instruction": "Fading stroke symptoms (TIA / mini-stroke) warn of an imminent full stroke. Treat as an emergency and call EMS right away.",
         "options": [
-          { "label": "Proceed to call 911 / 112", "next_node_id": "call_911_time", "style": "danger" }
+          {
+            "label": "Proceed to call 911 / 112",
+            "next_node_id": "call_911_time",
+            "style": "danger"
+          }
         ]
       },
       "call_911_time": {
         "id": "call_911_time",
         "type": "action",
         "headline": "Call 911 / 112 & Note Last Known Well Time",
-        "instruction": "Call emergency services immediately and state you suspect a stroke. Write down the EXACT time the person was last seen completely normal (or when symptoms started) — hospital teams need this time to decide on clot-busting treatment.",
+        "instruction": "Call 911 / 112 and report suspected stroke. Write down the EXACT time last seen completely normal\u2014doctors need it to guide clot-busting treatment.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "EMS called & exact time noted", "next_node_id": "check_responsiveness", "style": "primary" }
+          {
+            "label": "EMS called & exact time noted",
+            "next_node_id": "check_responsiveness",
+            "style": "primary"
+          }
         ]
       },
       "check_responsiveness": {
         "id": "check_responsiveness",
         "type": "question",
         "headline": "Is the Person Awake & Breathing Normally?",
-        "instruction": "Check if the person stays awake and breathes comfortably while waiting for the ambulance. Keep them still and do not let them walk around.",
+        "instruction": "Keep them still\u2014do not let them walk. Check whether they remain awake and breathing comfortably.",
         "options": [
-          { "label": "Awake and breathing normally", "next_node_id": "position_awake_stroke", "style": "primary" },
-          { "label": "Unresponsive, very drowsy, or vomiting", "next_node_id": "position_unresponsive_stroke", "style": "danger" }
+          {
+            "label": "Awake and breathing normally",
+            "next_node_id": "position_awake_stroke",
+            "style": "primary"
+          },
+          {
+            "label": "Unresponsive, very drowsy, or vomiting",
+            "next_node_id": "position_unresponsive_stroke",
+            "style": "danger"
+          }
         ]
       },
       "position_awake_stroke": {
         "id": "position_awake_stroke",
         "type": "terminal",
         "headline": "Keep Still, Calm & Nothing by Mouth",
-        "instruction": "Help the person lie down with head and shoulders slightly raised on pillows (or on their side if more comfortable). Loosen tight clothing around the neck. Keep them calm and warm. Do NOT give food, water, or aspirin. Gather their medication list, especially any blood thinners, for paramedics.",
+        "instruction": "Lay them with head and shoulders raised, loosen tight neck clothing, and keep warm. Give NO food, water, or aspirin; gather meds, especially blood thinners.",
         "call_emergency_prompt": true,
         "options": []
       },
       "position_unresponsive_stroke": {
         "id": "position_unresponsive_stroke",
         "type": "terminal",
-        "headline": "Protect Airway — Recovery Position or CPR",
-        "instruction": "If unresponsive or vomiting but breathing normally, gently roll the person onto their side (recovery position) so saliva or vomit drains safely. Check breathing every minute. If breathing stops or they only gasp, start hard, fast chest compressions (CPR) immediately.",
+        "headline": "Protect Airway \u2014 Recovery Position or CPR",
+        "instruction": "Roll onto their side (recovery position) so fluid drains and check breathing every minute. If breathing stops or turns to gasping, start CPR immediately.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -87,19 +113,29 @@
   },
   "sources": [
     {
-      "name": "American Stroke Association (AHA) — Stroke Symptoms",
+      "name": "American Stroke Association (AHA) \u2014 Stroke Symptoms",
       "url": "https://www.stroke.org/en/about-stroke/stroke-symptoms",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "CDC — Signs and Symptoms of Stroke",
+      "name": "CDC \u2014 Signs and Symptoms of Stroke",
       "url": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Stroke Symptoms",
+      "name": "NHS \u2014 Stroke Symptoms",
       "url": "https://www.nhs.uk/conditions/stroke/symptoms/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for a stroke | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/stroke",
+      "retrieved_at": "2026-11-28T14:33:05Z"
+    },
+    {
+      "name": "[PDF] SPOT A STROKE F.A.S.T.",
+      "url": "https://www.heart.org/-/media/Stroke-Files/FAST-Resources/ucm_467905.pdf",
+      "retrieved_at": "2026-11-28T14:33:05Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

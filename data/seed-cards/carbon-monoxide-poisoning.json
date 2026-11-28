@@ -16,7 +16,12 @@
     "everyone dizzy",
     "gas poisoning",
     "furnace leak",
-    "odorless gas"
+    "odorless gas",
+    "gas leak",
+    "fumes",
+    "headache",
+    "dizziness",
+    "poisonous gas"
   ],
   "do_not": [
     "Do not stay inside to locate the source, open windows, or turn off appliances if an alarm is sounding or people feel sick.",
@@ -30,19 +35,27 @@
         "id": "evacuate_to_fresh_air",
         "type": "action",
         "headline": "Get Everyone Into Fresh Air Now",
-        "instruction": "Move all people (and pets if immediately at hand) OUTSIDE into fresh air right now. Do not stop for belongings. Leave doors propped open as you exit only if it takes no extra time. Call 911 / 112 once outside.",
+        "instruction": "Get all people (and pets if right at hand) OUTSIDE into fresh air now \u2014 leave belongings. Call 911 / 112 once outside.",
         "call_emergency_prompt": true,
-        "warning": "Carbon monoxide is invisible and odorless — you can lose consciousness within minutes.",
+        "warning": "Carbon monoxide is invisible and odorless \u2014 you can lose consciousness within minutes.",
         "options": [
-          { "label": "Everyone is safely outside in fresh air", "next_node_id": "assess_victims", "style": "primary" },
-          { "label": "Someone is unconscious or trapped inside", "next_node_id": "trapped_call_fire", "style": "danger" }
+          {
+            "label": "Everyone is safely outside in fresh air",
+            "next_node_id": "assess_victims",
+            "style": "primary"
+          },
+          {
+            "label": "Someone is unconscious or trapped inside",
+            "next_node_id": "trapped_call_fire",
+            "style": "danger"
+          }
         ]
       },
       "trapped_call_fire": {
         "id": "trapped_call_fire",
         "type": "terminal",
-        "headline": "Do Not Re-Enter — Call Fire & EMS Immediately",
-        "instruction": "Call 911 / 112 right away and tell dispatchers there is suspected carbon monoxide or toxic gas with a person trapped inside. Stay upwind outdoors and wait for firefighters with self-contained breathing apparatus. Attempting rescue without air supply often creates a second victim.",
+        "headline": "Do Not Re-Enter \u2014 Call Fire & EMS Immediately",
+        "instruction": "Call 911 / 112 and report suspected CO/toxic gas with someone trapped. Stay upwind outside for firefighters with air gear \u2014 do not re-enter.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -50,18 +63,30 @@
         "id": "assess_victims",
         "type": "question",
         "headline": "Check Everyone for Poisoning Symptoms",
-        "instruction": "Check all evacuees for headache, dizziness, nausea, vomiting, confusion, chest pain, drowsiness, or collapse. Is anyone unresponsive, symptomatic, pregnant, an infant, or elderly?",
+        "instruction": "Check everyone for headache, dizziness, nausea, confusion, chest pain, or drowsiness. Is anyone unresponsive, symptomatic, pregnant, infant, or elderly?",
         "options": [
-          { "label": "Unresponsive or not breathing", "next_node_id": "co_cpr_and_ems", "style": "danger" },
-          { "label": "Awake with symptoms (or pregnant / vulnerable)", "next_node_id": "co_medical_eval", "style": "primary" },
-          { "label": "No symptoms at all (alarm sounded only)", "next_node_id": "alarm_only_followup", "style": "secondary" }
+          {
+            "label": "Unresponsive or not breathing",
+            "next_node_id": "co_cpr_and_ems",
+            "style": "danger"
+          },
+          {
+            "label": "Awake with symptoms (or pregnant / vulnerable)",
+            "next_node_id": "co_medical_eval",
+            "style": "primary"
+          },
+          {
+            "label": "No symptoms at all (alarm sounded only)",
+            "next_node_id": "alarm_only_followup",
+            "style": "secondary"
+          }
         ]
       },
       "co_cpr_and_ems": {
         "id": "co_cpr_and_ems",
         "type": "terminal",
         "headline": "Start CPR / Recovery Position & Wait for Oxygen",
-        "instruction": "Ensure 911 / 112 is on the way. If the person is not breathing normally, begin CPR immediately (100–120 chest compressions/min). If unconscious but breathing, place on their side in the recovery position and monitor closely. EMS will provide high-flow oxygen immediately on arrival.",
+        "instruction": "Confirm 911 / 112 is coming. If not breathing normally, start CPR (100\u2013120/min); if breathing, place in recovery position on their side until EMS gives oxygen.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -69,28 +94,43 @@
         "id": "co_medical_eval",
         "type": "terminal",
         "headline": "Rest Quietly & Get Urgent Oxygen Evaluation",
-        "instruction": "Have everyone rest quietly in fresh air — physical exertion increases oxygen demand. Get immediate EMS or emergency room evaluation for high-flow oxygen therapy and carbon monoxide blood testing, even if symptoms improve outdoors. Do NOT re-enter the building until cleared by firefighters.",
+        "instruction": "Rest quietly in fresh air (no exertion) and get urgent EMS/ER oxygen and CO blood testing, even if feeling better. Do NOT re-enter until cleared.",
         "options": []
       },
       "alarm_only_followup": {
         "id": "alarm_only_followup",
         "type": "terminal",
         "headline": "Stay Outside Until Fire Department Clears Building",
-        "instruction": "Call 911 / 112 or the local fire department to test the building with professional CO meters. Do NOT go back inside to silence the alarm or inspect heaters, stoves, or generators. Seek medical attention immediately if anyone develops a headache, nausea, or dizziness.",
+        "instruction": "Call 911 / 112 or fire dept to test with CO meters \u2014 do NOT re-enter to silence alarms or check appliances. Get care if headache, nausea, or dizziness starts.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Carbon Monoxide Poisoning Prevention & Response",
+      "name": "CDC \u2014 Carbon Monoxide Poisoning Prevention & Response",
       "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NFPA — Carbon Monoxide Safety",
+      "name": "NFPA \u2014 Carbon Monoxide Safety",
       "url": "https://www.nfpa.org/education-and-research/home-fire-safety/carbon-monoxide",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Carbon monoxide Incident management - GOV.UK",
+      "url": "https://assets.publishing.service.gov.uk/media/628ba5ba8fa8f5561d40d588/UKHSA-incident-management-carbon-monoxide.pdf",
+      "retrieved_at": "2026-11-28T14:49:49Z"
+    },
+    {
+      "name": "Carbon monoxide poisoning - NHS",
+      "url": "https://www.nhs.uk/conditions/carbon-monoxide-poisoning",
+      "retrieved_at": "2026-11-28T14:49:49Z"
+    },
+    {
+      "name": "Carbon Monoxide Poisoning Safety Tips | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/carbon-monoxide-poisoning.html",
+      "retrieved_at": "2026-11-28T14:49:49Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

@@ -16,11 +16,16 @@
     "ocean",
     "pulled from water",
     "swallowed water",
-    "not breathing"
+    "not breathing",
+    "near-drowning",
+    "water rescue",
+    "swimmer",
+    "pool",
+    "cpr"
   ],
   "do_not": [
     "Do not jump into deep or moving water to grab a panicking swimmer without rescue training and flotation.",
-    "Do not try to squeeze water out of the lungs or perform abdominal thrusts — start rescue breaths and CPR.",
+    "Do not try to squeeze water out of the lungs or perform abdominal thrusts \u2014 start rescue breaths and CPR.",
     "Do not skip hospital evaluation after any submersion, even if the person seems completely fine.",
     "Do not delay rescue breaths to search for an AED when a drowning victim is not breathing."
   ],
@@ -30,40 +35,64 @@
       "victim_location": {
         "id": "victim_location",
         "type": "question",
-        "headline": "Call 911 / 112 — Is the Person Still in Water?",
-        "instruction": "Shout for help and have a bystander call 911 / 112 and bring an AED immediately. Is the victim still in the water or safely out?",
+        "headline": "Call 911 / 112 \u2014 Is the Person Still in Water?",
+        "instruction": "Shout for help\u2014have someone call 911 / 112 and grab an AED now. Is the victim still in the water or safely out?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Still IN THE WATER", "next_node_id": "reach_throw_row", "style": "danger" },
-          { "label": "Already OUT of the water", "next_node_id": "check_breathing", "style": "primary" }
+          {
+            "label": "Still IN THE WATER",
+            "next_node_id": "reach_throw_row",
+            "style": "danger"
+          },
+          {
+            "label": "Already OUT of the water",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
         ]
       },
       "reach_throw_row": {
         "id": "reach_throw_row",
         "type": "action",
-        "headline": "Reach or Throw — Don't Go",
-        "instruction": "A panicking swimmer can pull you underwater. Stay low on the deck or bank and REACH out with a pole, paddle, towel, or branch. If out of reach, THROW anything that floats (life ring, cooler, kickboard, tied rope). Enter water ONLY if trained and carrying a floating object to keep between you and the victim.",
+        "headline": "Reach or Throw \u2014 Don't Go",
+        "instruction": "Stay low and REACH with a pole, paddle, or towel, or THROW anything buoyant (ring, cooler, rope). Enter water ONLY if trained with flotation held between you and them.",
         "warning": "Never swim directly up to a struggling person without flotation between you.",
         "options": [
-          { "label": "Victim is safely out of the water", "next_node_id": "check_breathing", "style": "primary" }
+          {
+            "label": "Victim is safely out of the water",
+            "next_node_id": "check_breathing",
+            "style": "primary"
+          }
         ]
       },
       "check_breathing": {
         "id": "check_breathing",
         "type": "question",
         "headline": "Check Breathing Immediately",
-        "instruction": "Lay the person flat on their back on a firm surface (keep head and neck aligned if a diving injury is possible). Tilt head back gently, lift chin, and check for normal breathing for up to 10 seconds. Occasional gasps are NOT normal breathing.",
+        "instruction": "Lay flat on a firm surface (align head/neck if diving injury possible). Tilt head, lift chin, and check breathing up to 10 sec\u2014occasional gasps do NOT count.",
         "options": [
-          { "label": "NOT breathing (or only gasping)", "next_node_id": "rescue_breaths_cpr", "style": "danger" },
-          { "label": "Breathing normally, but unresponsive", "next_node_id": "recovery_and_warm", "style": "primary" },
-          { "label": "Conscious, coughing, and breathing", "next_node_id": "conscious_monitoring", "style": "secondary" }
+          {
+            "label": "NOT breathing (or only gasping)",
+            "next_node_id": "rescue_breaths_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing normally, but unresponsive",
+            "next_node_id": "recovery_and_warm",
+            "style": "primary"
+          },
+          {
+            "label": "Conscious, coughing, and breathing",
+            "next_node_id": "conscious_monitoring",
+            "style": "secondary"
+          }
         ]
       },
       "rescue_breaths_cpr": {
         "id": "rescue_breaths_cpr",
         "type": "terminal",
         "headline": "Give Rescue Breaths & Start CPR Now",
-        "instruction": "Drowning is an oxygen emergency — rescue breaths are critical. Pinch the nose shut, seal your mouth over theirs, and give 2 slow rescue breaths (1 second each) until the chest rises. Then cycle 30 firm chest compressions (100–120/min) and 2 rescue breaths. Dry the chest before sticking AED pads. Continue until EMS takes over or normal breathing returns.",
+        "instruction": "Pinch nose and give 2 slow 1-sec rescue breaths until chest rises, then cycle 30 pushes (100\u2013120/min) and 2 breaths. Dry chest for AED; continue until EMS takes over.",
         "warning": "If water or vomit comes up, turn the victim briefly onto their side to drain, wipe the mouth, and resume CPR.",
         "timer_seconds": 120,
         "call_emergency_prompt": true,
@@ -73,7 +102,7 @@
         "id": "recovery_and_warm",
         "type": "terminal",
         "headline": "Recovery Position & Prevent Hypothermia",
-        "instruction": "Roll the person onto their side (recovery position) so fluids or vomit drain safely out of the mouth. Replace wet clothes if possible and wrap them in dry blankets or coats. Watch their breathing continuously until EMS arrives — start rescue breaths and CPR immediately if breathing stops.",
+        "instruction": "Roll onto their side so fluids drain, remove wet clothes if possible, and wrap in dry blankets. Watch breathing closely\u2014start rescue breaths and CPR if it stops.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -81,21 +110,41 @@
         "id": "conscious_monitoring",
         "type": "terminal",
         "headline": "Warm Up & Get Urgent Medical Exam",
-        "instruction": "Keep the person resting, calm, and warm with dry towels or blankets. Even if they appear fine after coughing up water, take them to an emergency department — inhaled water can trigger delayed lung inflammation hours later. Call 911 / 112 right away for worsening cough, chest pain, confusion, or blue lips.",
+        "instruction": "Keep them warm and get ER evaluation\u2014inhaled water can cause delayed lung injury. Call 911 / 112 now for worsening cough, chest pain, confusion, or blue lips.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "WHO — Drowning Fact Sheet",
+      "name": "WHO \u2014 Drowning Fact Sheet",
       "url": "https://www.who.int/news-room/fact-sheets/detail/drowning",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Water Safety & Drowning Prevention",
+      "name": "American Red Cross \u2014 Water Safety & Drowning Prevention",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/water-safety/drowning-prevention-and-facts.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Would You Know What to Do? - American Red Cross",
+      "url": "https://www.redcross.org/content/dam/redcross/atg/PDF_s/Preparedness___Disaster_Recovery/Disaster_Preparedness/Water_Safety/WouldYouKnowWhattodo.pdf",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Chain of Drowning Survival",
+      "url": "https://www.redcross.org/content/dam/redcross/Health-Safety-Services/Aquatics/chain-of-drowning-survival.pdf",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Updated guidance says CPR with breaths essential for cardiac arrest following drowning | American Heart Association",
+      "url": "https://newsroom.heart.org/news/updated-guidance-reaffirms-cpr-with-breaths-essential-for-cardiac-arrest-following-drowning",
+      "retrieved_at": "2026-11-28T15:09:45Z"
+    },
+    {
+      "name": "Drowning first aid: what to do in an emergency - Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/drowning",
+      "retrieved_at": "2026-11-28T15:09:45Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

@@ -17,13 +17,17 @@
     "staring blankly",
     "foaming at mouth",
     "febrile seizure",
-    "having a fit"
+    "having a fit",
+    "fit",
+    "shaking",
+    "jerking",
+    "collapsed"
   ],
   "do_not": [
     "Do not hold the person down or try to stop their shaking movements.",
-    "Do not put anything in their mouth — a person cannot swallow their tongue, and objects can break teeth or block the airway.",
+    "Do not put anything in their mouth \u2014 a person cannot swallow their tongue, and objects can break teeth or block the airway.",
     "Do not give water, food, or pills until the person is fully awake and alert.",
-    "Do not start CPR during active convulsions — wait until shaking stops to assess breathing."
+    "Do not start CPR during active convulsions \u2014 wait until shaking stops to assess breathing."
   ],
   "decision_tree": {
     "root_node_id": "protect_and_time",
@@ -32,40 +36,68 @@
         "id": "protect_and_time",
         "type": "action",
         "headline": "Protect Head, Clear Area & Start Timer",
-        "instruction": "Stay calm and start timing the seizure now. Ease the person gently to the floor if standing. Move hard, sharp, or hot objects out of the way. Cushion their head with a jacket or folded bag, remove eyeglasses, and loosen tight clothing around the neck.",
+        "instruction": "Start timing now and ease them to the floor. Clear hard or sharp objects, cushion their head, remove glasses, and loosen tight neck clothing.",
         "timer_seconds": 300,
         "options": [
-          { "label": "Seizure lasts over 5 min or red flags", "next_node_id": "call_ems_seizure", "style": "danger" },
-          { "label": "Shaking stopped under 5 minutes", "next_node_id": "check_after_seizure", "style": "primary" }
+          {
+            "label": "Seizure lasts over 5 min or red flags",
+            "next_node_id": "call_ems_seizure",
+            "style": "danger"
+          },
+          {
+            "label": "Shaking stopped under 5 minutes",
+            "next_node_id": "check_after_seizure",
+            "style": "primary"
+          }
         ]
       },
       "check_after_seizure": {
         "id": "check_after_seizure",
         "type": "question",
         "headline": "Check Breathing & Emergency Red Flags",
-        "instruction": "Once shaking stops, gently roll the person onto their side (recovery position) to keep the airway clear. Check breathing and check for red flags: first-ever seizure, repeated back-to-back seizures, head or fall injury, pregnancy, diabetes, seizure in water, or difficulty breathing.",
+        "instruction": "Roll onto their side and check breathing. Check red flags: first seizure, repeat seizures, injury, pregnancy, diabetes, water seizure, or breathing trouble.",
         "options": [
-          { "label": "Not breathing after shaking stops", "next_node_id": "post_seizure_cpr", "style": "danger" },
-          { "label": "First seizure, injury, or other red flag", "next_node_id": "call_ems_seizure", "style": "danger" },
-          { "label": "Breathing normally, known epilepsy, no injury", "next_node_id": "post_seizure_recovery", "style": "primary" }
+          {
+            "label": "Not breathing after shaking stops",
+            "next_node_id": "post_seizure_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "First seizure, injury, or other red flag",
+            "next_node_id": "call_ems_seizure",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing normally, known epilepsy, no injury",
+            "next_node_id": "post_seizure_recovery",
+            "style": "primary"
+          }
         ]
       },
       "call_ems_seizure": {
         "id": "call_ems_seizure",
         "type": "action",
         "headline": "Call 911 / 112 Immediately",
-        "instruction": "Call emergency services now — emergency care is needed for seizures over 5 minutes, repeat seizures without waking up, first-time seizures, injuries, water exposure, pregnancy, diabetes, or breathing trouble. Keep protecting the head until shaking stops.",
+        "instruction": "Call 911 / 112 now for seizures over 5 minutes, repeat or first seizures, injury, water, pregnancy, diabetes, or breathing trouble. Keep protecting the head.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Shaking stopped & breathing normally", "next_node_id": "post_seizure_recovery", "style": "primary" },
-          { "label": "Not breathing after shaking stops", "next_node_id": "post_seizure_cpr", "style": "danger" }
+          {
+            "label": "Shaking stopped & breathing normally",
+            "next_node_id": "post_seizure_recovery",
+            "style": "primary"
+          },
+          {
+            "label": "Not breathing after shaking stops",
+            "next_node_id": "post_seizure_cpr",
+            "style": "danger"
+          }
         ]
       },
       "post_seizure_cpr": {
         "id": "post_seizure_cpr",
         "type": "terminal",
         "headline": "Start CPR Immediately",
-        "instruction": "If the person does not begin breathing normally once shaking ends, call 911 / 112 immediately, lay them flat on their back, and begin hard, fast chest compressions (100–120/min). Send someone for an AED and continue until EMS takes over.",
+        "instruction": "If not breathing normally after shaking ends, call 911 / 112 and send for an AED. Lay flat on their back and start chest compressions (100\u2013120/min).",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -73,21 +105,26 @@
         "id": "post_seizure_recovery",
         "type": "terminal",
         "headline": "Stay With Them in Recovery Position",
-        "instruction": "Keep the person lying on their side until fully awake and oriented. Speak calmly and reassure them — confusion, sleepiness, or headache afterward is common. Note how long the seizure lasted and what movements occurred. Do not offer food, water, or medicine until they are completely alert.",
+        "instruction": "Keep them on their side and reassure them calmly\u2014confusion is normal. Note seizure duration, and give NO food, water, or medicine until fully alert.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Seizure First Aid",
+      "name": "CDC \u2014 Seizure First Aid",
       "url": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Seizure First Aid",
+      "name": "American Red Cross \u2014 Seizure First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/seizure",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for a seizure | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/seizures",
+      "retrieved_at": "2026-11-28T14:34:09Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

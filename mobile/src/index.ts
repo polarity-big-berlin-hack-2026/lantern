@@ -13,6 +13,7 @@ import {
   LocalProfileStore,
   type KeyValueStorage,
 } from "./storage/localProfile";
+import { sha256Hex } from "./storage/hash";
 import { NoModelAdapter, type ModelAdapter } from "./engine/modelAdapter";
 import {
   getQuickSituations,
@@ -79,8 +80,8 @@ export class LanternOfflineBackend {
     latencyMs: number;
   }): Promise<void> {
     await this.profile.enqueueTelemetry({
-      query_text: params.queryText,
-      predicted_card_ids: params.predictedCardIds,
+      query_sha256: sha256Hex(params.queryText.trim()),
+      predicted_card_ids: params.predictedCardIds.slice(0, 5),
       selected_card_id: params.selectedCardId,
       adapter_version: this.model.adapterVersion,
       latency_ms: params.latencyMs,

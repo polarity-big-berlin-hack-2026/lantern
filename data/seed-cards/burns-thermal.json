@@ -16,12 +16,17 @@
     "blister burn",
     "burned hand",
     "burned skin",
-    "stove burn"
+    "stove burn",
+    "fire",
+    "hot water",
+    "steam",
+    "boiling liquid",
+    "blister"
   ],
   "do_not": [
     "NEVER apply ice, ice water, butter, oil, toothpaste, or creams onto a fresh burn.",
     "Do not peel off clothing, melted fabric, or skin that is stuck to the burn.",
-    "Do not pop burn blisters—intact skin protects against serious infection."
+    "Do not pop burn blisters\u2014intact skin protects against serious infection."
   ],
   "decision_tree": {
     "root_node_id": "stop_burning",
@@ -30,69 +35,104 @@
         "id": "stop_burning",
         "type": "action",
         "headline": "Stop the Burning & Remove Loose Items",
-        "instruction": "Move the person safely away from fire, steam, or hot liquids (extinguish flames with stop-drop-roll or smother with a heavy blanket). Quickly remove rings, watches, and loose clothing near the burn before swelling starts—leave anything stuck to the skin untouched.",
+        "instruction": "Remove from heat (stop-drop-roll or smother flames). Quickly remove rings, watches, and loose clothing before swelling \u2014 never pull stuck fabric.",
         "options": [
-          { "label": "Check burn size & airway risk", "next_node_id": "assess_burn_severity", "style": "primary" }
+          {
+            "label": "Check burn size & airway risk",
+            "next_node_id": "assess_burn_severity",
+            "style": "primary"
+          }
         ]
       },
       "assess_burn_severity": {
         "id": "assess_burn_severity",
         "type": "question",
         "headline": "Check for Major Burn Red Flags",
-        "instruction": "Check for ANY emergency sign: soot around mouth/nose, singed facial hair, or hoarse voice; burn on face, hands, feet, groin, or major joint; burn larger than the victim's palm; white, charred, or leathery skin; or burn on a young child or older adult.",
+        "instruction": "Check red flags: airway signs (soot, singed hair, hoarse voice), face/hands/feet/groin/joint burn, larger than palm, white/charred skin, or child/older adult.",
         "options": [
-          { "label": "YES — major burn or airway risk", "next_node_id": "cool_and_call_ems", "style": "danger" },
-          { "label": "NO — small red or blistered burn", "next_node_id": "cool_minor_burn", "style": "primary" }
+          {
+            "label": "YES \u2014 major burn or airway risk",
+            "next_node_id": "cool_and_call_ems",
+            "style": "danger"
+          },
+          {
+            "label": "NO \u2014 small red or blistered burn",
+            "next_node_id": "cool_minor_burn",
+            "style": "primary"
+          }
         ]
       },
       "cool_and_call_ems": {
         "id": "cool_and_call_ems",
         "type": "action",
         "headline": "Call 911 / 112 & Cool with Tap Water",
-        "instruction": "Call emergency services immediately. Cool the burned area under cool (not ice-cold) running water for up to 20 minutes to stop heat damage. Keep the rest of the person warm with a coat or blanket—stop cooling early if they start shivering.",
+        "instruction": "Call 911 / 112 now. Cool burn under cool (not ice-cold) running water up to 20 min; keep rest of body warm and stop cooling if shivering.",
         "warning": "Watch breathing closely; airway burns can swell shut rapidly.",
         "call_emergency_prompt": true,
         "timer_seconds": 1200,
         "options": [
-          { "label": "Cover burn & monitor for EMS", "next_node_id": "cover_major_burn", "style": "danger" }
+          {
+            "label": "Cover burn & monitor for EMS",
+            "next_node_id": "cover_major_burn",
+            "style": "danger"
+          }
         ]
       },
       "cool_minor_burn": {
         "id": "cool_minor_burn",
         "type": "action",
         "headline": "Cool Under Running Water for 20 Min",
-        "instruction": "Hold the burned area gently under cool (not freezing) running tap water for a full 20 minutes—or apply cool wet clean cloths if running water is unavailable. Thorough cooling reduces pain, swelling, and scarring.",
+        "instruction": "Hold burn under cool (not ice-cold) running tap water for a full 20 minutes, or use cool wet clean cloths if no tap.",
         "timer_seconds": 1200,
         "options": [
-          { "label": "Finished cooling — cover burn", "next_node_id": "cover_minor_burn", "style": "primary" }
+          {
+            "label": "Finished cooling \u2014 cover burn",
+            "next_node_id": "cover_minor_burn",
+            "style": "primary"
+          }
         ]
       },
       "cover_major_burn": {
         "id": "cover_major_burn",
         "type": "terminal",
         "headline": "Cover Loosely & Monitor Until EMS",
-        "instruction": "Lay clean plastic cling wrap flat over the burn (do not wrap tightly around a limb) or cover loosely with sterile non-stick gauze. Keep the person warm to prevent shock, give nothing to eat or drink, and watch breathing constantly until paramedics arrive.",
+        "instruction": "Lay clean cling wrap flat (don't wrap tightly) or sterile non-stick gauze over the burn. Keep warm, give no food or drink, and watch breathing.",
         "options": []
       },
       "cover_minor_burn": {
         "id": "cover_minor_burn",
         "type": "terminal",
         "headline": "Cover Loosely & Protect Blisters",
-        "instruction": "Loosely cover with clean plastic cling wrap or sterile non-stick gauze. Leave all blisters intact. Over-the-counter pain relief can help. Seek medical care if pain worsens, redness spreads, pus or fever appears, or the burn does not heal cleanly.",
+        "instruction": "Cover loosely with cling wrap or non-stick gauze; leave blisters intact. Use OTC pain relief, and seek care for worsening pain, redness, pus, or fever.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "NHS — Burns and Scalds Treatment",
+      "name": "NHS \u2014 Burns and Scalds Treatment",
       "url": "https://www.nhs.uk/conditions/burns-and-scalds/treatment/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "World Health Organization — Burns Fact Sheet",
+      "name": "World Health Organization \u2014 Burns Fact Sheet",
       "url": "https://www.who.int/news-room/fact-sheets/detail/burns",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Burns and scalds | North Bristol NHS Trust",
+      "url": "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-zone/ed-miu-patient-information/burns-and-scalds",
+      "retrieved_at": "2026-11-28T14:26:03Z"
+    },
+    {
+      "name": "Burns and scalds - NHS",
+      "url": "https://www.nhs.uk/conditions/burns-and-scalds",
+      "retrieved_at": "2026-11-28T14:26:03Z"
+    },
+    {
+      "name": "First Aid - Northern Burn Care Network",
+      "url": "https://www.northern-burncare-network.nhs.uk/first-aid",
+      "retrieved_at": "2026-11-28T14:26:03Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

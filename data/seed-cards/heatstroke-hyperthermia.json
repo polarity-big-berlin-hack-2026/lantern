@@ -17,12 +17,16 @@
     "hyperthermia",
     "heat cramps",
     "passed out hot weather",
-    "too hot"
+    "too hot",
+    "heatwave",
+    "dehydration",
+    "hot dry skin",
+    "excessive sweating"
   ],
   "do_not": [
-    "Do not wait for an ambulance before cooling — rapid cooling right away saves lives in heatstroke.",
+    "Do not wait for an ambulance before cooling \u2014 rapid cooling right away saves lives in heatstroke.",
     "Do not give fluids by mouth if the person is confused, vomiting, drowsy, or unconscious.",
-    "Do not give fever reducers (acetaminophen, ibuprofen, aspirin) — they do not lower heatstroke temperature and can harm organs.",
+    "Do not give fever reducers (acetaminophen, ibuprofen, aspirin) \u2014 they do not lower heatstroke temperature and can harm organs.",
     "Do not rub alcohol onto the skin."
   ],
   "decision_tree": {
@@ -32,41 +36,61 @@
         "id": "check_heatstroke",
         "type": "question",
         "headline": "Check for Heatstroke Warning Signs",
-        "instruction": "Check mental status right away. Is the person confused, slurring words, agitated, hallucinating, seizing, unconscious, or collapsed with very hot skin (either dry or drenched in sweat)?",
+        "instruction": "Check alertness now: Are they confused, slurring, agitated, seizing, or collapsed with very hot skin (dry or sweaty)?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Yes — confusion, collapse, or altered behavior", "next_node_id": "rapid_cooling", "style": "danger" },
-          { "label": "No — fully alert, heavy sweating, dizzy/nauseous", "next_node_id": "heat_exhaustion_care", "style": "primary" }
+          {
+            "label": "Yes \u2014 confusion, collapse, or altered behavior",
+            "next_node_id": "rapid_cooling",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 fully alert, heavy sweating, dizzy/nauseous",
+            "next_node_id": "heat_exhaustion_care",
+            "style": "primary"
+          }
         ]
       },
       "rapid_cooling": {
         "id": "rapid_cooling",
         "type": "action",
         "headline": "Call 911 / 112 & Cool Rapidly RIGHT NOW",
-        "instruction": "Heatstroke is immediately life-threatening. Move to shade or air conditioning and remove excess clothing. Cool as fast as possible: immerse the body up to the neck in a cold-water tub or tarp if available (keep head above water); otherwise douse continuously with cold water, fan hard, and place ice or cold wet towels on the neck, armpits, and groin.",
-        "warning": "Cool first without delay — every minute of extreme body temperature damages the brain and organs.",
+        "instruction": "Move to shade/AC and strip excess clothes. Immerse up to the neck in cold water, or douse continuously with cold water, fan hard, and ice neck/armpits/groin.",
+        "warning": "Cool first without delay \u2014 every minute of extreme body temperature damages the brain and organs.",
         "timer_seconds": 600,
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Cooling underway — monitor until EMS", "next_node_id": "heatstroke_monitor", "style": "primary" }
+          {
+            "label": "Cooling underway \u2014 monitor until EMS",
+            "next_node_id": "heatstroke_monitor",
+            "style": "primary"
+          }
         ]
       },
       "heat_exhaustion_care": {
         "id": "heat_exhaustion_care",
         "type": "action",
         "headline": "Move to Cool Shade, Cool Skin & Sip Water",
-        "instruction": "Move the person into air conditioning or shade and have them lie down. Loosen or remove heavy clothing. Apply cold wet cloths or spray cool water while fanning. Because they are fully alert, give slow sips of cool water or an electrolyte drink. Reassess closely over 15–30 minutes.",
+        "instruction": "Move to AC/shade, lie down, and loosen clothes. Cool with wet cloths/spray and fanning, give slow sips of water or electrolytes, and reassess over 15\u201330 min.",
         "timer_seconds": 900,
         "options": [
-          { "label": "Confusion starts, vomiting, or no better in 30 min", "next_node_id": "rapid_cooling", "style": "danger" },
-          { "label": "Cooling down & feeling steadily better", "next_node_id": "heat_exhaustion_recovery", "style": "primary" }
+          {
+            "label": "Confusion starts, vomiting, or no better in 30 min",
+            "next_node_id": "rapid_cooling",
+            "style": "danger"
+          },
+          {
+            "label": "Cooling down & feeling steadily better",
+            "next_node_id": "heat_exhaustion_recovery",
+            "style": "primary"
+          }
         ]
       },
       "heatstroke_monitor": {
         "id": "heatstroke_monitor",
         "type": "terminal",
         "headline": "Continue Cooling Until Shivering or EMS Arrives",
-        "instruction": "Keep cooling aggressively until paramedics take over or the person becomes alert and begins shivering. Do NOT give fluids while confused or nauseous. If vomiting or unresponsive (and breathing), turn them onto their side; if breathing stops, start CPR immediately.",
+        "instruction": "Keep cooling until EMS arrives or shivering starts; give NO fluids while confused. Roll onto side if vomiting/unresponsive; start CPR if breathing stops.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -74,26 +98,41 @@
         "id": "heat_exhaustion_recovery",
         "type": "terminal",
         "headline": "Rest in Cool Space & Rehydrate",
-        "instruction": "Keep resting in a cool environment for the rest of the day and continue sipping cool water or sports drink. Do not return to heat or heavy physical exertion today. Seek prompt medical care if headache, weakness, nausea, or dizziness returns.",
+        "instruction": "Rest in a cool space all day, keep sipping water/electrolytes, and skip heat or exertion. Get medical care if headache, nausea, or dizziness returns.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Warning Signs and Symptoms of Heat-Related Illness",
+      "name": "CDC \u2014 Warning Signs and Symptoms of Heat-Related Illness",
       "url": "https://www.cdc.gov/extreme-heat/signs-symptoms/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Heat Stroke First Aid",
+      "name": "American Red Cross \u2014 Heat Stroke First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/heat-stroke",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Heat Exhaustion and Heatstroke",
+      "name": "NHS \u2014 Heat Exhaustion and Heatstroke",
       "url": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Heat Exhaustion and Heatstroke | The Villa Medical Centre",
+      "url": "https://villamedicalcentrewirral.nhs.uk/heat-exhaustion-and-heatstroke",
+      "retrieved_at": "2026-11-28T14:40:40Z"
+    },
+    {
+      "name": "What\u2019s the difference between heat exhaustion heatstroke?",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/difference-between-heatstroke-and-heat-exhaustion",
+      "retrieved_at": "2026-11-28T14:40:40Z"
+    },
+    {
+      "name": "Heat exhaustion first aid: symptoms and treatment",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/heat-exhaustion",
+      "retrieved_at": "2026-11-28T14:40:40Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

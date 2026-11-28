@@ -16,7 +16,10 @@
     "stumbling mountain",
     "AMS",
     "cannot breathe altitude",
-    "hypoxia mountain"
+    "hypoxia mountain",
+    "high altitude",
+    "frothy spit",
+    "confusion"
   ],
   "do_not": [
     "Do not continue ascending or sleep at a higher altitude when any altitude sickness symptoms are present.",
@@ -30,58 +33,84 @@
         "id": "assess_red_flags",
         "type": "question",
         "headline": "Check for Brain or Lung Swelling Signs",
-        "instruction": "At high elevation (>2,500 m / 8,000 ft), check for HACE (confusion, slurred speech, staggering or unable to walk heel-to-toe, severe drowsiness) or HAPE (shortness of breath at rest, wet rattling cough, pink frothy sputum, blue lips). Are ANY of these present?",
+        "instruction": "Above 2,500 m (8,000 ft), check for HACE (confusion, staggering heel-to-toe, drowsiness) or HAPE (resting breathlessness, wet cough, pink frothy sputum, blue lips).",
         "options": [
-          { "label": "Yes — confusion, stumbling, or resting breathlessness", "next_node_id": "descend_immediately", "style": "danger" },
-          { "label": "No — headache, nausea, fatigue, dizziness only", "next_node_id": "mild_ams_management", "style": "primary" }
+          {
+            "label": "Yes \u2014 confusion, stumbling, or resting breathlessness",
+            "next_node_id": "descend_immediately",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 headache, nausea, fatigue, dizziness only",
+            "next_node_id": "mild_ams_management",
+            "style": "primary"
+          }
         ]
       },
       "descend_immediately": {
         "id": "descend_immediately",
         "type": "action",
         "headline": "Call Rescue & Descend Immediately",
-        "instruction": "Alert mountain rescue / 911 / 112 right away. Begin immediate descent of at least 300–1,000 meters (1,000–3,000 feet) — going down is the #1 life-saving treatment. Assist or carry the person to minimize their exertion, and never leave them alone.",
+        "instruction": "Call rescue / 911 / 112 and descend at least 300\u20131,000 m (1,000\u20133,000 ft) now. Assist or carry them to limit exertion; never leave them alone.",
         "call_emergency_prompt": true,
         "warning": "HAPE and HACE can become fatal within hours if the person stays at altitude.",
         "options": [
-          { "label": "Descent is underway or completed", "next_node_id": "descent_and_oxygen_care", "style": "primary" },
-          { "label": "Trapped by weather/terrain — cannot descend now", "next_node_id": "trapped_stabilize", "style": "danger" }
+          {
+            "label": "Descent is underway or completed",
+            "next_node_id": "descent_and_oxygen_care",
+            "style": "primary"
+          },
+          {
+            "label": "Trapped by weather/terrain \u2014 cannot descend now",
+            "next_node_id": "trapped_stabilize",
+            "style": "danger"
+          }
         ]
       },
       "descent_and_oxygen_care": {
         "id": "descent_and_oxygen_care",
         "type": "terminal",
         "headline": "Keep Descending, Give Oxygen & Get Hospital Care",
-        "instruction": "Continue descending until symptoms clearly improve. Give supplemental oxygen if available. Keep the person warm (cold raises lung pressure), sit them propped upright if short of breath, and transport to emergency medical care. Only use prescription altitude medications (dexamethasone/nifedipine) if prescribed and trained.",
+        "instruction": "Keep descending until symptoms ease; give oxygen if available. Keep warm, prop upright, get hospital care; give dexamethasone/nifedipine only if prescribed.",
         "options": []
       },
       "trapped_stabilize": {
         "id": "trapped_stabilize",
         "type": "terminal",
         "headline": "Stabilize While Waiting for Safe Descent",
-        "instruction": "Contact mountain rescue with exact GPS coordinates. Give supplemental oxygen or use a portable hyperbaric chamber (Gamow bag) if available. Keep the person warm, resting upright if coughing/breathless, and closely monitored. Begin descending at the very first safe window.",
-        "warning": "Oxygen and medications buy time only — they do not replace descent.",
+        "instruction": "Send GPS coordinates to mountain rescue. Give oxygen or use a Gamow bag if available, keep warm and upright, and descend at the first safe window.",
+        "warning": "Oxygen and medications buy time only \u2014 they do not replace descent.",
         "options": []
       },
       "mild_ams_management": {
         "id": "mild_ams_management",
         "type": "terminal",
         "headline": "Stop Ascending, Rest & Monitor Closely",
-        "instruction": "Do NOT climb higher or sleep at a higher camp. Rest, drink fluids, avoid alcohol or sleeping pills, and take standard pain relief (such as ibuprofen) for headache. Re-check balance and breathing regularly — if symptoms worsen or fail to improve within 24 hours, descend immediately.",
+        "instruction": "Stop ascending. Rest, hydrate, avoid alcohol/sleeping pills, and use ibuprofen for headache. Recheck balance and breathing; descend if worse or no better in 24 h.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC Yellow Book — High-Elevation Travel & Altitude Illness",
+      "name": "CDC Yellow Book \u2014 High-Elevation Travel & Altitude Illness",
       "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-elevation-travel-and-altitude-illness.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Altitude Sickness",
+      "name": "NHS \u2014 Altitude Sickness",
       "url": "https://www.nhs.uk/conditions/altitude-sickness/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "High-Altitude Travel and Altitude Illness | CDC Yellow Book\u2122",
+      "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+      "retrieved_at": "2026-11-28T14:46:27Z"
+    },
+    {
+      "name": "Altitude sickness - NHS",
+      "url": "https://www.nhs.uk/conditions/altitude-sickness",
+      "retrieved_at": "2026-11-28T14:46:27Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

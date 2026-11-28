@@ -16,12 +16,14 @@
     "blue lips",
     "not breathing drugs",
     "pinpoint pupils",
-    "passed out pills"
+    "passed out pills",
+    "opioid overdose",
+    "slow breathing"
   ],
   "do_not": [
-    "Do not leave the person alone — naloxone wears off in 30–90 minutes and overdose can return.",
-    "Do not put the person in a cold shower, slap them, or inject salt water or stimulants — these waste critical time.",
-    "Do not hesitate to give naloxone if unsure — it is safe and causes no harm if opioids are not present."
+    "Do not leave the person alone \u2014 naloxone wears off in 30\u201390 minutes and overdose can return.",
+    "Do not put the person in a cold shower, slap them, or inject salt water or stimulants \u2014 these waste critical time.",
+    "Do not hesitate to give naloxone if unsure \u2014 it is safe and causes no harm if opioids are not present."
   ],
   "decision_tree": {
     "root_node_id": "check_responsiveness",
@@ -30,75 +32,119 @@
         "id": "check_responsiveness",
         "type": "question",
         "headline": "Check Response & Call 911 Immediately",
-        "instruction": "Call 911 / 112 right away. Shout their name and rub your knuckles firmly on the center of their chest (sternum rub). Look for slow, choking, gurgling, or stopped breathing, pinpoint pupils, or blue/gray lips and nails. Are they unresponsive?",
+        "instruction": "Call 911 / 112 now. Shout and do a firm sternum rub; check for slow, gurgling, or stopped breathing, pinpoint pupils, or blue/gray lips. Unresponsive?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Yes — unresponsive or abnormal/stopped breathing", "next_node_id": "give_naloxone_check", "style": "danger" },
-          { "label": "No — awake and breathing normally", "next_node_id": "monitor_awake", "style": "primary" }
+          {
+            "label": "Yes \u2014 unresponsive or abnormal/stopped breathing",
+            "next_node_id": "give_naloxone_check",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 awake and breathing normally",
+            "next_node_id": "monitor_awake",
+            "style": "primary"
+          }
         ]
       },
       "give_naloxone_check": {
         "id": "give_naloxone_check",
         "type": "question",
         "headline": "Do You Have Naloxone (Narcan)?",
-        "instruction": "Check nearby first-aid kits, pockets, or ask bystanders for naloxone nasal spray or injectable naloxone.",
+        "instruction": "Check pockets, first-aid kits, or ask bystanders for naloxone (Narcan) nasal spray or injection.",
         "options": [
-          { "label": "Yes — give naloxone right now", "next_node_id": "administer_naloxone", "style": "danger" },
-          { "label": "No naloxone available", "next_node_id": "rescue_breathing_cpr", "style": "danger" }
+          {
+            "label": "Yes \u2014 give naloxone right now",
+            "next_node_id": "administer_naloxone",
+            "style": "danger"
+          },
+          {
+            "label": "No naloxone available",
+            "next_node_id": "rescue_breathing_cpr",
+            "style": "danger"
+          }
         ]
       },
       "administer_naloxone": {
         "id": "administer_naloxone",
         "type": "action",
         "headline": "Give Naloxone & Support Breathing",
-        "instruction": "Lay the person on their back. Insert the nasal spray nozzle into one nostril until your fingers touch the nose and press the plunger firmly (or inject intramuscularly into the outer thigh). If not breathing normally, tilt head back, lift chin, and give 1 rescue breath every 5 seconds (or CPR if no signs of life). Wait 2–3 minutes.",
+        "instruction": "Lay flat, spray naloxone in one nostril (or inject outer thigh), wait 2\u20133 min. If not breathing, tilt head/chin and give 1 breath every 5 sec (or CPR).",
         "timer_seconds": 150,
         "options": [
-          { "label": "Still unresponsive / not breathing after 2–3 min", "next_node_id": "repeat_naloxone_cpr", "style": "danger" },
-          { "label": "Waking up and breathing normally", "next_node_id": "post_naloxone_care", "style": "primary" }
+          {
+            "label": "Still unresponsive / not breathing after 2\u20133 min",
+            "next_node_id": "repeat_naloxone_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Waking up and breathing normally",
+            "next_node_id": "post_naloxone_care",
+            "style": "primary"
+          }
         ]
       },
       "repeat_naloxone_cpr": {
         "id": "repeat_naloxone_cpr",
         "type": "terminal",
         "headline": "Give Second Dose & Continue Breathing Support",
-        "instruction": "Give a SECOND dose of naloxone in the other nostril — potent opioids like fentanyl often require multiple doses. Continue rescue breaths (1 every 5 seconds) or full CPR continuously, repeating naloxone every 2–3 minutes if available, until normal breathing returns or EMS takes over.",
+        "instruction": "Give a SECOND naloxone dose in the other nostril (fentanyl often needs multiple doses). Repeat every 2\u20133 min and keep giving 1 breath/5 sec or CPR until EMS.",
         "options": []
       },
       "rescue_breathing_cpr": {
         "id": "rescue_breathing_cpr",
         "type": "terminal",
         "headline": "Give Rescue Breaths or Hands-Only CPR",
-        "instruction": "Lay the person flat on their back, tilt head back, and lift chin to open the airway. Pinch the nose and give 1 rescue breath every 5 seconds (watching the chest rise), or perform continuous chest compressions (100–120/min) if you cannot give breaths or see no signs of circulation. Do not stop until EMS arrives.",
+        "instruction": "Lay flat, tilt head back, lift chin, pinch nose, and give 1 breath every 5 sec (watch chest rise)\u2014or push center-chest 100\u2013120/min continuously until EMS.",
         "options": []
       },
       "post_naloxone_care": {
         "id": "post_naloxone_care",
         "type": "terminal",
         "headline": "Recovery Position & Stay Until EMS Arrives",
-        "instruction": "Roll the person onto their side in the recovery position to prevent choking on vomit. Speak calmly and reassure them — sudden withdrawal can cause confusion, nausea, or agitation. Stay with them until EMS evaluates them and discourage taking any more substances.",
-        "warning": "Overdose can recur once naloxone wears off after 30–90 minutes.",
+        "instruction": "Roll them onto their side (recovery position) and reassure them calmly\u2014withdrawal can cause agitation. Stay until EMS arrives; discourage more use.",
+        "warning": "Overdose can recur once naloxone wears off after 30\u201390 minutes.",
         "options": []
       },
       "monitor_awake": {
         "id": "monitor_awake",
         "type": "terminal",
         "headline": "Keep Talking & Watch Breathing Closely",
-        "instruction": "Keep the person upright, awake, and talking while waiting for emergency medical evaluation. Watch for increasing drowsiness, slurred speech, or slow breathing — be ready to give naloxone and restart emergency care immediately if they stop responding.",
+        "instruction": "Keep them upright, awake, and talking until EMS arrives. Watch for drowsiness or slow breathing\u2014give naloxone immediately if they stop responding.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Lifesaving Naloxone & Overdose Prevention",
+      "name": "CDC \u2014 Lifesaving Naloxone & Overdose Prevention",
       "url": "https://www.cdc.gov/stop-overdose/caring/naloxone.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Opioid Overdose First Aid",
+      "name": "American Red Cross \u2014 Opioid Overdose First Aid",
       "url": "https://www.redcross.org/take-a-class/opioidoverdose",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "5 Things to Know About Naloxone | Overdose Prevention | CDC",
+      "url": "https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "[PDF] Opioid-Associated Emergency for Healthcare Providers Algorithm",
+      "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/Algorithms/AlgorithmOpioidHC_Provider_200615.pdf",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "What to Do If You Think Someone Is Overdosing | Stop Overdose | CDC",
+      "url": "https://www.cdc.gov/stop-overdose/response/index.html",
+      "retrieved_at": "2026-11-28T14:47:36Z"
+    },
+    {
+      "name": "How to Use Naloxone During a Suspected Opioid Overdose",
+      "url": "https://www.redcross.org/take-a-class/resources/articles/how-to-use-naloxone",
+      "retrieved_at": "2026-11-28T14:47:36Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

@@ -16,12 +16,13 @@
     "wasp stings",
     "hornet attack",
     "multiple stings",
-    "muscle cramps bite"
+    "muscle cramps bite",
+    "fire ants"
   ],
   "do_not": [
     "Do not cut the bite, try to suck out venom, or apply a tourniquet.",
-    "Do not squeeze bee stingers with tweezers — squeezing pushes more venom from the sac into the skin.",
-    "Do not apply ice directly onto bare skin — always wrap a cold pack in a cloth."
+    "Do not squeeze bee stingers with tweezers \u2014 squeezing pushes more venom from the sac into the skin.",
+    "Do not apply ice directly onto bare skin \u2014 always wrap a cold pack in a cloth."
   ],
   "decision_tree": {
     "root_node_id": "check_systemic_emergency",
@@ -30,58 +31,84 @@
         "id": "check_systemic_emergency",
         "type": "question",
         "headline": "Check for Severe Allergic or Venom Symptoms",
-        "instruction": "Move safely away from the spider, scorpion, or swarm. Check for trouble breathing, throat or tongue swelling, hives, dizziness, severe abdominal or muscle cramps, chest tightness, slurred speech, erratic eye movements (especially in children), or more than 10–20 stings. Are ANY present?",
+        "instruction": "Move away safely. Check for breathing trouble, throat swelling, hives, dizziness, severe belly/muscle cramps, slurred speech, erratic eyes, or 10\u201320+ stings.",
         "options": [
-          { "label": "Yes — severe or whole-body symptoms", "next_node_id": "call_911_severe_sting", "style": "danger" },
-          { "label": "No — localized pain, redness, or swelling only", "next_node_id": "clean_and_cool", "style": "primary" }
+          {
+            "label": "Yes \u2014 severe or whole-body symptoms",
+            "next_node_id": "call_911_severe_sting",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 localized pain, redness, or swelling only",
+            "next_node_id": "clean_and_cool",
+            "style": "primary"
+          }
         ]
       },
       "call_911_severe_sting": {
         "id": "call_911_severe_sting",
         "type": "action",
         "headline": "Call 911 & Use Epinephrine If Allergic",
-        "instruction": "Call 911 / 112 immediately. If signs of severe allergic reaction (wheezing, throat swelling, hives) are present and an epinephrine auto-injector (EpiPen) is available, inject it into the outer thigh right away. Have the person lie still and stay calm.",
+        "instruction": "Call 911 / 112 immediately. For severe allergy signs (wheezing, throat swelling, hives), inject epinephrine (EpiPen) into the outer thigh and lie still.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Help called — monitor until EMS arrives", "next_node_id": "monitor_envenomation", "style": "primary" }
+          {
+            "label": "Help called \u2014 monitor until EMS arrives",
+            "next_node_id": "monitor_envenomation",
+            "style": "primary"
+          }
         ]
       },
       "monitor_envenomation": {
         "id": "monitor_envenomation",
         "type": "terminal",
         "headline": "Monitor Airway & Keep Victim Still",
-        "instruction": "Watch breathing continuously and start CPR if breathing stops. Remove rings, watches, and tight clothing before swelling increases. Place a cloth-wrapped cool pack over the sting for comfort. If safe, take a photo of the spider or scorpion from a distance to help hospital clinicians.",
+        "instruction": "Watch breathing (start CPR if it stops) and remove rings or tight items before swelling. Apply a cloth-wrapped cold pack; photograph the creature only if safe.",
         "options": []
       },
       "clean_and_cool": {
         "id": "clean_and_cool",
         "type": "action",
         "headline": "Wash Site, Remove Stingers & Apply Cold Pack",
-        "instruction": "Wash the bite or sting gently with soap and water. If bee stingers are visible, scrape them out sideways with a flat edge (like a credit card) rather than pinching. Remove tight jewelry and apply a cloth-wrapped cold pack for 10 minutes to reduce pain and swelling.",
+        "instruction": "Wash with soap and water, remove jewelry, and scrape bee stingers sideways with a flat card (don't pinch). Apply a cloth-wrapped cold pack for 10 minutes.",
         "timer_seconds": 600,
         "options": [
-          { "label": "Cleaned and cooled — review warning signs", "next_node_id": "watch_and_followup", "style": "primary" }
+          {
+            "label": "Cleaned and cooled \u2014 review warning signs",
+            "next_node_id": "watch_and_followup",
+            "style": "primary"
+          }
         ]
       },
       "watch_and_followup": {
         "id": "watch_and_followup",
         "type": "terminal",
         "headline": "Elevate Limb & Call Poison Control If Venomous",
-        "instruction": "Elevate the affected limb and call Poison Control (US: 1-800-222-1222) if a black widow, brown recluse, or venomous scorpion is suspected — especially for young children or older adults. Seek urgent medical care if muscle cramps, severe belly pain, dark blistering ulcer, fever, or breathing trouble develops over the next 24–48 hours.",
+        "instruction": "Elevate limb; call Poison Control (US: 1-800-222-1222) for widow, recluse, or scorpion bites. Seek care for cramps, belly pain, ulcer, or fever over 24\u201348h.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC / NIOSH — Venomous Spiders",
+      "name": "CDC / NIOSH \u2014 Venomous Spiders",
       "url": "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-spiders.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "America's Poison Centers — Bites and Stings",
+      "name": "America's Poison Centers \u2014 Bites and Stings",
       "url": "https://poisoncenters.org/prevention",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Insects and Scorpions at Work | Outdoor | CDC",
+      "url": "https://www.cdc.gov/niosh/outdoor-workers/about/insects-and-scorpions.html",
+      "retrieved_at": "2026-11-28T14:56:08Z"
+    },
+    {
+      "name": "Red Cross Guidelines",
+      "url": "https://www.redcross.org/take-a-class/resources/guidelines",
+      "retrieved_at": "2026-11-28T14:56:08Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

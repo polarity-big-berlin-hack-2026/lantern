@@ -17,11 +17,15 @@
     "blood sugar drop",
     "glucagon",
     "sugar crash",
-    "diabetic fainting"
+    "diabetic fainting",
+    "hypo",
+    "shaky",
+    "confused",
+    "fainting"
   ],
   "do_not": [
     "Do not put food, juice, or gel in the mouth of someone who is unconscious, seizing, or unable to swallow safely.",
-    "Do not give insulin — insulin lowers blood sugar further and can be fatal in hypoglycemia.",
+    "Do not give insulin \u2014 insulin lowers blood sugar further and can be fatal in hypoglycemia.",
     "Do not give diet soda or sugar-free drinks; they contain no glucose."
   ],
   "decision_tree": {
@@ -31,51 +35,83 @@
         "id": "check_swallow_alert",
         "type": "question",
         "headline": "Can the Person Safely Swallow?",
-        "instruction": "Check whether the person is awake, able to sit up, and able to swallow without choking. Look for medical ID tags, a glucose meter, or an insulin pump. If unsure whether blood sugar is high or low and they can swallow, giving fast sugar is still the safest first step.",
+        "instruction": "Check if they are awake, upright, and swallowing safely; look for medical ID, meter, or pump. If unsure whether sugar is high or low, fast sugar is safest.",
         "options": [
-          { "label": "Awake and able to swallow safely", "next_node_id": "give_fast_sugar", "style": "primary" },
-          { "label": "Unresponsive, seizing, or cannot swallow", "next_node_id": "unconscious_glucagon", "style": "danger" }
+          {
+            "label": "Awake and able to swallow safely",
+            "next_node_id": "give_fast_sugar",
+            "style": "primary"
+          },
+          {
+            "label": "Unresponsive, seizing, or cannot swallow",
+            "next_node_id": "unconscious_glucagon",
+            "style": "danger"
+          }
         ]
       },
       "give_fast_sugar": {
         "id": "give_fast_sugar",
         "type": "action",
-        "headline": "Give 15–20 Grams of Fast-Acting Sugar",
-        "instruction": "Have the person sit or lie down. Give 15–20 g of fast sugar right away: 3–4 glucose tablets, 1 tube of glucose gel, 4 oz (120 ml) of regular fruit juice or non-diet soda, or 1 tablespoon of honey or sugar dissolved in water. Wait 15 minutes and stay with them.",
+        "headline": "Give 15\u201320 Grams of Fast-Acting Sugar",
+        "instruction": "Seat them and give 15\u201320 g fast sugar: 3\u20134 glucose tablets, 1 gel tube, 4 oz (120 ml) juice/regular soda, or 1 tbsp honey/sugar. Stay and wait 15 min.",
         "timer_seconds": 900,
         "options": [
-          { "label": "Still symptomatic after 15 min (or <70 mg/dL)", "next_node_id": "repeat_sugar", "style": "danger" },
-          { "label": "Alert and symptoms improving", "next_node_id": "follow_up_snack", "style": "primary" },
-          { "label": "Becoming unresponsive or unable to swallow", "next_node_id": "unconscious_glucagon", "style": "danger" }
+          {
+            "label": "Still symptomatic after 15 min (or <70 mg/dL)",
+            "next_node_id": "repeat_sugar",
+            "style": "danger"
+          },
+          {
+            "label": "Alert and symptoms improving",
+            "next_node_id": "follow_up_snack",
+            "style": "primary"
+          },
+          {
+            "label": "Becoming unresponsive or unable to swallow",
+            "next_node_id": "unconscious_glucagon",
+            "style": "danger"
+          }
         ]
       },
       "repeat_sugar": {
         "id": "repeat_sugar",
         "type": "action",
         "headline": "Give One More Dose & Monitor Closely",
-        "instruction": "If they are still awake and swallowing safely, give another 15–20 g of fast-acting sugar and wait up to 15 minutes. If they still do not improve, or if confusion or drowsiness worsens at any moment, call 911 / 112 immediately.",
+        "instruction": "If still swallowing safely, give another 15\u201320 g fast sugar and wait up to 15 min. Call 911 / 112 immediately if no improvement or drowsiness/confusion worsens.",
         "timer_seconds": 900,
         "options": [
-          { "label": "No improvement or getting worse", "next_node_id": "call_ems_diabetic", "style": "danger" },
-          { "label": "Recovered and fully alert", "next_node_id": "follow_up_snack", "style": "primary" }
+          {
+            "label": "No improvement or getting worse",
+            "next_node_id": "call_ems_diabetic",
+            "style": "danger"
+          },
+          {
+            "label": "Recovered and fully alert",
+            "next_node_id": "follow_up_snack",
+            "style": "primary"
+          }
         ]
       },
       "unconscious_glucagon": {
         "id": "unconscious_glucagon",
         "type": "action",
         "headline": "Call 911 / 112 & Give Glucagon If Available",
-        "instruction": "Call emergency services immediately. Do NOT put anything in the mouth. If breathing normally, roll them onto their side in the recovery position. Check their bag or pockets for an emergency glucagon nasal spray or auto-injector and administer it per package instructions.",
+        "instruction": "Call 911 / 112 now and put NOTHING in the mouth. Place them in recovery position if breathing, and give their emergency glucagon spray or auto-injector per label.",
         "warning": "Never force liquids or glucose gel into an unresponsive person's mouth.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "EMS called — monitor airway", "next_node_id": "call_ems_diabetic", "style": "primary" }
+          {
+            "label": "EMS called \u2014 monitor airway",
+            "next_node_id": "call_ems_diabetic",
+            "style": "primary"
+          }
         ]
       },
       "call_ems_diabetic": {
         "id": "call_ems_diabetic",
         "type": "terminal",
         "headline": "Protect Airway & Wait for Paramedics",
-        "instruction": "Keep the person on their side in the recovery position — glucagon frequently causes vomiting as blood sugar rises. Check breathing every minute. If breathing stops, start CPR immediately. Tell paramedics when symptoms started and what sugar or glucagon was given.",
+        "instruction": "Keep them on their side (glucagon often causes vomiting) and check breathing every minute\u2014start CPR if it stops. Report onset time and any sugar or glucagon given.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -83,26 +119,36 @@
         "id": "follow_up_snack",
         "type": "terminal",
         "headline": "Give a Longer-Acting Snack & Rest",
-        "instruction": "Once fully alert and symptoms have resolved (or blood sugar is above 70 mg/dL / 4 mmol/L), give a small snack containing complex carbs and protein (such as crackers with cheese or half a sandwich) if their next meal is over an hour away. Do not let them drive until fully recovered.",
+        "instruction": "Once alert (or above 70 mg/dL / 4 mmol/L), give a carb-and-protein snack if the next meal is over 1 hr away. Do not let them drive until fully recovered.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Treating Low Blood Sugar (Hypoglycemia)",
+      "name": "CDC \u2014 Treating Low Blood Sugar (Hypoglycemia)",
       "url": "https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Diabetic Emergencies",
+      "name": "American Red Cross \u2014 Diabetic Emergencies",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/diabetic-emergencies",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Low Blood Sugar (Hypoglycaemia)",
+      "name": "NHS \u2014 Low Blood Sugar (Hypoglycaemia)",
       "url": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn diabetic emergency first aid | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/diabetic-emergency",
+      "retrieved_at": "2026-11-28T14:35:06Z"
+    },
+    {
+      "name": "Low blood sugar (hypoglycaemia) - NHS",
+      "url": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia",
+      "retrieved_at": "2026-11-28T14:35:06Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

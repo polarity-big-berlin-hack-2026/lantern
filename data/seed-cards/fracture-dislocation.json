@@ -16,12 +16,16 @@
     "bone sticking out",
     "cant put weight",
     "deformed limb",
-    "splint"
+    "splint",
+    "dislocation",
+    "open fracture",
+    "bone break",
+    "joint out"
   ],
   "do_not": [
     "Do not try to straighten a deformed bone or pop a dislocated joint back into place.",
     "Do not push an exposed bone back under the skin.",
-    "Do not give food or drink—emergency surgery with anesthesia may be required."
+    "Do not give food or drink\u2014emergency surgery with anesthesia may be required."
   ],
   "decision_tree": {
     "root_node_id": "check_severe_signs",
@@ -30,68 +34,107 @@
         "id": "check_severe_signs",
         "type": "question",
         "headline": "Check for Emergency Fracture Signs",
-        "instruction": "Check immediately for severe signs: bone poking through skin (open fracture), suspected pelvis/hip/thigh/back fracture, heavy bleeding, pale/blue/cold fingers or toes below the injury, or faintness and shock.",
+        "instruction": "Check for: bone through skin, suspected pelvis/hip/thigh/back fracture, heavy bleeding, pale/blue/cold fingers or toes below injury, or shock.",
         "options": [
-          { "label": "YES — severe sign present", "next_node_id": "call_ems_severe", "style": "danger" },
-          { "label": "NO — isolated limb, warm skin", "next_node_id": "immobilize_limb", "style": "primary" }
+          {
+            "label": "YES \u2014 severe sign present",
+            "next_node_id": "call_ems_severe",
+            "style": "danger"
+          },
+          {
+            "label": "NO \u2014 isolated limb, warm skin",
+            "next_node_id": "immobilize_limb",
+            "style": "primary"
+          }
         ]
       },
       "call_ems_severe": {
         "id": "call_ems_severe",
         "type": "action",
         "headline": "Call 911 / 112 & Do Not Move",
-        "instruction": "Call emergency services immediately. Keep the person lying still. If bone is poking through skin, cover the wound lightly with sterile gauze and apply gentle pressure AROUND (not directly on) the exposed bone to control bleeding. Cover them with a blanket to prevent shock.",
-        "warning": "Pelvic and thigh (femur) fractures can cause serious internal bleeding—keep the person completely still.",
+        "instruction": "Call 911 / 112 now; keep them still under a blanket. For exposed bone, cover lightly with sterile gauze and press AROUND (never on) the bone to stop bleeding.",
+        "warning": "Pelvic and thigh (femur) fractures can cause serious internal bleeding\u2014keep the person completely still.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Keep still & monitor for EMS", "next_node_id": "wait_for_ems", "style": "danger" }
+          {
+            "label": "Keep still & monitor for EMS",
+            "next_node_id": "wait_for_ems",
+            "style": "danger"
+          }
         ]
       },
       "immobilize_limb": {
         "id": "immobilize_limb",
         "type": "action",
         "headline": "Support & Immobilize as Found",
-        "instruction": "Stop all movement of the injured area. Gently remove rings, watches, or tight shoes near the injury before swelling traps them. Support the limb in the exact position found using cushions, folded coats, a sling, or a padded splint extending above and below the injury.",
+        "instruction": "Immobilize as found and remove nearby rings, watches, or tight shoes before swelling. Support with cushions, a sling, or a padded splint extending above and below.",
         "options": [
-          { "label": "Apply ice & check circulation", "next_node_id": "ice_and_circulation", "style": "primary" }
+          {
+            "label": "Apply ice & check circulation",
+            "next_node_id": "ice_and_circulation",
+            "style": "primary"
+          }
         ]
       },
       "ice_and_circulation": {
         "id": "ice_and_circulation",
         "type": "question",
         "headline": "Apply Cold Pack & Check Fingers/Toes",
-        "instruction": "Place an ice pack wrapped in a cloth over the injury for 15–20 minutes to reduce pain and swelling (never ice directly on skin). Check fingers or toes below the injury: are they warm, normal color, and able to feel light touch?",
+        "instruction": "Apply a cloth-wrapped ice pack for 15\u201320 min (never bare ice on skin). Check fingers/toes below: are they warm, normal color, and able to feel light touch?",
         "options": [
-          { "label": "Warm, normal color & feeling", "next_node_id": "seek_medical_eval", "style": "primary" },
-          { "label": "Cold, pale/blue, numb, or worse pain", "next_node_id": "call_ems_severe", "style": "danger" }
+          {
+            "label": "Warm, normal color & feeling",
+            "next_node_id": "seek_medical_eval",
+            "style": "primary"
+          },
+          {
+            "label": "Cold, pale/blue, numb, or worse pain",
+            "next_node_id": "call_ems_severe",
+            "style": "danger"
+          }
         ]
       },
       "wait_for_ems": {
         "id": "wait_for_ems",
         "type": "terminal",
         "headline": "Monitor for Shock Until EMS Arrives",
-        "instruction": "Keep the injured limb supported and the person warm and calm. Give nothing to eat or drink. Watch for pale clammy skin, dizziness, confusion, or rapid breathing until paramedics take over.",
+        "instruction": "Keep limb supported and person warm; give NO food or drink. Watch for pale clammy skin, dizziness, confusion, or fast breathing until EMS arrives.",
         "options": []
       },
       "seek_medical_eval": {
         "id": "seek_medical_eval",
         "type": "terminal",
         "headline": "Keep Immobilized & Get X-Ray Care",
-        "instruction": "Keep the limb supported and still while going to an urgent care clinic or emergency department for X-rays and proper splinting. Avoid food and drink until a clinician confirms surgery or sedation is not needed.",
+        "instruction": "Keep the limb still on the way to urgent care or ER for X-rays and splinting. Avoid food and drink until surgery or sedation is ruled out.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "NHS — Broken Bone First Aid",
+      "name": "NHS \u2014 Broken Bone First Aid",
       "url": "https://www.nhs.uk/conditions/broken-bone/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — First Aid Steps",
+      "name": "American Red Cross \u2014 First Aid Steps",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for broken bones and fractures",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/broken-bone",
+      "retrieved_at": "2026-11-28T14:24:50Z"
+    },
+    {
+      "name": "First aid for a baby or child who may have a broken bone",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/broken-bone",
+      "retrieved_at": "2026-11-28T14:24:50Z"
+    },
+    {
+      "name": "Muscle, Bone and Joint Injury | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/muscle-bone-joint-injury",
+      "retrieved_at": "2026-11-28T14:24:50Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

@@ -16,10 +16,15 @@
     "contractions",
     "delivering baby",
     "pregnant pushing",
-    "precipitous labor"
+    "precipitous labor",
+    "childbirth",
+    "delivery",
+    "birth",
+    "pregnancy",
+    "newborn"
   ],
   "do_not": [
-    "Do not pull on the baby's head, shoulders, or body — let contractions deliver the baby naturally.",
+    "Do not pull on the baby's head, shoulders, or body \u2014 let contractions deliver the baby naturally.",
     "Do not cut or pull on the umbilical cord unless explicitly directed by emergency dispatch.",
     "Do not try to delay birth by holding the mother's legs closed or pushing the baby back.",
     "Do not try to drive to the hospital once the baby's head is visible (crowning) or the mother feels an unstoppable urge to push."
@@ -31,50 +36,82 @@
         "id": "call_and_assess",
         "type": "question",
         "headline": "Call 911 / 112 on Speakerphone & Check Progress",
-        "instruction": "Call emergency services immediately and put the phone on speaker so the dispatcher can coach you. Have the mother lie on clean towels or sheets with knees bent and apart (or in her most comfortable position). Wash hands if possible and look calmly at the vaginal opening.",
+        "instruction": "Call 911 / 112 on speakerphone. Have the mother lie on clean towels, knees bent apart (or as comfortable), wash hands if possible, and check the vaginal opening.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Top of baby's head is visible (crowning)", "next_node_id": "support_delivery", "style": "danger" },
-          { "label": "Cord, feet, or buttocks appearing first", "next_node_id": "obstetric_emergency", "style": "danger" },
-          { "label": "Nothing visible yet — contractions only", "next_node_id": "wait_for_ems_labor", "style": "primary" }
+          {
+            "label": "Top of baby's head is visible (crowning)",
+            "next_node_id": "support_delivery",
+            "style": "danger"
+          },
+          {
+            "label": "Cord, feet, or buttocks appearing first",
+            "next_node_id": "obstetric_emergency",
+            "style": "danger"
+          },
+          {
+            "label": "Nothing visible yet \u2014 contractions only",
+            "next_node_id": "wait_for_ems_labor",
+            "style": "primary"
+          }
         ]
       },
       "wait_for_ems_labor": {
         "id": "wait_for_ems_labor",
         "type": "action",
         "headline": "Coach Slow Breathing & Prepare Towels",
-        "instruction": "Stay put if contractions are 2 minutes apart or she feels an urge to push. Help the mother breathe slowly through contractions, keep the room warm, and gather clean dry towels, a warm blanket, and a clean bag for the placenta. Do not give food or heavy drinks.",
+        "instruction": "Stay put if contractions are 2 min apart or she must push. Coach slow breaths, warm the room, gather dry towels, blanket, and placenta bag; no food or heavy drinks.",
         "options": [
-          { "label": "Baby's head is now visible", "next_node_id": "support_delivery", "style": "danger" },
-          { "label": "Cord, feet, or buttocks appearing", "next_node_id": "obstetric_emergency", "style": "danger" }
+          {
+            "label": "Baby's head is now visible",
+            "next_node_id": "support_delivery",
+            "style": "danger"
+          },
+          {
+            "label": "Cord, feet, or buttocks appearing",
+            "next_node_id": "obstetric_emergency",
+            "style": "danger"
+          }
         ]
       },
       "support_delivery": {
         "id": "support_delivery",
         "type": "action",
-        "headline": "Support Baby Gently — Never Pull",
-        "instruction": "Encourage short panting breaths as the head crowns to prevent tearing. Support the head gently with clean cupped hands — NEVER pull. Check if the umbilical cord is loosely looped around the neck; if loose, slip it gently over the head. The shoulders and body will follow quickly and will be very slippery — hold securely.",
+        "headline": "Support Baby Gently \u2014 Never Pull",
+        "instruction": "Coach panting breaths as the head crowns; cup and support gently\u2014NEVER pull. Slip a loose neck cord over the head and cradle the slippery body securely.",
         "warning": "Newborns are extremely slippery; cradle the baby securely low near the bed or towels.",
         "options": [
-          { "label": "Baby has been delivered", "next_node_id": "newborn_care", "style": "primary" }
+          {
+            "label": "Baby has been delivered",
+            "next_node_id": "newborn_care",
+            "style": "primary"
+          }
         ]
       },
       "newborn_care": {
         "id": "newborn_care",
         "type": "action",
         "headline": "Dry Baby Thoroughly & Place Skin-to-Skin",
-        "instruction": "Immediately place the baby skin-to-skin on the mother's bare chest or abdomen (keep the baby level with the mother). Dry the baby vigorously with a clean warm towel to stimulate breathing, then wrap head and body in a fresh dry blanket with the face clear. Do NOT cut the umbilical cord.",
+        "instruction": "Place baby skin-to-skin level on mother's chest and dry vigorously with a warm towel to spark breathing. Wrap in a fresh dry blanket (face clear); do NOT cut the cord.",
         "timer_seconds": 30,
         "options": [
-          { "label": "Baby is crying / breathing normally", "next_node_id": "after_birth_care", "style": "primary" },
-          { "label": "Baby limp or not breathing after drying", "next_node_id": "newborn_not_breathing", "style": "danger" }
+          {
+            "label": "Baby is crying / breathing normally",
+            "next_node_id": "after_birth_care",
+            "style": "primary"
+          },
+          {
+            "label": "Baby limp or not breathing after drying",
+            "next_node_id": "newborn_not_breathing",
+            "style": "danger"
+          }
         ]
       },
       "newborn_not_breathing": {
         "id": "newborn_not_breathing",
         "type": "terminal",
         "headline": "Stimulate & Follow 911 Infant Rescue Guidance",
-        "instruction": "Gently wipe visible fluid from the baby's mouth and nose, rub their back firmly, and flick the soles of their feet. If still not breathing or only gasping after 30 seconds, tell the 911 dispatcher immediately and follow their exact instructions for newborn rescue breaths and chest compressions until EMS arrives.",
+        "instruction": "Wipe fluid from mouth/nose, rub back firmly, and flick feet soles. If not breathing or gasping after 30 sec, tell 911 and follow newborn rescue-breath/CPR coaching.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -82,16 +119,16 @@
         "id": "after_birth_care",
         "type": "terminal",
         "headline": "Keep Warm, Leave Cord Intact & Wait for EMS",
-        "instruction": "Keep the baby warm skin-to-skin on the mother's chest and note the exact time of birth. The placenta usually delivers on its own within 30 minutes — NEVER pull on the cord; save the placenta in a clean towel or bag for paramedics. Watch for heavy vaginal bleeding; once the placenta delivers, gently massaging the mother's lower belly helps slow bleeding.",
+        "instruction": "Keep baby skin-to-skin and note birth time. Let placenta deliver naturally (within 30 min)\u2014NEVER pull the cord; save it for EMS and massage her lower belly if bleeding heavily.",
         "call_emergency_prompt": true,
         "options": []
       },
       "obstetric_emergency": {
         "id": "obstetric_emergency",
         "type": "terminal",
-        "headline": "Alert 911 Dispatcher — High-Risk Delivery",
-        "instruction": "Tell the dispatcher immediately what you see. If the umbilical cord came out first, help the mother onto her knees with chest lowered to the floor (knee-chest position) to relieve pressure on the cord, and cover the cord with a warm damp clean cloth without pushing it back. If feet or buttocks emerge (breech), support the baby's body without pulling and follow EMS instructions.",
-        "warning": "Prolapsed umbilical cord is an immediate emergency — never squeeze or pull the cord.",
+        "headline": "Alert 911 Dispatcher \u2014 High-Risk Delivery",
+        "instruction": "Alert 911 now. Cord first: place mother knee-chest (knees down, chest low) and cover cord with warm damp cloth\u2014never push back. Breech: support baby without pulling.",
+        "warning": "Prolapsed umbilical cord is an immediate emergency \u2014 never squeeze or pull the cord.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -99,14 +136,24 @@
   },
   "sources": [
     {
-      "name": "NHS — What Happens If Your Baby Is Born Before You Get to Hospital",
+      "name": "NHS \u2014 What Happens If Your Baby Is Born Before You Get to Hospital",
       "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens/what-happens-if-your-baby-is-born-before-you-get-to-hospital/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "WHO — Newborn Health",
+      "name": "WHO \u2014 Newborn Health",
       "url": "https://www.who.int/health-topics/newborn-health",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Integrated Management of Pregnancy and Childbirth",
+      "url": "https://www.afro.who.int/sites/default/files/2017-06/mps%20pcpnc.pdf",
+      "retrieved_at": "2026-11-28T14:37:45Z"
+    },
+    {
+      "name": "Assess the pregnant woman \u25ba Pregnancy status, birth and emergency plan",
+      "url": "https://platform.who.int/docs/default-source/mca-documents/policy-documents/guideline/zaf-mn-21-01-guideline-2017-eng-principles-of-good-care---guidelines.pdf",
+      "retrieved_at": "2026-11-28T14:37:45Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

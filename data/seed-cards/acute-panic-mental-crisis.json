@@ -16,12 +16,15 @@
     "suicidal",
     "cant breathe",
     "emotional breakdown",
-    "988"
+    "988",
+    "self-harm",
+    "distress",
+    "despair"
   ],
   "do_not": [
     "Do not leave someone who expresses immediate suicidal intent alone.",
     "Do not tell a panicking person to just calm down or dismiss what they feel.",
-    "Do not use a paper bag for hyperventilation — use slow paced breathing instead.",
+    "Do not use a paper bag for hyperventilation \u2014 use slow paced breathing instead.",
     "Do not assume chest pain is only panic if there are heart attack or breathing red flags."
   ],
   "decision_tree": {
@@ -31,30 +34,50 @@
         "id": "screen_safety",
         "type": "question",
         "headline": "Check Immediate Safety First",
-        "instruction": "Speak slowly in a calm, steady voice. First check for suicide risk or life-threatening physical symptoms. What is happening right now?",
+        "instruction": "Speak slowly and calmly. First check for suicide risk or life-threatening physical symptoms.",
         "options": [
-          { "label": "Suicidal intent, self-harm, or weapon/pills present", "next_node_id": "suicide_crisis_safety", "style": "danger" },
-          { "label": "Crushing chest pain, blue lips, fainting, or severe asthma", "next_node_id": "rule_out_medical", "style": "danger" },
-          { "label": "Intense fear, racing heart, shaking, fast breathing (panic)", "next_node_id": "panic_breathing", "style": "primary" }
+          {
+            "label": "Suicidal intent, self-harm, or weapon/pills present",
+            "next_node_id": "suicide_crisis_safety",
+            "style": "danger"
+          },
+          {
+            "label": "Crushing chest pain, blue lips, fainting, or severe asthma",
+            "next_node_id": "rule_out_medical",
+            "style": "danger"
+          },
+          {
+            "label": "Intense fear, racing heart, shaking, fast breathing (panic)",
+            "next_node_id": "panic_breathing",
+            "style": "primary"
+          }
         ]
       },
       "suicide_crisis_safety": {
         "id": "suicide_crisis_safety",
         "type": "question",
         "headline": "Stay Present & Reduce Immediate Danger",
-        "instruction": "Do NOT leave the person alone. Listen calmly without arguing, judging, or lecturing — reassure them you care and are staying with them. If safe, quietly remove or distance firearms, medications, sharp objects, or access to heights. What is the immediate risk?",
+        "instruction": "Never leave them alone; listen calmly without judgment. If safe, remove weapons, pills, sharps, or height access. What is the immediate risk?",
         "warning": "If the person has a weapon or poses danger to your safety, step back to safety and call 911 / 112.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Imminent danger or self-harm/overdose already occurred", "next_node_id": "emergency_crisis_handoff", "style": "danger" },
-          { "label": "Safe right now & willing to talk", "next_node_id": "connect_crisis_support", "style": "primary" }
+          {
+            "label": "Imminent danger or self-harm/overdose already occurred",
+            "next_node_id": "emergency_crisis_handoff",
+            "style": "danger"
+          },
+          {
+            "label": "Safe right now & willing to talk",
+            "next_node_id": "connect_crisis_support",
+            "style": "primary"
+          }
         ]
       },
       "rule_out_medical": {
         "id": "rule_out_medical",
         "type": "terminal",
-        "headline": "Call 911 / 112 — Rule Out Medical Emergency",
-        "instruction": "Panic symptoms can overlap with heart attack or severe asthma, so never guess. Call 911 / 112 immediately for chest pressure spreading to arm, jaw, or back, blue lips, fainting, inability to speak, or known heart/lung disease. Help the person sit comfortably and rest until EMS evaluates them.",
+        "headline": "Call 911 / 112 \u2014 Rule Out Medical Emergency",
+        "instruction": "Call 911 / 112 now \u2014 never guess. Chest pain to arm/jaw/back, blue lips, fainting, or heart/lung disease needs EMS; have them sit and rest.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -62,25 +85,33 @@
         "id": "panic_breathing",
         "type": "action",
         "headline": "Slow Paced Breathing (In 4, Out 6)",
-        "instruction": "Move to a quieter spot and sit down. Reassure calmly: 'You are safe; this wave will peak and pass.' Breathe together slowly: inhale gently through the nose for 4 seconds, pause 1 second, then exhale slowly through pursed lips for 6 seconds. Repeat for one full minute.",
+        "instruction": "Sit somewhere quiet; reassure them it will pass. Breathe together 1 min: inhale nose 4 s, pause 1 s, exhale pursed lips 6 s.",
         "timer_seconds": 60,
         "options": [
-          { "label": "Breathing is steadier — do grounding next", "next_node_id": "grounding_54321", "style": "primary" },
-          { "label": "Chest pain, fainting, or worsening distress", "next_node_id": "rule_out_medical", "style": "danger" }
+          {
+            "label": "Breathing is steadier \u2014 do grounding next",
+            "next_node_id": "grounding_54321",
+            "style": "primary"
+          },
+          {
+            "label": "Chest pain, fainting, or worsening distress",
+            "next_node_id": "rule_out_medical",
+            "style": "danger"
+          }
         ]
       },
       "grounding_54321": {
         "id": "grounding_54321",
         "type": "terminal",
         "headline": "5-4-3-2-1 Grounding & Recovery",
-        "instruction": "Bring focus back to the room by naming aloud: 5 things you SEE, 4 things you FEEL (feet on floor, chair), 3 things you HEAR, 2 things you SMELL, and 1 thing you TASTE. Sip cool water once steady, rest afterward, and encourage follow-up with a doctor or counselor — or call/text 988 anytime for free 24/7 support.",
+        "instruction": "Name aloud: 5 things you SEE, 4 FEEL, 3 HEAR, 2 SMELL, 1 TASTE. Sip water, rest, and follow up with care \u2014 or call/text 988 anytime.",
         "options": []
       },
       "connect_crisis_support": {
         "id": "connect_crisis_support",
         "type": "terminal",
         "headline": "Call or Text 988 Together & Stay Connected",
-        "instruction": "Call or text 988 (US/Canada Suicide & Crisis Lifeline), 111/999 (UK), or your local 24/7 crisis line together on speakerphone if helpful. Stay with the person until a crisis counselor, trusted family member, or healthcare professional takes over with a clear safety plan.",
+        "instruction": "Call or text 988 (US/CA), 111/999 (UK), or a local crisis line together. Stay until a counselor, clinician, or trusted adult takes over.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -88,7 +119,7 @@
         "id": "emergency_crisis_handoff",
         "type": "terminal",
         "headline": "Call 911 / 112 Immediately for Crisis & Medical Rescue",
-        "instruction": "Call 911 / 112 right away. State clearly that it is a mental health emergency and report any wounds, pills taken, or weapons so paramedics and trained responders arrive safely. Give first aid for bleeding or unresponsiveness only if safe, and stay present until help takes over.",
+        "instruction": "Call 911 / 112 and state it is a mental health emergency; report wounds, pills, or weapons. Give first aid only if safe and stay until help arrives.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -101,14 +132,29 @@
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Anxiety, Fear and Panic",
+      "name": "NHS \u2014 Anxiety, Fear and Panic",
       "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "WHO — Suicide Prevention",
+      "name": "WHO \u2014 Suicide Prevention",
       "url": "https://www.who.int/health-topics/suicide",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "How do I deal with panic? | NHS inform",
+      "url": "https://www.moodjuice.scot.nhs.uk/panic.asp",
+      "retrieved_at": "2026-11-28T15:16:05Z"
+    },
+    {
+      "name": "Psychological First Aid",
+      "url": "https://cdn.who.int/media/docs/default-source/mental-health/mental-health-in-emergencies/psychological_guide_facilitators_slideshow.pdf?sfvrsn=2870aaa8_1",
+      "retrieved_at": "2026-11-28T15:16:05Z"
+    },
+    {
+      "name": "Panic :: Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust",
+      "url": "https://selfhelp.cntw.nhs.uk/self-help-guides/panic/print/580",
+      "retrieved_at": "2026-11-28T15:16:05Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

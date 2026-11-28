@@ -16,11 +16,17 @@
     "toddler limp",
     "baby turned blue",
     "no pulse child",
-    "child gasping"
+    "child gasping",
+    "baby cpr",
+    "child cpr",
+    "unresponsive child",
+    "infant not breathing",
+    "rescue breaths",
+    "chest compressions"
   ],
   "do_not": [
     "Do not tilt an infant's head far back; keep the head in a neutral sniffing position.",
-    "Do not give forceful adult-sized breaths—puff only enough to see the chest rise.",
+    "Do not give forceful adult-sized breaths\u2014puff only enough to see the chest rise.",
     "Do not delay compressions to search for a pulse if you are untrained.",
     "Do not touch the child while an AED is analyzing or delivering a shock."
   ],
@@ -31,63 +37,107 @@
         "id": "check_age_response",
         "type": "question",
         "headline": "Check Response & Breathing",
-        "instruction": "Ensure the area is safe. Tap the bottom of the foot (infant) or shoulder (child) and shout their name. Watch the chest for 5–10 seconds. Occasional gasping is NOT normal breathing.",
+        "instruction": "Check scene safety, then tap the foot (infant) or shoulder (child) and shout. Watch the chest 5\u201310 sec\u2014occasional gasping is NOT normal breathing.",
         "warning": "If you are alone with no phone, give 2 minutes of CPR before leaving to call 911 / 112.",
         "options": [
-          { "label": "Infant (under 1 yr) NOT breathing", "next_node_id": "infant_cpr", "style": "danger" },
-          { "label": "Child (1 yr to puberty) NOT breathing", "next_node_id": "child_cpr", "style": "danger" },
-          { "label": "Unresponsive but breathing normally", "next_node_id": "monitor_breathing", "style": "secondary" }
+          {
+            "label": "Infant (under 1 yr) NOT breathing",
+            "next_node_id": "infant_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Child (1 yr to puberty) NOT breathing",
+            "next_node_id": "child_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Unresponsive but breathing normally",
+            "next_node_id": "monitor_breathing",
+            "style": "secondary"
+          }
         ]
       },
       "infant_cpr": {
         "id": "infant_cpr",
         "type": "action",
         "headline": "Infant CPR: 30 Pushes & 2 Gentle Puffs",
-        "instruction": "Call 911 / 112 on speakerphone. Lay baby flat on a firm surface. Place 2 fingers (or 2 thumbs encircling the chest) just below the nipple line. Push 4 cm (1.5 in) deep at 100–120/min for 30 pushes. Tilt head gently to neutral, cover nose and mouth with your mouth, and give 2 gentle 1-second puffs just until the chest rises.",
+        "instruction": "Call 911 / 112 on speaker; lay baby flat on a firm surface. Push 30 times below nipple line (2 fingers/thumbs, 4 cm / 1.5 in, 100\u2013120/min), then give 2 gentle 1-sec puffs over nose and mouth (head neutral).",
         "timer_seconds": 120,
         "call_emergency_prompt": true,
         "options": [
-          { "label": "AED has arrived", "next_node_id": "pediatric_aed", "style": "primary" },
-          { "label": "Baby starts breathing normally", "next_node_id": "monitor_breathing", "style": "secondary" },
-          { "label": "Continue until EMS arrives", "next_node_id": "continue_until_ems", "style": "danger" }
+          {
+            "label": "AED has arrived",
+            "next_node_id": "pediatric_aed",
+            "style": "primary"
+          },
+          {
+            "label": "Baby starts breathing normally",
+            "next_node_id": "monitor_breathing",
+            "style": "secondary"
+          },
+          {
+            "label": "Continue until EMS arrives",
+            "next_node_id": "continue_until_ems",
+            "style": "danger"
+          }
         ]
       },
       "child_cpr": {
         "id": "child_cpr",
         "type": "action",
         "headline": "Child CPR: 30 Pushes & 2 Breaths",
-        "instruction": "Call 911 / 112 on speakerphone and send someone for an AED. Lay child flat on a firm surface. Place the heel of 1 or 2 hands on the lower half of the breastbone. Push 5 cm (2 in) deep at 100–120/min for 30 pushes. Tilt head, lift chin, pinch nose, and give 2 gentle 1-second breaths watching for chest rise.",
+        "instruction": "Lay child flat on a firm surface; call 911 / 112 on speaker and send for an AED. Do 30 pushes on lower breastbone (1\u20132 hands, 5 cm / 2 in, 100\u2013120/min), then 2 gentle 1-sec breaths (tilt head, lift chin, pinch nose).",
         "timer_seconds": 120,
         "call_emergency_prompt": true,
         "options": [
-          { "label": "AED has arrived", "next_node_id": "pediatric_aed", "style": "primary" },
-          { "label": "Child starts breathing normally", "next_node_id": "monitor_breathing", "style": "secondary" },
-          { "label": "Continue until EMS arrives", "next_node_id": "continue_until_ems", "style": "danger" }
+          {
+            "label": "AED has arrived",
+            "next_node_id": "pediatric_aed",
+            "style": "primary"
+          },
+          {
+            "label": "Child starts breathing normally",
+            "next_node_id": "monitor_breathing",
+            "style": "secondary"
+          },
+          {
+            "label": "Continue until EMS arrives",
+            "next_node_id": "continue_until_ems",
+            "style": "danger"
+          }
         ]
       },
       "pediatric_aed": {
         "id": "pediatric_aed",
         "type": "action",
         "headline": "Use AED with Pediatric Pads",
-        "instruction": "Turn on the AED and follow voice prompts. Use pediatric pads or child key if available; adult pads may be used if pediatric pads are absent. If pads would touch on the chest, place one pad in the center of the chest and one in the center of the back. Stand clear during analysis and shock, then resume CPR immediately.",
+        "instruction": "Power on AED and use pediatric pads/key (adult pads if none). Put one pad on center chest and one on back if they would touch. Stand clear for shock, then resume CPR.",
         "warning": "Never allow AED pads to overlap or touch each other.",
         "options": [
-          { "label": "Resume Infant CPR (<1 yr)", "next_node_id": "infant_cpr", "style": "danger" },
-          { "label": "Resume Child CPR (1+ yr)", "next_node_id": "child_cpr", "style": "danger" }
+          {
+            "label": "Resume Infant CPR (<1 yr)",
+            "next_node_id": "infant_cpr",
+            "style": "danger"
+          },
+          {
+            "label": "Resume Child CPR (1+ yr)",
+            "next_node_id": "child_cpr",
+            "style": "danger"
+          }
         ]
       },
       "continue_until_ems": {
         "id": "continue_until_ems",
         "type": "terminal",
         "headline": "Keep Going Until EMS Takes Over",
-        "instruction": "Continue 30 compressions and 2 breaths with pauses under 10 seconds (if unable to give breaths, do continuous chest compressions). Swap rescuers every 2 minutes if a helper is present. Do not stop until paramedics take over or normal breathing returns.",
+        "instruction": "Cycle 30 pushes and 2 breaths with pauses under 10 sec (or compressions only). Swap every 2 min until EMS takes over or normal breathing returns.",
         "options": []
       },
       "monitor_breathing": {
         "id": "monitor_breathing",
         "type": "terminal",
         "headline": "Keep Airway Open & Monitor Closely",
-        "instruction": "Call 911 / 112 if not already called. If no spinal injury is suspected, place a child on their side in the recovery position, or hold an infant on their side with the head slightly lower than the body so fluids drain. Watch the chest continuously and start CPR immediately if breathing stops.",
+        "instruction": "Call 911 / 112. With no spinal injury, place child on side or hold infant sideways, head slightly low to drain fluids. Start CPR if breathing stops.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -95,14 +145,26 @@
   },
   "sources": [
     {
-      "name": "American Red Cross — Child & Baby CPR",
+      "name": "American Red Cross \u2014 Child & Baby CPR",
       "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/child-baby-cpr",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Heart Association — CPR & ECC Guidelines",
+      "name": "American Heart Association \u2014 CPR & ECC Guidelines",
       "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Pediatric First Aid/CPR/AED",
+      "url": "https://www.redcross.org/content/dam/redcross/atg/PDFs/Take_a_Class/Pediatric_Ready_Reference2.pdf"
+    },
+    {
+      "name": "First aid for a child who is unresponsive and not breathing",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/unresponsive-not-breathing-child"
+    },
+    {
+      "name": "How to resuscitate a child - NHS",
+      "url": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

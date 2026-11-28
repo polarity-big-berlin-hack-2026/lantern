@@ -16,11 +16,16 @@
     "battery acid",
     "cement burn",
     "caustic chemical",
-    "hazardous spill skin"
+    "hazardous spill skin",
+    "acid burn",
+    "bleach burn",
+    "chemical spill",
+    "skin contamination",
+    "drain cleaner"
   ],
   "do_not": [
-    "Do not try to neutralize acids with baking soda or alkalis with vinegar — chemical reactions create intense heat and worsen burns.",
-    "Do not touch the chemical with bare hands — protect yourself with gloves or a barrier.",
+    "Do not try to neutralize acids with baking soda or alkalis with vinegar \u2014 chemical reactions create intense heat and worsen burns.",
+    "Do not touch the chemical with bare hands \u2014 protect yourself with gloves or a barrier.",
     "Do not wash dry powdered chemicals with water before brushing off the loose powder first.",
     "Do not apply butter, ointments, creams, or home remedies to a chemical burn."
   ],
@@ -31,40 +36,60 @@
         "id": "protect_yourself_check_type",
         "type": "question",
         "headline": "Protect Yourself & Identify Chemical Form",
-        "instruction": "Put on gloves or use a clean barrier before helping. Call 911 / 112 immediately if the burn is larger than 7 cm (3 inches), involves the face, eyes, hands, feet, or groin, or if the person has trouble breathing. What type of exposure is it?",
+        "instruction": "Wear gloves or a barrier. Call 911 / 112 if burn is >7 cm (3 in), on face/eyes/hands/feet/groin, or affects breathing. What type of exposure?",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Dry powder or solid chemical (e.g., lime, cement, lye)", "next_node_id": "brush_dry_chemical", "style": "danger" },
-          { "label": "Liquid chemical splash on skin or clothing", "next_node_id": "flush_with_water", "style": "primary" },
-          { "label": "Chemical splashed into EYES", "next_node_id": "eye_flush_urgent", "style": "danger" }
+          {
+            "label": "Dry powder or solid chemical (e.g., lime, cement, lye)",
+            "next_node_id": "brush_dry_chemical",
+            "style": "danger"
+          },
+          {
+            "label": "Liquid chemical splash on skin or clothing",
+            "next_node_id": "flush_with_water",
+            "style": "primary"
+          },
+          {
+            "label": "Chemical splashed into EYES",
+            "next_node_id": "eye_flush_urgent",
+            "style": "danger"
+          }
         ]
       },
       "brush_dry_chemical": {
         "id": "brush_dry_chemical",
         "type": "action",
         "headline": "Brush Off Dry Powder Before Using Water",
-        "instruction": "Using a gloved hand, dry cloth, or piece of cardboard, gently brush as much dry powder off the skin as possible BEFORE rinsing — some dry chemicals activate and heat up when wet. Carefully cut or pull away contaminated clothing and jewelry.",
+        "instruction": "Brush all dry powder off FIRST with a gloved hand, dry cloth, or cardboard (water can activate heat). Cut or pull off contaminated clothes and jewelry.",
         "warning": "Avoid blowing powder toward the victim's or your own eyes and face.",
         "options": [
-          { "label": "Dry powder brushed off — flush with water now", "next_node_id": "flush_with_water", "style": "primary" }
+          {
+            "label": "Dry powder brushed off \u2014 flush with water now",
+            "next_node_id": "flush_with_water",
+            "style": "primary"
+          }
         ]
       },
       "flush_with_water": {
         "id": "flush_with_water",
         "type": "action",
         "headline": "Flush Continuously for at Least 20 Minutes",
-        "instruction": "Rinse the affected area continuously under cool, gently running water for AT LEAST 20 minutes (longer for strong alkalis like drain cleaner or wet cement). Remove contaminated clothing, shoes, and watches while flushing, making sure runoff drains away from uninjured skin and eyes.",
+        "instruction": "Flush continuously with gentle cool running water for 20+ min (longer for alkalis/cement). Remove contaminated clothes while flushing; keep runoff off healthy skin.",
         "timer_seconds": 1200,
-        "warning": "Use a gentle stream — high pressure can drive chemicals deeper into tissue.",
+        "warning": "Use a gentle stream \u2014 high pressure can drive chemicals deeper into tissue.",
         "options": [
-          { "label": "Flushed 20+ minutes — proceed to dressing", "next_node_id": "dress_and_seek_care", "style": "primary" }
+          {
+            "label": "Flushed 20+ minutes \u2014 proceed to dressing",
+            "next_node_id": "dress_and_seek_care",
+            "style": "primary"
+          }
         ]
       },
       "eye_flush_urgent": {
         "id": "eye_flush_urgent",
         "type": "terminal",
         "headline": "Flush Eyes Immediately for 20+ Minutes",
-        "instruction": "Flush the affected eye(s) immediately with continuous lukewarm or cool clean water for at least 20 minutes, tilting the head so water runs AWAY from the uninjured eye. Gently hold eyelids open and remove contact lenses if they rinse out easily. Call 911 / 112 for emergency eye care and bring the chemical label.",
+        "instruction": "Flush eye(s) continuously with cool/lukewarm water for 20+ min, tilting away from the good eye. Hold lids open (remove contacts if easy), call 911 / 112, bring label.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -72,21 +97,41 @@
         "id": "dress_and_seek_care",
         "type": "terminal",
         "headline": "Cover Loosely & Get Emergency Medical Care",
-        "instruction": "If burning pain returns after 20 minutes, flush again for another 10–15 minutes. Loosely cover the burn with a clean, dry, sterile dressing or clean cloth. Seek urgent medical care (or call Poison Control: 1-800-222-1222 in the US) and bring the chemical container, label, or Safety Data Sheet if safe.",
+        "instruction": "If burning returns, flush 10\u201315 min more. Cover loosely with clean dry gauze; get urgent care (US Poison Control: 1-800-222-1222) and bring the label/SDS if safe.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "NHS — Acid and Chemical Burns",
+      "name": "NHS \u2014 Acid and Chemical Burns",
       "url": "https://www.nhs.uk/conditions/acid-and-chemical-burns/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Burn First Aid",
+      "name": "American Red Cross \u2014 Burn First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/burns",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Acid and chemical burns - NHS",
+      "url": "https://www.nhs.uk/conditions/acid-and-chemical-burns",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "First Aid Procedures for Chemical Hazards | NIOSH | CDC",
+      "url": "https://www.cdc.gov/niosh/npg/firstaid.html",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "What to do in a chemical emergency - GOV.UK",
+      "url": "https://www.gov.uk/government/publications/chemical-emergencies-information-for-the-public/what-to-do-in-a-chemical-emergency",
+      "retrieved_at": "2026-11-28T14:50:56Z"
+    },
+    {
+      "name": "First aid for acid burns | British Red Cross",
+      "url": "https://www.redcross.org.uk/stories/health-and-social-care/first-aid/first-aid-for-acid-burns",
+      "retrieved_at": "2026-11-28T14:50:56Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

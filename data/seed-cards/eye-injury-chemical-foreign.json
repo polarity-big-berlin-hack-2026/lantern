@@ -16,12 +16,16 @@
     "foreign object eye",
     "eye burn",
     "eye trauma",
-    "acid in eye"
+    "acid in eye",
+    "chemical splash",
+    "object in eye",
+    "eye bleeding",
+    "blurred vision"
   ],
   "do_not": [
     "Do not rub, press, or apply pressure to an injured eye.",
     "Do not try to pull out an object embedded or stuck in the eyeball.",
-    "Do not use chemical neutralizers, vinegar, or eye drops on a chemical splash — use clean water only.",
+    "Do not use chemical neutralizers, vinegar, or eye drops on a chemical splash \u2014 use clean water only.",
     "Do not try to remove contact lenses if the eye is cut, bleeding, or penetrated."
   ],
   "decision_tree": {
@@ -31,49 +35,69 @@
         "id": "identify_injury",
         "type": "question",
         "headline": "Identify the Type of Eye Injury",
-        "instruction": "Keep the person calm and ask them not to rub or squeeze the eye shut. Determine whether a chemical splashed in, an object cut or penetrated the eye, or loose grit is on the surface.",
+        "instruction": "Keep them calm and stop them from rubbing or squeezing the eye. Identify whether it is a chemical splash, penetrating cut/object, or loose grit.",
         "options": [
-          { "label": "Chemical or liquid splashed in eye", "next_node_id": "chemical_flush", "style": "danger" },
-          { "label": "Object stuck in eye or cut/bleeding", "next_node_id": "penetrating_shield", "style": "danger" },
-          { "label": "Loose dust, grit, or eyelash on surface", "next_node_id": "surface_debris", "style": "primary" }
+          {
+            "label": "Chemical or liquid splashed in eye",
+            "next_node_id": "chemical_flush",
+            "style": "danger"
+          },
+          {
+            "label": "Object stuck in eye or cut/bleeding",
+            "next_node_id": "penetrating_shield",
+            "style": "danger"
+          },
+          {
+            "label": "Loose dust, grit, or eyelash on surface",
+            "next_node_id": "surface_debris",
+            "style": "primary"
+          }
         ]
       },
       "chemical_flush": {
         "id": "chemical_flush",
         "type": "action",
-        "headline": "Flush Eye Immediately for 15–20 Minutes",
-        "instruction": "Tilt the head so the injured eye is lowest so rinse water does not run into the uninjured eye. Gently hold the eyelids open and flush continuously with lukewarm clean tap water or saline for at least 15–20 minutes. Have someone call 911 / 112 or Poison Control. Remove contact lenses only if they flush out easily.",
-        "warning": "Seconds matter — start flushing with water before looking for a phone or container.",
+        "headline": "Flush Eye Immediately for 15\u201320 Minutes",
+        "instruction": "Tilt injured eye lowest, hold lids open, and flush with lukewarm water/saline 15\u201320 min. Call 911 / 112 or Poison Control; remove contacts only if they rinse out.",
+        "warning": "Seconds matter \u2014 start flushing with water before looking for a phone or container.",
         "timer_seconds": 900,
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Flushed continuously for 15–20 min", "next_node_id": "chemical_aftercare", "style": "primary" }
+          {
+            "label": "Flushed continuously for 15\u201320 min",
+            "next_node_id": "chemical_aftercare",
+            "style": "primary"
+          }
         ]
       },
       "chemical_aftercare": {
         "id": "chemical_aftercare",
         "type": "terminal",
         "headline": "Get Emergency Eye Care Now",
-        "instruction": "Loosely cover the eye with a clean sterile pad only if comfortable — never apply pressure. Take the chemical container or a clear photo of its label for emergency doctors. If burning or stinging continues while waiting for EMS, keep flushing with clean water.",
+        "instruction": "Loosely cover with a sterile pad only if comfortable (no pressure) and bring the chemical container or label photo. Keep flushing with water if burning persists.",
         "call_emergency_prompt": true,
         "options": []
       },
       "penetrating_shield": {
         "id": "penetrating_shield",
         "type": "action",
-        "headline": "Shield Eye — Do Not Touch Object",
-        "instruction": "Call 911 / 112 immediately. Leave any embedded object in place. Gently tape a rigid shield (such as the bottom of a paper cup) resting on the brow and cheekbone around the eye without touching the eyeball or object. Ask the person to keep both eyes still, as moving the good eye moves the injured one.",
+        "headline": "Shield Eye \u2014 Do Not Touch Object",
+        "instruction": "Call 911 / 112 now; leave embedded objects in place. Tape a rigid shield (e.g., paper cup) onto brow and cheekbone without touching the eye/object; keep BOTH eyes still.",
         "warning": "Never press on the eyeball or attempt to pull out embedded glass, metal, or wood.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Shield placed & EMS called", "next_node_id": "penetrating_wait", "style": "primary" }
+          {
+            "label": "Shield placed & EMS called",
+            "next_node_id": "penetrating_wait",
+            "style": "primary"
+          }
         ]
       },
       "penetrating_wait": {
         "id": "penetrating_wait",
         "type": "terminal",
         "headline": "Keep Still & Wait for Emergency Care",
-        "instruction": "Have the person rest semi-upright or lying flat with head slightly raised. Do not give food, water, or painkillers in case emergency eye surgery is needed. Keep them calm and help them avoid coughing, bending over, or straining.",
+        "instruction": "Rest semi-upright or flat with head slightly raised; avoid coughing, bending, or straining. Give NO food, water, or painkillers in case eye surgery is needed.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -81,21 +105,36 @@
         "id": "surface_debris",
         "type": "terminal",
         "headline": "Rinse Gently & Check Vision",
-        "instruction": "Wash your hands first. Ask the person to blink or flush gently with clean water or sterile saline from the inner corner outward. Do not use tweezers, fingernails, or cotton swabs directly on the colored part of the eye. Seek urgent medical care if pain, blurred vision, redness, light sensitivity, or grit sensation persists.",
+        "instruction": "Wash hands; blink or rinse with water/saline inner-to-outer\u2014never use tweezers or swabs on the iris. Get urgent care if pain, blur, redness, or grit persists.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Red Cross — Eye Injuries First Aid",
+      "name": "American Red Cross \u2014 Eye Injuries First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/eye-injuries",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Eye Injuries",
+      "name": "NHS \u2014 Eye Injuries",
       "url": "https://www.nhs.uk/conditions/eye-injuries/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Eye Injury: Symptoms and Treatment | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/eye-injury",
+      "retrieved_at": "2026-11-28T14:27:01Z"
+    },
+    {
+      "name": "Eye Injury :: Healthier Together",
+      "url": "https://www.abbhealthiertogether.cymru.nhs.uk/parentscarers/worried-your-child-unwell/eye-injury",
+      "retrieved_at": "2026-11-28T14:27:01Z"
+    },
+    {
+      "name": "Eye injuries - NHS",
+      "url": "https://www.nhs.uk/conditions/eye-injuries",
+      "retrieved_at": "2026-11-28T14:27:01Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

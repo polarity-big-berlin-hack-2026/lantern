@@ -15,11 +15,16 @@
     "storm strike",
     "flash burn",
     "cardiac arrest lightning",
-    "unconscious storm"
+    "unconscious storm",
+    "thunderstorm",
+    "electrocution",
+    "cpr",
+    "cardiac arrest",
+    "burns"
   ],
   "do_not": [
-    "Do not hesitate to touch the victim — lightning victims carry NO residual electrical charge.",
-    "Do not skip hospital evaluation even if the person wakes up and feels fine — hidden heart rhythm injuries are common.",
+    "Do not hesitate to touch the victim \u2014 lightning victims carry NO residual electrical charge.",
+    "Do not skip hospital evaluation even if the person wakes up and feels fine \u2014 hidden heart rhythm injuries are common.",
     "Do not remain under isolated trees or on exposed hilltops if active lightning is still overhead."
   ],
   "decision_tree": {
@@ -28,40 +33,60 @@
       "scene_safety_and_triage": {
         "id": "scene_safety_and_triage",
         "type": "question",
-        "headline": "Safe to Touch — Call 911 & Check Breathing",
-        "instruction": "Call 911 / 112 immediately. Lightning victims do NOT hold an electric charge and are safe to touch. If strikes are still hitting your immediate exposed spot, move the victim to safer shelter if possible. Is the person responsive and breathing normally?",
+        "headline": "Safe to Touch \u2014 Call 911 & Check Breathing",
+        "instruction": "Call 911 / 112 now\u2014victims carry NO electrical charge and are safe to touch. Move to safer shelter if strikes continue. Are they awake and breathing?",
         "call_emergency_prompt": true,
         "warning": "If multiple people were struck, treat those who are unresponsive and NOT breathing first.",
         "options": [
-          { "label": "Unresponsive & NOT breathing (or gasping)", "next_node_id": "start_cpr_immediately", "style": "danger" },
-          { "label": "Unresponsive but breathing normally", "next_node_id": "recovery_and_monitor", "style": "primary" },
-          { "label": "Awake and breathing normally", "next_node_id": "check_injuries_and_eval", "style": "primary" }
+          {
+            "label": "Unresponsive & NOT breathing (or gasping)",
+            "next_node_id": "start_cpr_immediately",
+            "style": "danger"
+          },
+          {
+            "label": "Unresponsive but breathing normally",
+            "next_node_id": "recovery_and_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "Awake and breathing normally",
+            "next_node_id": "check_injuries_and_eval",
+            "style": "primary"
+          }
         ]
       },
       "start_cpr_immediately": {
         "id": "start_cpr_immediately",
         "type": "action",
         "headline": "Start CPR & Get an AED Immediately",
-        "instruction": "Lay the victim flat on their back and begin CPR right away. Push hard and fast in the center of the chest (100–120 compressions/min, 5–6 cm deep). Give 2 rescue breaths per 30 compressions if trained. Send someone for an AED and apply pads as soon as it arrives.",
+        "instruction": "Lay flat and start CPR now: push center-chest 5\u20136 cm deep at 100\u2013120/min (30:2 breaths if trained). Send for an AED and apply pads immediately.",
         "timer_seconds": 120,
         "warning": "Lightning cardiac arrest victims have a high chance of survival when CPR starts immediately.",
         "options": [
-          { "label": "Victim begins breathing normally", "next_node_id": "recovery_and_monitor", "style": "primary" },
-          { "label": "Still not breathing — continue CPR", "next_node_id": "continue_cpr_terminal", "style": "danger" }
+          {
+            "label": "Victim begins breathing normally",
+            "next_node_id": "recovery_and_monitor",
+            "style": "primary"
+          },
+          {
+            "label": "Still not breathing \u2014 continue CPR",
+            "next_node_id": "continue_cpr_terminal",
+            "style": "danger"
+          }
         ]
       },
       "continue_cpr_terminal": {
         "id": "continue_cpr_terminal",
         "type": "terminal",
         "headline": "Continue Uninterrupted CPR Until EMS Arrives",
-        "instruction": "Keep giving continuous CPR cycles and follow all AED voice prompts without stopping. Switch rescuers every 2 minutes if help is available to prevent fatigue. Continue until paramedics take over or the victim breathes normally.",
+        "instruction": "Continue uninterrupted CPR and follow AED prompts without stopping. Swap rescuers every 2 minutes if possible until EMS takes over or breathing returns.",
         "options": []
       },
       "recovery_and_monitor": {
         "id": "recovery_and_monitor",
         "type": "terminal",
         "headline": "Protect Airway & Monitor Continuously",
-        "instruction": "Watch breathing every second — breathing can stop again after a lightning strike. If there is no suspected neck or spine injury from being thrown, gently roll them onto their side in the recovery position. Keep them warm, check for burns or bleeding, and wait for EMS.",
+        "instruction": "Watch breathing constantly\u2014it can stop again. Roll onto their side if no spine injury is suspected, keep warm, check for burns/bleeding, and await EMS.",
         "warning": "Be ready to restart CPR immediately if breathing slows or stops.",
         "options": []
       },
@@ -69,21 +94,36 @@
         "id": "check_injuries_and_eval",
         "type": "terminal",
         "headline": "Check for Hidden Trauma & Get Hospital Care",
-        "instruction": "Keep the person lying still and calm in a safe shelter. Check for burns (especially near metal jewelry/zippers), broken bones from the blast wave, confusion, ringing ears, or vision problems. Insist on emergency hospital evaluation (including heart monitoring) even if symptoms seem mild.",
+        "instruction": "Keep them still in safe shelter and check for burns (near metal), fractures, confusion, or ear/eye issues. Insist on hospital heart monitoring even if mild.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Lightning Safety & First Aid",
+      "name": "CDC \u2014 Lightning Safety & First Aid",
       "url": "https://www.cdc.gov/lightning/safety/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Lightning Safety",
+      "name": "American Red Cross \u2014 Lightning Safety",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/thunderstorm.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Frequently Asked Questions About Lightning | Lightning | CDC",
+      "url": "https://www.cdc.gov/lightning/faq/index.html",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    },
+    {
+      "name": "HAZARD HAZARD ALERT ALERT",
+      "url": "https://stacks.cdc.gov/view/cdc/85501/cdc_85501_DS1.pdf",
+      "retrieved_at": "2026-11-28T14:43:41Z"
+    },
+    {
+      "name": "Lightning Strike Injury - American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/lightning-strike-injury",
+      "retrieved_at": "2026-11-28T14:43:41Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

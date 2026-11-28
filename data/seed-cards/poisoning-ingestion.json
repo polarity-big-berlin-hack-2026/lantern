@@ -16,12 +16,19 @@
     "detergent pod",
     "wrong medication",
     "drank chemical",
-    "poison control"
+    "poison control",
+    "poison",
+    "overdose",
+    "swallowed",
+    "medicine",
+    "bleach",
+    "chemicals",
+    "drugs"
   ],
   "do_not": [
-    "Do not induce vomiting — corrosive chemicals burn the throat and airway a second time coming back up.",
+    "Do not induce vomiting \u2014 corrosive chemicals burn the throat and airway a second time coming back up.",
     "Do not give syrup of ipecac, activated charcoal, salt water, or home remedies unless explicitly instructed by Poison Control or EMS.",
-    "Do not throw away the product bottle, pill container, or packaging — doctors need the exact ingredients."
+    "Do not throw away the product bottle, pill container, or packaging \u2014 doctors need the exact ingredients."
   ],
   "decision_tree": {
     "root_node_id": "check_critical_signs",
@@ -30,37 +37,57 @@
         "id": "check_critical_signs",
         "type": "question",
         "headline": "Check Breathing & Alertness First",
-        "instruction": "Check the person right away. Are they unresponsive, drowsy, struggling to breathe, having a seizure, or showing burns, drooling, or blisters around the mouth?",
+        "instruction": "Check now: Are they unresponsive, drowsy, struggling to breathe, seizing, or showing mouth burns, drooling, or blisters?",
         "options": [
-          { "label": "Yes — severe or life-threatening symptoms", "next_node_id": "call_911_critical", "style": "danger" },
-          { "label": "No — awake, alert, breathing normally", "next_node_id": "gather_info_call_poison", "style": "primary" }
+          {
+            "label": "Yes \u2014 severe or life-threatening symptoms",
+            "next_node_id": "call_911_critical",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 awake, alert, breathing normally",
+            "next_node_id": "gather_info_call_poison",
+            "style": "primary"
+          }
         ]
       },
       "call_911_critical": {
         "id": "call_911_critical",
         "type": "action",
         "headline": "Call 911 / 112 Immediately",
-        "instruction": "Call 911 / 112 right now. If they are unresponsive and NOT breathing, start hands-only CPR (avoid mouth-to-mouth if toxic chemical residue is on the mouth). If unresponsive but breathing, place them on their side in the recovery position.",
+        "instruction": "Call 911 / 112 now. If not breathing, start hands-only CPR (no mouth-to-mouth with chemical residue); if breathing, roll them onto their side.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Airway protected / waiting for EMS", "next_node_id": "preserve_evidence_wait", "style": "primary" }
+          {
+            "label": "Airway protected / waiting for EMS",
+            "next_node_id": "preserve_evidence_wait",
+            "style": "primary"
+          }
         ]
       },
       "gather_info_call_poison": {
         "id": "gather_info_call_poison",
         "type": "question",
         "headline": "Call Poison Control with Container Ready",
-        "instruction": "Call Poison Control immediately (US: 1-800-222-1222; UK: 111; or local emergency number). Have ready: the container label, estimated amount swallowed, time ingested, and the person's age and weight. What was swallowed?",
+        "instruction": "Call Poison Control (US: 1-800-222-1222; UK: 111) with container label, amount/time swallowed, and age/weight ready. What was swallowed?",
         "options": [
-          { "label": "Household chemical, cleaner, battery, or caustic", "next_node_id": "chemical_ingestion_care", "style": "danger" },
-          { "label": "Medication, pills, vitamins, or unknown plant", "next_node_id": "preserve_evidence_wait", "style": "primary" }
+          {
+            "label": "Household chemical, cleaner, battery, or caustic",
+            "next_node_id": "chemical_ingestion_care",
+            "style": "danger"
+          },
+          {
+            "label": "Medication, pills, vitamins, or unknown plant",
+            "next_node_id": "preserve_evidence_wait",
+            "style": "primary"
+          }
         ]
       },
       "chemical_ingestion_care": {
         "id": "chemical_ingestion_care",
         "type": "terminal",
         "headline": "Wipe Mouth, Do Not Induce Vomiting",
-        "instruction": "Gently wipe any remaining chemical from around the mouth with a damp cloth and have the person rinse their mouth and spit it out. Do NOT make them vomit. Only give small sips of water or milk if Poison Control or EMS specifically tells you to. If a button battery was swallowed, go to the ER immediately.",
+        "instruction": "Wipe mouth with a damp cloth, rinse and spit\u2014do NOT induce vomiting. Give water/milk ONLY if Poison Control says so; go to the ER now for a button battery.",
         "warning": "Button batteries and drain cleaners cause severe internal burns within 2 hours.",
         "options": []
       },
@@ -68,26 +95,41 @@
         "id": "preserve_evidence_wait",
         "type": "terminal",
         "headline": "Follow Poison Control & Save the Container",
-        "instruction": "Keep the person calm, seated or lying on their side, and follow Poison Control or EMS instructions exactly. Save the original container, pill bottle, or leftover substance to show doctors. Monitor closely — call 911 / 112 immediately if drowsiness, confusion, vomiting, or breathing difficulty starts.",
+        "instruction": "Follow Poison Control/EMS instructions, keep them seated or on their side, and save the container for doctors. Call 911 / 112 if severe symptoms start.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "America's Poison Centers — Poison Help",
+      "name": "America's Poison Centers \u2014 Poison Help",
       "url": "https://poisoncenters.org/prevention",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "CDC — Poisoning First Aid",
+      "name": "CDC \u2014 Poisoning First Aid",
       "url": "https://www.cdc.gov/niosh/topics/firstaid/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Poisoning",
+      "name": "NHS \u2014 Poisoning",
       "url": "https://www.nhs.uk/conditions/poisoning/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for poisoning | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
+    },
+    {
+      "name": "Baby or child who has swallowed something harmful",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
+    },
+    {
+      "name": "Poisoning - NHS",
+      "url": "https://www.nhs.uk/conditions/poisoning",
+      "retrieved_at": "2026-11-28T14:48:29Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

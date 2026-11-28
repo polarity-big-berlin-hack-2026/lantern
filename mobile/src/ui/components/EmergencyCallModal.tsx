@@ -10,15 +10,23 @@ interface EmergencyCallModalProps {
   onClose: () => void;
 }
 
+const SAFE_PHONE_RE = /^[0-9+*#]{2,15}$/;
+
+function sanitizeDialNumber(raw: string): string {
+  const cleaned = raw.replace(/[\s\-().]/g, "");
+  return SAFE_PHONE_RE.test(cleaned) ? cleaned : "112";
+}
+
 export function EmergencyCallModal({
   visible,
   emergencyNumber,
   theme,
   onClose,
 }: EmergencyCallModalProps) {
+  const safeNumber = sanitizeDialNumber(emergencyNumber);
   const handleDial = async () => {
     onClose();
-    const url = `tel:${emergencyNumber}`;
+    const url = `tel:${safeNumber}`;
     try {
       await Linking.openURL(url);
     } catch {

@@ -16,12 +16,16 @@
     "freezing",
     "frostnip",
     "blisters cold",
-    "white ears"
+    "white ears",
+    "frozen skin",
+    "numb fingers",
+    "pale toes",
+    "hypothermia"
   ],
   "do_not": [
-    "Do not rub or massage frostbitten skin or rub it with snow — this shreds frozen tissue.",
+    "Do not rub or massage frostbitten skin or rub it with snow \u2014 this shreds frozen tissue.",
     "Do not thaw frostbitten skin if there is any chance it will refreeze before reaching shelter.",
-    "Do not use direct dry heat like stoves, fires, heating pads, or hot water — numb skin burns easily.",
+    "Do not use direct dry heat like stoves, fires, heating pads, or hot water \u2014 numb skin burns easily.",
     "Do not pop frostbite blisters or walk on frostbitten feet unless escape requires it."
   ],
   "decision_tree": {
@@ -31,17 +35,25 @@
         "id": "check_hypothermia",
         "type": "question",
         "headline": "Check for Hypothermia First",
-        "instruction": "Life-threatening hypothermia always takes priority over frostbite. Is the person shivering uncontrollably, confused, slurring speech, clumsy, very drowsy, or unresponsive?",
+        "instruction": "Treat hypothermia first. Check for uncontrolled shivering, confusion, slurred speech, clumsiness, extreme drowsiness, or unresponsiveness.",
         "options": [
-          { "label": "Yes — signs of hypothermia present", "next_node_id": "treat_hypothermia_first", "style": "danger" },
-          { "label": "No — awake, alert, localized frozen skin only", "next_node_id": "check_refreeze_risk", "style": "primary" }
+          {
+            "label": "Yes \u2014 signs of hypothermia present",
+            "next_node_id": "treat_hypothermia_first",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 awake, alert, localized frozen skin only",
+            "next_node_id": "check_refreeze_risk",
+            "style": "primary"
+          }
         ]
       },
       "treat_hypothermia_first": {
         "id": "treat_hypothermia_first",
         "type": "terminal",
         "headline": "Treat Hypothermia & Call Emergency Services",
-        "instruction": "Call 911 / 112 immediately. Move the person gently to warm shelter, remove wet clothing, and warm their core (chest, neck, head, groin) with dry blankets or warm dry packs. Do not warm frozen extremities first or handle the person roughly. Wait for EMS.",
+        "instruction": "Call 911 / 112 now. Move gently to shelter, strip wet clothes, and warm core (chest, neck, head, groin) with dry blankets/packs\u2014never warm limbs first.",
         "call_emergency_prompt": true,
         "warning": "Severe hypothermia can cause cardiac arrest if handled roughly.",
         "options": []
@@ -50,28 +62,40 @@
         "id": "check_refreeze_risk",
         "type": "question",
         "headline": "Move to Shelter & Check Refreeze Risk",
-        "instruction": "Move into a warm indoor area. Gently remove wet clothing, boots, rings, and watches before swelling starts. Can the affected area stay continuously warm with ZERO chance of refreezing before medical care?",
+        "instruction": "Move indoors and gently remove wet clothes, boots, rings, and watches before swelling. Can the area stay warm with ZERO refreeze risk until medical care?",
         "options": [
-          { "label": "Yes — safely indoors, will not refreeze", "next_node_id": "rewarm_warm_water", "style": "primary" },
-          { "label": "No — still outdoors or risk of refreezing", "next_node_id": "protect_do_not_thaw", "style": "danger" }
+          {
+            "label": "Yes \u2014 safely indoors, will not refreeze",
+            "next_node_id": "rewarm_warm_water",
+            "style": "primary"
+          },
+          {
+            "label": "No \u2014 still outdoors or risk of refreezing",
+            "next_node_id": "protect_do_not_thaw",
+            "style": "danger"
+          }
         ]
       },
       "rewarm_warm_water": {
         "id": "rewarm_warm_water",
         "type": "action",
         "headline": "Soak in Warm (Not Hot) Water",
-        "instruction": "Immerse the frostbitten area in warm water (37–39°C / 98–102°F — test with an uninjured hand so it feels comfortable, never hot) for 20 to 30 minutes until the skin turns soft and pink or red. For nose or ears, apply warm wet cloths. Expect throbbing pain as feeling returns.",
+        "instruction": "Soak in warm water (37\u201339\u00b0C / 98\u2013102\u00b0F, test with uninjured hand) 20\u201330 min until soft and pink/red; use warm wet cloths for nose/ears. Expect throbbing pain.",
         "timer_seconds": 1200,
-        "warning": "Never use campfires, radiators, hair dryers, or hot water — numb tissue will burn severely.",
+        "warning": "Never use campfires, radiators, hair dryers, or hot water \u2014 numb tissue will burn severely.",
         "options": [
-          { "label": "Skin has thawed and softened", "next_node_id": "post_rewarm_care", "style": "primary" }
+          {
+            "label": "Skin has thawed and softened",
+            "next_node_id": "post_rewarm_care",
+            "style": "primary"
+          }
         ]
       },
       "protect_do_not_thaw": {
         "id": "protect_do_not_thaw",
         "type": "terminal",
         "headline": "Protect Area & Delay Thawing",
-        "instruction": "Do NOT attempt to thaw frostbitten tissue if it could refreeze — thawing and refreezing causes far worse tissue destruction. Keep the area dry, wrap loosely in clean dry dressings (place gauze between fingers or toes), avoid walking on frozen feet if possible, and get to warm shelter and medical care.",
+        "instruction": "Do NOT thaw if refreeze is possible. Keep dry, wrap loosely (gauze between fingers/toes), avoid walking on frozen feet if able, and get to shelter and care.",
         "warning": "Refreezing thawed tissue greatly increases the risk of permanent damage or amputation.",
         "options": []
       },
@@ -79,22 +103,37 @@
         "id": "post_rewarm_care",
         "type": "terminal",
         "headline": "Dry Gently, Bandage Loosely & Get Medical Care",
-        "instruction": "Let the skin air-dry or pat very gently with a clean towel without rubbing. Wrap loosely with sterile dry bandages, placing clean gauze or cotton between thawed fingers or toes to keep them separated. Elevate the limb to reduce swelling, give warm non-alcoholic drinks, and seek urgent medical evaluation.",
-        "warning": "Leave any blisters intact — do not break or drain them.",
+        "instruction": "Air-dry or pat gently\u2014no rubbing\u2014and wrap loosely in sterile gauze, separating fingers/toes. Elevate limb, give warm non-alcoholic drinks, and get urgent care.",
+        "warning": "Leave any blisters intact \u2014 do not break or drain them.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC — Preventing Frostbite",
+      "name": "CDC \u2014 Preventing Frostbite",
       "url": "https://www.cdc.gov/winter-weather/prevention/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Frostbite",
+      "name": "NHS \u2014 Frostbite",
       "url": "https://www.nhs.uk/conditions/frostbite/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Frostbite - NHS",
+      "url": "https://www.nhs.uk/conditions/frostbite",
+      "retrieved_at": "2026-11-28T14:42:36Z"
+    },
+    {
+      "name": "Cold-related Illnesses in Workers | Cold Stress | CDC",
+      "url": "https://www.cdc.gov/niosh/cold-stress/about/related-illness.html",
+      "retrieved_at": "2026-11-28T14:42:36Z"
+    },
+    {
+      "name": "Hypothermia and Frostbite | Winter Storm Safety | Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/hypothermia-and-frostbite.html",
+      "retrieved_at": "2026-11-28T14:42:36Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

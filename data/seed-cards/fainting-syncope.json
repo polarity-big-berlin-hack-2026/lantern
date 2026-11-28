@@ -16,10 +16,13 @@
     "dizzy collapse",
     "vasovagal",
     "woozy",
-    "collapsed briefly"
+    "collapsed briefly",
+    "collapse",
+    "blackout",
+    "dizzy"
   ],
   "do_not": [
-    "Do not pull the person upright or let them stand up right away — standing too soon can trigger another faint.",
+    "Do not pull the person upright or let them stand up right away \u2014 standing too soon can trigger another faint.",
     "Do not splash cold water on their face, slap them, or use smelling salts.",
     "Do not give food or water until they are completely awake and alert."
   ],
@@ -30,37 +33,57 @@
         "id": "check_recovery",
         "type": "question",
         "headline": "Did They Wake Up Within 1 Minute?",
-        "instruction": "Check responsiveness and breathing right away. Simple fainting (vasovagal syncope) normally resolves within 30 to 60 seconds once the person is lying flat.",
+        "instruction": "Check response and breathing now. Simple fainting normally resolves within 30\u201360 seconds once lying flat.",
         "options": [
-          { "label": "Yes — waking up & breathing normally", "next_node_id": "lay_flat_check_injury", "style": "primary" },
-          { "label": "No — still unresponsive or abnormal breathing", "next_node_id": "not_waking_ems", "style": "danger" }
+          {
+            "label": "Yes \u2014 waking up & breathing normally",
+            "next_node_id": "lay_flat_check_injury",
+            "style": "primary"
+          },
+          {
+            "label": "No \u2014 still unresponsive or abnormal breathing",
+            "next_node_id": "not_waking_ems",
+            "style": "danger"
+          }
         ]
       },
       "lay_flat_check_injury": {
         "id": "lay_flat_check_injury",
         "type": "action",
         "headline": "Keep Lying Flat & Check for Fall Injuries",
-        "instruction": "Have the person stay lying flat on their back for at least 10 minutes. Gently elevate their legs about 12 inches (30 cm) if there is no head, neck, or leg injury. Loosen tight collars or belts, ensure fresh air, and check their head and body for bumps, pain, or bleeding from the fall.",
+        "instruction": "Keep them flat at least 10 min and raise legs 30 cm (12 in) if no head, neck, or leg injury. Loosen tight clothes, get fresh air, and check for fall injuries.",
         "timer_seconds": 600,
         "options": [
-          { "label": "Check for emergency red flags", "next_node_id": "check_red_flags_syncope", "style": "primary" }
+          {
+            "label": "Check for emergency red flags",
+            "next_node_id": "check_red_flags_syncope",
+            "style": "primary"
+          }
         ]
       },
       "check_red_flags_syncope": {
         "id": "check_red_flags_syncope",
         "type": "question",
         "headline": "Screen for Cardiac or Serious Red Flags",
-        "instruction": "Check whether any of these apply: chest pain, shortness of breath, racing or irregular heartbeat, fainting during exercise, hard head impact, pregnancy, diabetes, over age 50 with a first-time faint, or repeated fainting episodes.",
+        "instruction": "Check for: chest pain, breathing trouble, irregular heartbeat, exercise faint, head impact, pregnancy, diabetes, first faint over age 50, or repeated faints.",
         "options": [
-          { "label": "Yes — one or more red flags present", "next_node_id": "call_ems_syncope", "style": "danger" },
-          { "label": "No red flags & feeling steadily better", "next_node_id": "gradual_recovery", "style": "primary" }
+          {
+            "label": "Yes \u2014 one or more red flags present",
+            "next_node_id": "call_ems_syncope",
+            "style": "danger"
+          },
+          {
+            "label": "No red flags & feeling steadily better",
+            "next_node_id": "gradual_recovery",
+            "style": "primary"
+          }
         ]
       },
       "not_waking_ems": {
         "id": "not_waking_ems",
         "type": "terminal",
         "headline": "Call 911 / 112 Immediately",
-        "instruction": "If the person does not wake up within 1 minute, call emergency services immediately. If breathing normally (and no spinal injury is suspected), turn them onto their side in the recovery position. If not breathing or only gasping, start hard, fast chest compressions (CPR) right away and get an AED.",
+        "instruction": "Call 911 / 112 now if unresponsive over 1 min. Place in recovery position if breathing normally (no spinal injury); if not breathing or gasping, start CPR and get an AED.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -68,7 +91,7 @@
         "id": "call_ems_syncope",
         "type": "terminal",
         "headline": "Get Emergency Medical Evaluation",
-        "instruction": "Call 911 / 112 immediately — fainting with chest pain, exertion, head impact, or breathing trouble can indicate a serious heart rhythm problem or internal injury. Keep the person lying flat, warm, and still while awaiting paramedics.",
+        "instruction": "Call 911 / 112 now\u2014red-flag fainting can signal heart arrhythmia or internal injury. Keep them lying flat, warm, and still until EMS arrives.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -76,21 +99,36 @@
         "id": "gradual_recovery",
         "type": "terminal",
         "headline": "Sit Up Slowly & Hydrate",
-        "instruction": "After resting flat for 10–15 minutes, help the person sit up slowly for a few minutes before trying to stand. Once fully alert, offer cool sips of water. If dizziness or tunnel vision returns, lie flat again immediately. Advise seeing a doctor to evaluate the cause of fainting.",
+        "instruction": "After 10\u201315 min flat, sit up slowly before standing; give water sips once alert. Lie back down if dizzy or tunnel vision returns, and see a doctor.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Red Cross — Fainting First Aid",
+      "name": "American Red Cross \u2014 Fainting First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/fainting",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Fainting",
+      "name": "NHS \u2014 Fainting",
       "url": "https://www.nhs.uk/conditions/fainting/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Fainting - NHS",
+      "url": "https://www.nhs.uk/symptoms/fainting",
+      "retrieved_at": "2026-11-28T14:36:30Z"
+    },
+    {
+      "name": "Syncope (fainting) in children and young people :: Kingston and Richmond NHS Foundation Trust",
+      "url": "https://www.kingstonandrichmond.nhs.uk/patients-and-families/patient-leaflets/syncope-fainting-children-and-young-people",
+      "retrieved_at": "2026-11-28T14:36:30Z"
+    },
+    {
+      "name": "Sudden Cardiac Arrest: How to Respond | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/articles/sudden-cardiac-arrest-how-to-respond",
+      "retrieved_at": "2026-11-28T14:36:30Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

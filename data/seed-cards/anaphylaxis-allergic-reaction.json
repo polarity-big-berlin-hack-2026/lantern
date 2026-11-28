@@ -17,7 +17,8 @@
     "bee sting",
     "peanut",
     "hives",
-    "wheezing"
+    "wheezing",
+    "swollen throat"
   ],
   "do_not": [
     "Do not wait to see if symptoms improve before giving epinephrine.",
@@ -31,38 +32,58 @@
         "id": "check_epi",
         "type": "question",
         "headline": "Check for Epinephrine Auto-Injector",
-        "instruction": "Call 911 / 112 NOW. Ask if the person carries an epinephrine auto-injector (EpiPen, Auvi-Q, Jext) or nasal epinephrine spray.",
+        "instruction": "Call 911 / 112 NOW. Check if they have an epinephrine auto-injector (EpiPen, Auvi-Q, Jext) or nasal spray.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Epinephrine IS available", "next_node_id": "give_epi", "style": "danger" },
-          { "label": "No epinephrine available", "next_node_id": "position_wait", "style": "secondary" }
+          {
+            "label": "Epinephrine IS available",
+            "next_node_id": "give_epi",
+            "style": "danger"
+          },
+          {
+            "label": "No epinephrine available",
+            "next_node_id": "position_wait",
+            "style": "secondary"
+          }
         ]
       },
       "give_epi": {
         "id": "give_epi",
         "type": "action",
         "headline": "Inject Into Outer Mid-Thigh",
-        "instruction": "Remove safety cap. Press firmly straight (90 degrees) into the outer mid-thigh (works through clothing). Hold firmly for 3–10 seconds per device label. Note the exact time given.",
+        "instruction": "Remove cap and press at 90 degrees into outer mid-thigh (through clothes). Hold 3\u201310 sec per label and note exact time.",
         "timer_seconds": 300,
         "options": [
-          { "label": "Symptoms still severe after 5 min", "next_node_id": "second_dose", "style": "danger" },
-          { "label": "Breathing improving", "next_node_id": "position_wait", "style": "primary" }
+          {
+            "label": "Symptoms still severe after 5 min",
+            "next_node_id": "second_dose",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing improving",
+            "next_node_id": "position_wait",
+            "style": "primary"
+          }
         ]
       },
       "second_dose": {
         "id": "second_dose",
         "type": "action",
         "headline": "Give Second Dose If Available",
-        "instruction": "If symptoms have not improved or are worsening after 5 minutes and a second epinephrine injector is available, administer it in the opposite outer thigh.",
+        "instruction": "If symptoms remain severe or worsen after 5 minutes, inject a second epinephrine dose into the opposite outer thigh.",
         "options": [
-          { "label": "Continue positioning & monitoring", "next_node_id": "position_wait", "style": "primary" }
+          {
+            "label": "Continue positioning & monitoring",
+            "next_node_id": "position_wait",
+            "style": "primary"
+          }
         ]
       },
       "position_wait": {
         "id": "position_wait",
         "type": "terminal",
         "headline": "Position Safely & Wait for EMS",
-        "instruction": "Have the person lie flat with legs elevated unless breathing is easier sitting upright. If vomiting, turn onto their side. Always go to the hospital even if symptoms resolve — reactions can return (biphasic anaphylaxis). If breathing stops, start CPR immediately.",
+        "instruction": "Lie flat with legs up (sit upright if easier to breathe; on side if vomiting). Always go to ER (reactions can return); start CPR if breathing stops.",
         "warning": "Do not let the person suddenly stand up; blood pressure can drop sharply.",
         "options": []
       }
@@ -70,9 +91,19 @@
   },
   "sources": [
     {
-      "name": "American Red Cross — Anaphylaxis First Aid",
+      "name": "American Red Cross \u2014 Anaphylaxis First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/allergic-reaction",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Allergic Reaction/Anaphylaxis: Causes, Symptoms, How To Help | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/allergic-reaction-anaphylaxis",
+      "retrieved_at": "2026-11-28T14:31:27Z"
+    },
+    {
+      "name": "Anaphylaxis - NHS",
+      "url": "https://www.nhs.uk/conditions/anaphylaxis",
+      "retrieved_at": "2026-11-28T14:31:27Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

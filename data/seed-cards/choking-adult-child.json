@@ -16,10 +16,11 @@
     "airway blocked",
     "swallowed toy",
     "choking child",
-    "back blows"
+    "back blows",
+    "abdominal thrusts"
   ],
   "do_not": [
-    "Do not perform blind finger sweeps in the mouth—you can push the object deeper.",
+    "Do not perform blind finger sweeps in the mouth\u2014you can push the object deeper.",
     "Do not slap the person's back if they are still able to cough forcefully.",
     "Do not perform abdominal thrusts on a visibly pregnant person; use chest thrusts instead."
   ],
@@ -30,52 +31,96 @@
         "id": "assess_cough",
         "type": "question",
         "headline": "Ask: 'Are You Choking?'",
-        "instruction": "Check whether they can cough loudly, speak, or draw breath. Silent choking, weak wheezing cough, clutching the throat, or blue lips means a severe blockage.",
+        "instruction": "Check if they can cough loudly, speak, or breathe. Silent choking, weak cough, throat-clutching, or blue lips = severe.",
         "options": [
-          { "label": "Severe: cannot speak, cough, or breathe", "next_node_id": "give_back_blows", "style": "danger" },
-          { "label": "Mild: coughing forcefully & can breathe", "next_node_id": "encourage_cough", "style": "primary" },
-          { "label": "Collapsed / unresponsive", "next_node_id": "unresponsive_cpr", "style": "danger" }
+          {
+            "label": "Severe: cannot speak, cough, or breathe",
+            "next_node_id": "give_back_blows",
+            "style": "danger"
+          },
+          {
+            "label": "Mild: coughing forcefully & can breathe",
+            "next_node_id": "encourage_cough",
+            "style": "primary"
+          },
+          {
+            "label": "Collapsed / unresponsive",
+            "next_node_id": "unresponsive_cpr",
+            "style": "danger"
+          }
         ]
       },
       "encourage_cough": {
         "id": "encourage_cough",
         "type": "question",
         "headline": "Encourage Forceful Coughing",
-        "instruction": "Stay right beside them and urge them to keep coughing hard to clear the object. Do not offer water or hit their back while their cough is strong.",
+        "instruction": "Stay beside them and urge hard coughing to clear it. Do not give water or hit their back while coughing strongly.",
         "options": [
-          { "label": "Cough stops or breathing worsens", "next_node_id": "give_back_blows", "style": "danger" },
-          { "label": "Object cleared & breathing normally", "next_node_id": "post_choking_care", "style": "primary" }
+          {
+            "label": "Cough stops or breathing worsens",
+            "next_node_id": "give_back_blows",
+            "style": "danger"
+          },
+          {
+            "label": "Object cleared & breathing normally",
+            "next_node_id": "post_choking_care",
+            "style": "primary"
+          }
         ]
       },
       "give_back_blows": {
         "id": "give_back_blows",
         "type": "action",
         "headline": "Give 5 Firm Back Blows",
-        "instruction": "Have someone call 911 / 112 (or use speakerphone). Stand to the side and slightly behind them. Support their chest with one hand and lean them forward at the waist. Deliver 5 sharp blows between the shoulder blades with the heel of your hand.",
+        "instruction": "Call 911 / 112 on speakerphone. Stand beside/behind them, support chest, lean them forward, and give 5 sharp heel-of-hand blows between shoulder blades.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Still choking — give 5 thrusts", "next_node_id": "give_thrusts", "style": "danger" },
-          { "label": "Object came out", "next_node_id": "post_choking_care", "style": "primary" },
-          { "label": "Person becomes unresponsive", "next_node_id": "unresponsive_cpr", "style": "danger" }
+          {
+            "label": "Still choking \u2014 give 5 thrusts",
+            "next_node_id": "give_thrusts",
+            "style": "danger"
+          },
+          {
+            "label": "Object came out",
+            "next_node_id": "post_choking_care",
+            "style": "primary"
+          },
+          {
+            "label": "Person becomes unresponsive",
+            "next_node_id": "unresponsive_cpr",
+            "style": "danger"
+          }
         ]
       },
       "give_thrusts": {
         "id": "give_thrusts",
         "type": "action",
         "headline": "Give 5 Abdominal (or Chest) Thrusts",
-        "instruction": "Stand behind them (kneel behind a child). Place the thumb side of your fist just above the navel, wrap your other hand over it, and pull sharply inward and upward 5 times. If pregnant or too large to reach around, place your fist on the center of the breastbone and pull straight back for 5 chest thrusts.",
+        "instruction": "Stand behind (kneel for child). Fist above navel: pull sharply inward and upward 5 times. If pregnant or can't reach around, give 5 straight-back thrusts on mid-chest.",
         "warning": "Alternate 5 back blows and 5 thrusts continuously until the object clears or they lose consciousness.",
         "options": [
-          { "label": "Still choking — repeat 5 back blows", "next_node_id": "give_back_blows", "style": "danger" },
-          { "label": "Object came out", "next_node_id": "post_choking_care", "style": "primary" },
-          { "label": "Person becomes unresponsive", "next_node_id": "unresponsive_cpr", "style": "danger" }
+          {
+            "label": "Still choking \u2014 repeat 5 back blows",
+            "next_node_id": "give_back_blows",
+            "style": "danger"
+          },
+          {
+            "label": "Object came out",
+            "next_node_id": "post_choking_care",
+            "style": "primary"
+          },
+          {
+            "label": "Person becomes unresponsive",
+            "next_node_id": "unresponsive_cpr",
+            "style": "danger"
+          }
         ]
       },
       "unresponsive_cpr": {
         "id": "unresponsive_cpr",
         "type": "terminal",
         "headline": "Lower to Ground & Start CPR Now",
-        "instruction": "Gently lower the person flat onto a firm surface and ensure 911 / 112 is called. Begin CPR immediately: 30 chest compressions (100–120/min), then open the mouth and remove the object ONLY if you clearly see it before giving 2 breaths. Continue until EMS takes over.",
+        "instruction": "Lay flat on a firm surface; confirm 911 / 112. Start CPR: 30 compressions (100\u2013120/min), remove object ONLY if clearly visible, then 2 breaths. Repeat until EMS.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -83,21 +128,33 @@
         "id": "post_choking_care",
         "type": "terminal",
         "headline": "Monitor & Seek Medical Evaluation",
-        "instruction": "Let the person rest and breathe calmly. Anyone who received abdominal or chest thrusts—or who still has persistent coughing, throat pain, or trouble swallowing—should be examined by a doctor to rule out internal injury or remaining fragments.",
+        "instruction": "Let them rest and breathe calmly. Anyone given abdominal/chest thrusts \u2014 or with lasting cough, throat pain, or trouble swallowing \u2014 needs a doctor.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Red Cross — Choking First Aid",
+      "name": "American Red Cross \u2014 Choking First Aid",
       "url": "https://www.redcross.org/take-a-class/choking",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — What to Do If Someone Is Choking",
+      "name": "NHS \u2014 What to Do If Someone Is Choking",
       "url": "https://www.nhs.uk/conditions/choking/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Adult & Child Choking: Symptoms and First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking"
+    },
+    {
+      "name": "Choking first aid advice for an adult | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/choking"
+    },
+    {
+      "name": "First aid for a child who is choking | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/choking-child"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

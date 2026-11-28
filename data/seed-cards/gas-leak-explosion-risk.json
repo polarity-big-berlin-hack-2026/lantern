@@ -16,7 +16,12 @@
     "stove gas",
     "explosion",
     "gas smell",
-    "mercaptan"
+    "mercaptan",
+    "propane leak",
+    "gas odor",
+    "hissing noise",
+    "gas explosion",
+    "propane tank"
   ],
   "do_not": [
     "Do not flip light switches, unplug appliances, ring doorbells, or use phones inside.",
@@ -30,40 +35,68 @@
       "assess_location": {
         "id": "assess_location",
         "type": "question",
-        "headline": "Stop — Create Zero Sparks",
-        "instruction": "Leave everything exactly as it is — do NOT turn lights on or off, touch switches, or make phone calls inside. Where are you right now?",
+        "headline": "Stop \u2014 Create Zero Sparks",
+        "instruction": "Do NOT flip switches, touch appliances, or use phones inside\u2014any spark can ignite gas. Where are you right now?",
         "warning": "A tiny spark from a light switch, doorbell, or car ignition can ignite leaking gas.",
         "options": [
-          { "label": "Inside a home or building", "next_node_id": "evacuate_building", "style": "danger" },
-          { "label": "Outdoors near a hissing pipe or broken line", "next_node_id": "evacuate_upwind", "style": "danger" },
-          { "label": "Already outside and far from the smell", "next_node_id": "call_from_safe_distance", "style": "primary" }
+          {
+            "label": "Inside a home or building",
+            "next_node_id": "evacuate_building",
+            "style": "danger"
+          },
+          {
+            "label": "Outdoors near a hissing pipe or broken line",
+            "next_node_id": "evacuate_upwind",
+            "style": "danger"
+          },
+          {
+            "label": "Already outside and far from the smell",
+            "next_node_id": "call_from_safe_distance",
+            "style": "primary"
+          }
         ]
       },
       "evacuate_building": {
         "id": "evacuate_building",
         "type": "action",
         "headline": "Evacuate Immediately & Leave Doors Open",
-        "instruction": "Alert everyone inside by voice and get out right away — do not stop for belongings or use elevators. Leave doors open behind you to let gas vent. Move at least 100 meters (300 feet) away and upwind of the building before using your phone.",
+        "instruction": "Shout to alert everyone and get out now\u2014skip belongings and elevators, and leave doors open. Move at least 100 m (300 ft) upwind before using a phone.",
         "options": [
-          { "label": "Everyone is outside and upwind", "next_node_id": "call_from_safe_distance", "style": "primary" },
-          { "label": "Someone is dizzy, nauseous, or unconscious", "next_node_id": "medical_exposure", "style": "danger" }
+          {
+            "label": "Everyone is outside and upwind",
+            "next_node_id": "call_from_safe_distance",
+            "style": "primary"
+          },
+          {
+            "label": "Someone is dizzy, nauseous, or unconscious",
+            "next_node_id": "medical_exposure",
+            "style": "danger"
+          }
         ]
       },
       "evacuate_upwind": {
         "id": "evacuate_upwind",
         "type": "action",
         "headline": "Move Far Upwind Immediately",
-        "instruction": "Walk quickly upwind and uphill — propane is heavier than air and pools in low spots, while natural gas rises. Stay at least 100 meters (300 feet) clear of hissing pipes, bubbling water, or blowing dirt, and keep traffic away.",
+        "instruction": "Walk quickly upwind and uphill\u2014propane pools in low spots. Stay at least 100 m (300 ft) clear of hissing pipes, bubbling water, or traffic.",
         "options": [
-          { "label": "I am at a safe distance upwind", "next_node_id": "call_from_safe_distance", "style": "primary" },
-          { "label": "Someone nearby has symptoms or collapsed", "next_node_id": "medical_exposure", "style": "danger" }
+          {
+            "label": "I am at a safe distance upwind",
+            "next_node_id": "call_from_safe_distance",
+            "style": "primary"
+          },
+          {
+            "label": "Someone nearby has symptoms or collapsed",
+            "next_node_id": "medical_exposure",
+            "style": "danger"
+          }
         ]
       },
       "call_from_safe_distance": {
         "id": "call_from_safe_distance",
         "type": "terminal",
         "headline": "Call 911 / 112 & Gas Utility From Outside",
-        "instruction": "Now that you are well away from the smell, call 911 / 112 and your local gas utility emergency number. Report the exact address, whether you hear hissing, and if anyone may still be inside. Do not try to locate the leak or turn off valves yourself — wait for emergency crews to clear the area.",
+        "instruction": "Call 911 / 112 and your gas utility now. Report the address, any hissing, and anyone inside\u2014do NOT hunt for the leak or touch valves; wait for crews.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -71,7 +104,7 @@
         "id": "medical_exposure",
         "type": "terminal",
         "headline": "Get to Fresh Air & Call 911 / 112 Now",
-        "instruction": "Do NOT re-enter a gas-filled building to rescue someone — wait for firefighters with breathing equipment. Move anyone already outside into fresh air, loosen tight clothing, and call 911 / 112 from a safe distance. If a victim in fresh air stops breathing, begin CPR immediately.",
+        "instruction": "Do NOT re-enter\u2014wait for firefighters. Move anyone outside to fresh air, loosen tight clothing, and call 911 / 112 from a safe distance; start CPR if needed.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -79,14 +112,29 @@
   },
   "sources": [
     {
-      "name": "Ready.gov — Hazardous Materials & Gas Emergencies",
+      "name": "Ready.gov \u2014 Hazardous Materials & Gas Emergencies",
       "url": "https://www.ready.gov/hazmat",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Home Fire & Gas Safety",
+      "name": "American Red Cross \u2014 Home Fire & Gas Safety",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Checking Your Home After A Fire | American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire/checking-home-after-fire.html",
+      "retrieved_at": "2026-11-28T15:00:53Z"
+    },
+    {
+      "name": "[PDF] Volunteer Firefighter Dies when Propane from an Underground ...",
+      "url": "https://www.cdc.gov/niosh/firefighters/programs/pdfs/face202401.pdf",
+      "retrieved_at": "2026-11-28T15:00:53Z"
+    },
+    {
+      "name": "One Fire Fighter Dies and Another Injured in Natural Gas Line Explosion",
+      "url": "https://stacks.cdc.gov/view/cdc/163336/cdc_163336_DS1.pdf",
+      "retrieved_at": "2026-11-28T15:00:53Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

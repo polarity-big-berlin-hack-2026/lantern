@@ -16,12 +16,13 @@
     "wildfire smoke",
     "trapped in car",
     "firestorm",
-    "ash"
+    "ash",
+    "flames"
   ],
   "do_not": [
     "Do not wait for a mandatory order to leave if flames or heavy embers are approaching.",
     "Do not leave a vehicle to flee on foot if flames surround the road.",
-    "Do not try to outrun a wildfire uphill — fire climbs slopes much faster than humans can run.",
+    "Do not try to outrun a wildfire uphill \u2014 fire climbs slopes much faster than humans can run.",
     "Do not wear synthetic fabrics like polyester or nylon that melt onto skin in high heat."
   ],
   "decision_tree": {
@@ -31,27 +32,43 @@
         "id": "wildfire_situation",
         "type": "question",
         "headline": "Can You Evacuate Safely Right Now?",
-        "instruction": "Wear long natural-fiber clothing (cotton or wool), sturdy closed shoes, and an N95 mask if available. Check whether your escape route is open.",
+        "instruction": "Put on long cotton/wool clothes, closed shoes, and an N95 mask if handy. Check if your escape route is open.",
         "options": [
-          { "label": "YES — evacuation route is open", "next_node_id": "evacuate_now", "style": "primary" },
-          { "label": "Trapped in a VEHICLE by flames or smoke", "next_node_id": "trapped_in_vehicle", "style": "danger" },
-          { "label": "Trapped in a BUILDING or ON FOOT", "next_node_id": "trapped_building_or_foot", "style": "danger" },
-          { "label": "Safe from flames, but heavy wildfire smoke", "next_node_id": "smoke_protection", "style": "secondary" }
+          {
+            "label": "YES \u2014 evacuation route is open",
+            "next_node_id": "evacuate_now",
+            "style": "primary"
+          },
+          {
+            "label": "Trapped in a VEHICLE by flames or smoke",
+            "next_node_id": "trapped_in_vehicle",
+            "style": "danger"
+          },
+          {
+            "label": "Trapped in a BUILDING or ON FOOT",
+            "next_node_id": "trapped_building_or_foot",
+            "style": "danger"
+          },
+          {
+            "label": "Safe from flames, but heavy wildfire smoke",
+            "next_node_id": "smoke_protection",
+            "style": "secondary"
+          }
         ]
       },
       "evacuate_now": {
         "id": "evacuate_now",
         "type": "terminal",
         "headline": "Evacuate Immediately Away From Fire",
-        "instruction": "Grab only essentials (ID, medications, water, phone, pets) and leave right away. Drive with headlights on, windows rolled up, and air conditioning on recirculate. Follow official evacuation routes — avoid unfamiliar backroads that may dead-end. Do not return until officials declare the area safe.",
+        "instruction": "Grab essentials (ID, meds, water, phone, pets) and leave NOW. Drive with headlights on, windows up, and AC on recirculate along official routes until all-clear.",
         "options": []
       },
       "trapped_in_vehicle": {
         "id": "trapped_in_vehicle",
         "type": "terminal",
-        "headline": "Stay Inside Car — Park Clear of Brush",
-        "instruction": "Pull into a clearing away from trees and tall brush (dirt lot or wide pavement). Turn headlights and hazards ON, shut off the engine, and close all windows and vents. Lie flat on the floor below window level covered with wool or cotton blankets. Call 911 / 112 with your exact location. Stay inside even as the cab gets hot — wait until the flame front passes before exiting onto burned ground.",
-        "warning": "Do NOT flee on foot — the vehicle body shields you from lethal radiant heat.",
+        "headline": "Stay Inside Car \u2014 Park Clear of Brush",
+        "instruction": "Park clear of brush: lights ON, engine OFF, windows/vents shut. Lie on the floor under wool/cotton blankets, call 911 / 112, and stay in until flames pass.",
+        "warning": "Do NOT flee on foot \u2014 the vehicle body shields you from lethal radiant heat.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -59,17 +76,25 @@
         "id": "trapped_building_or_foot",
         "type": "question",
         "headline": "Shield From Radiant Heat Immediately",
-        "instruction": "Radiant heat is lethal even before flames touch you. Are you inside a building or outdoors on foot?",
+        "instruction": "Radiant heat kills before flames touch you. Are you inside a building or outdoors on foot?",
         "options": [
-          { "label": "Inside a house or building", "next_node_id": "shelter_in_building", "style": "danger" },
-          { "label": "Outdoors on foot", "next_node_id": "trapped_on_foot", "style": "danger" }
+          {
+            "label": "Inside a house or building",
+            "next_node_id": "shelter_in_building",
+            "style": "danger"
+          },
+          {
+            "label": "Outdoors on foot",
+            "next_node_id": "trapped_on_foot",
+            "style": "danger"
+          }
         ]
       },
       "shelter_in_building": {
         "id": "shelter_in_building",
         "type": "terminal",
         "headline": "Shelter Inside Away From Fire Side",
-        "instruction": "Call 911 / 112 with your address. Close all windows, vents, and interior doors, but leave exterior doors UNLOCKED for firefighters. Move to an interior room with two exits on the side opposite the approaching flames, fill sinks/tubs with water, and stay low under smoke. Exit onto already-burned ground only after the fire front passes or if the building itself becomes untenable.",
+        "instruction": "Call 911 / 112. Shut windows/vents, leave outer doors UNLOCKED, shelter in a two-exit room opposite flames with water, and exit to burned ground once safe.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -77,7 +102,7 @@
         "id": "trapped_on_foot",
         "type": "terminal",
         "headline": "Move to Burned Ground or Bare Low Ditch",
-        "instruction": "Move downhill or sideways away from the fire's flank — never uphill. Seek already-burned ground ('the black'), a pond/river, or a bare dirt/rock clearing with zero vegetation. Lie face down in a low depression, cover exposed skin with soil or natural cloth, breathe air closest to the ground, and call 911 / 112.",
+        "instruction": "Go downhill or sideways (never uphill) to burned ground, water, or bare dirt. Lie face down low, cover skin with soil or cloth, breathe low, and call 911.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -85,21 +110,31 @@
         "id": "smoke_protection",
         "type": "terminal",
         "headline": "Create a Clean-Air Room & Protect Lungs",
-        "instruction": "Stay indoors with all windows and doors closed. Run air conditioning on recirculate with a clean filter or use a portable HEPA air cleaner. Avoid vacuuming, candles, or strenuous activity. If you must go outside, wear a snug N95 or P100 respirator (cloth masks do not block fine smoke). Call 911 / 112 for chest pain or severe trouble breathing.",
+        "instruction": "Stay indoors, windows shut, AC on recirculate or HEPA on. Wear snug N95/P100 outside (cloth won't block smoke); call 911 for chest pain or breathing trouble.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Ready.gov — Wildfires",
+      "name": "Ready.gov \u2014 Wildfires",
       "url": "https://www.ready.gov/wildfires",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — Wildfire Safety",
+      "name": "American Red Cross \u2014 Wildfire Safety",
       "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/wildfire.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Wildfires UK: Prepare and stay safe | British Red Cross",
+      "url": "https://www.redcross.org.uk/get-help/prepare-for-emergencies/heatwaves-uk/wildfires",
+      "retrieved_at": "2026-11-28T15:05:06Z"
+    },
+    {
+      "name": "Wildfire Threat for Pacific Northwest \u2500 Follow these Safety Steps",
+      "url": "https://www.redcross.org/about-us/news-and-events/news/2023/wildfire-threat-for-pacific-northwest-follow-these-safety-steps.html",
+      "retrieved_at": "2026-11-28T15:05:06Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

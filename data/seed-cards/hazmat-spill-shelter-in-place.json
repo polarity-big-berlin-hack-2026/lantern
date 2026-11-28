@@ -16,11 +16,15 @@
     "chemical fumes",
     "chlorine",
     "ammonia",
-    "toxic leak"
+    "toxic leak",
+    "toxic gas",
+    "chemical leak",
+    "poisonous vapor",
+    "evacuate upwind"
   ],
   "do_not": [
     "Do not walk into or touch any unknown liquid, vapor cloud, or spilled powder.",
-    "Do not shelter in a basement — many toxic gases are heavier than air and sink.",
+    "Do not shelter in a basement \u2014 many toxic gases are heavier than air and sink.",
     "Do not drive through a visible chemical cloud or mist.",
     "Do not leave your sealed shelter until authorities announce the all-clear."
   ],
@@ -31,56 +35,84 @@
         "id": "assess_exposure",
         "type": "question",
         "headline": "Check Exposure & Current Location",
-        "instruction": "Stay calm and keep maximum distance from any spill or vapor cloud. Are you experiencing direct chemical contact, outdoors near a plume, or indoors with an alert to shelter?",
+        "instruction": "Stay far back from any spill or vapor cloud. Are you directly exposed, outdoors near a plume, or sheltering indoors?",
         "options": [
-          { "label": "Exposed — chemical on skin/eyes or burning throat", "next_node_id": "decontaminate_now", "style": "danger" },
-          { "label": "Indoors — shelter-in-place order or fumes outside", "next_node_id": "seal_room", "style": "primary" },
-          { "label": "Outdoors or in a vehicle near the spill", "next_node_id": "move_upwind_or_shelter", "style": "danger" }
+          {
+            "label": "Exposed \u2014 chemical on skin/eyes or burning throat",
+            "next_node_id": "decontaminate_now",
+            "style": "danger"
+          },
+          {
+            "label": "Indoors \u2014 shelter-in-place order or fumes outside",
+            "next_node_id": "seal_room",
+            "style": "primary"
+          },
+          {
+            "label": "Outdoors or in a vehicle near the spill",
+            "next_node_id": "move_upwind_or_shelter",
+            "style": "danger"
+          }
         ]
       },
       "decontaminate_now": {
         "id": "decontaminate_now",
         "type": "action",
         "headline": "Remove Clothes & Flush With Water",
-        "instruction": "Get to fresh air immediately. Quickly remove contaminated outer clothing (cut off rather than pulling over your head) and seal it in a bag. Brush off dry powder first, then flush affected skin and eyes continuously with large amounts of lukewarm water for at least 15–20 minutes.",
+        "instruction": "Get to fresh air, cut off (don't pull over head) and bag contaminated clothes. Brush off dry powder, then flush skin/eyes with lukewarm water 15\u201320 min.",
         "timer_seconds": 900,
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Flushing started — next medical steps", "next_node_id": "seek_emergency_care", "style": "primary" }
+          {
+            "label": "Flushing started \u2014 next medical steps",
+            "next_node_id": "seek_emergency_care",
+            "style": "primary"
+          }
         ]
       },
       "move_upwind_or_shelter": {
         "id": "move_upwind_or_shelter",
         "type": "question",
         "headline": "Move Upwind, Uphill & Upstream",
-        "instruction": "Cover your nose and mouth with a damp cloth and move immediately upwind and uphill at least 800 meters (half a mile) away from the release. If driving, close all windows and vents, shut off outside air intake, and drive away crosswind or upwind. Where are you now?",
+        "instruction": "Cover nose/mouth with a damp cloth; move upwind/uphill at least 800 m (0.5 mi). Driving? Close windows/vents, shut off outside air, drive crosswind or upwind.",
         "options": [
-          { "label": "Inside a sturdy building — need to shelter", "next_node_id": "seal_room", "style": "primary" },
-          { "label": "Safely evacuated far upwind", "next_node_id": "seek_emergency_care", "style": "secondary" }
+          {
+            "label": "Inside a sturdy building \u2014 need to shelter",
+            "next_node_id": "seal_room",
+            "style": "primary"
+          },
+          {
+            "label": "Safely evacuated far upwind",
+            "next_node_id": "seek_emergency_care",
+            "style": "secondary"
+          }
         ]
       },
       "seal_room": {
         "id": "seal_room",
         "type": "action",
         "headline": "Seal an Interior Upper-Floor Room",
-        "instruction": "Bring people and pets indoors immediately. Lock exterior doors and windows. Turn OFF all HVAC systems, air conditioners, furnaces, fans, and close fireplace dampers. Move to an interior room above ground level with few windows and seal gaps around doors, windows, and vents with duct tape and plastic sheeting or wet towels.",
-        "warning": "Avoid basements — heavy chemical vapors settle into low-lying spaces.",
+        "instruction": "Get people/pets inside, lock doors/windows, and turn OFF HVAC, fans, and dampers. In an upper interior room, seal gaps with tape/plastic or wet towels.",
+        "warning": "Avoid basements \u2014 heavy chemical vapors settle into low-lying spaces.",
         "options": [
-          { "label": "Room is sealed — monitor alerts", "next_node_id": "monitor_all_clear", "style": "primary" }
+          {
+            "label": "Room is sealed \u2014 monitor alerts",
+            "next_node_id": "monitor_all_clear",
+            "style": "primary"
+          }
         ]
       },
       "monitor_all_clear": {
         "id": "monitor_all_clear",
         "type": "terminal",
         "headline": "Stay Sealed Until Official All-Clear",
-        "instruction": "Monitor local emergency radio, TV, or wireless emergency alerts for official updates. Keep phone lines clear unless someone inside develops breathing difficulty, dizziness, or burning eyes. Wait for the official all-clear before leaving, then open windows and air out the building.",
+        "instruction": "Monitor official alerts and keep phone lines clear unless symptoms develop. Stay sealed until the official all-clear, then open windows to air out.",
         "options": []
       },
       "seek_emergency_care": {
         "id": "seek_emergency_care",
         "type": "terminal",
         "headline": "Call 911 / 112 & Alert Medical Staff",
-        "instruction": "Call 911 / 112 or Poison Control immediately. Report the spill location, any placard numbers seen from a safe distance, and any symptoms. If you were directly exposed, tell hospital staff BEFORE walking inside so they can direct you to decontamination.",
+        "instruction": "Call 911 / 112 or Poison Control with location, placard numbers, and symptoms. If exposed, alert hospital staff BEFORE entering for decontamination.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -88,14 +120,19 @@
   },
   "sources": [
     {
-      "name": "Ready.gov — Hazardous Materials Incidents",
+      "name": "Ready.gov \u2014 Hazardous Materials Incidents",
       "url": "https://www.ready.gov/hazmat",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "Ready.gov — Shelter-in-Place Guidance",
+      "name": "Ready.gov \u2014 Shelter-in-Place Guidance",
       "url": "https://www.ready.gov/shelter",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Chemicals and Hazardous Materials Incidents | Ready.gov",
+      "url": "https://ready.gov/hazmat",
+      "retrieved_at": "2026-11-28T15:02:15Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

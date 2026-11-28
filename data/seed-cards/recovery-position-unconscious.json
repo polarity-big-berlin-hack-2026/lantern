@@ -15,10 +15,16 @@
     "roll onto side",
     "protect airway",
     "vomit unconscious",
-    "knocked out breathing"
+    "knocked out breathing",
+    "unconscious",
+    "unresponsive",
+    "collapsed",
+    "fainted",
+    "breathing",
+    "airway"
   ],
   "do_not": [
-    "Do not leave an unconscious person flat on their back—their tongue or vomit can block the airway.",
+    "Do not leave an unconscious person flat on their back\u2014their tongue or vomit can block the airway.",
     "Do not roll the person if you suspect a spinal or neck injury unless vomit or fluid threatens their airway.",
     "Do not give food, water, or medication to an unconscious or drowsy person."
   ],
@@ -29,47 +35,71 @@
         "id": "verify_breathing",
         "type": "question",
         "headline": "Confirm Normal Breathing First",
-        "instruction": "Tap shoulders and shout to check responsiveness. Watch the chest for 5–10 seconds to confirm steady, normal breaths—occasional gasping or snorting is NOT normal breathing.",
+        "instruction": "Tap shoulders and shout. Watch the chest 5\u201310 seconds for steady breaths\u2014gasping or snorting is NOT normal breathing.",
         "options": [
-          { "label": "Unresponsive & breathing normally", "next_node_id": "check_spinal_risk", "style": "primary" },
-          { "label": "NOT breathing or only gasping", "next_node_id": "need_cpr", "style": "danger" }
+          {
+            "label": "Unresponsive & breathing normally",
+            "next_node_id": "check_spinal_risk",
+            "style": "primary"
+          },
+          {
+            "label": "NOT breathing or only gasping",
+            "next_node_id": "need_cpr",
+            "style": "danger"
+          }
         ]
       },
       "check_spinal_risk": {
         "id": "check_spinal_risk",
         "type": "question",
         "headline": "Check for Possible Spinal Injury",
-        "instruction": "Did the person suffer a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back?",
+        "instruction": "Was there a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back?",
         "options": [
-          { "label": "No spinal injury suspected", "next_node_id": "position_limbs", "style": "primary" },
-          { "label": "Possible head, neck, or back injury", "next_node_id": "spinal_airway_care", "style": "danger" }
+          {
+            "label": "No spinal injury suspected",
+            "next_node_id": "position_limbs",
+            "style": "primary"
+          },
+          {
+            "label": "Possible head, neck, or back injury",
+            "next_node_id": "spinal_airway_care",
+            "style": "danger"
+          }
         ]
       },
       "position_limbs": {
         "id": "position_limbs",
         "type": "action",
         "headline": "Call 911 / 112 & Position Arms and Leg",
-        "instruction": "Call emergency services. Remove glasses and bulky pocket items. Kneel beside them: place the arm nearest you at a right angle with palm up. Bring their far arm across the chest and hold the back of that hand against their near cheek. Bend their far knee upright with the foot flat on the ground.",
+        "instruction": "Call 911 / 112 and remove glasses or bulky pocket items. Place near arm out palm-up, far hand against near cheek, and bend far knee with foot flat.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Ready to roll onto side", "next_node_id": "roll_and_tilt", "style": "primary" }
+          {
+            "label": "Ready to roll onto side",
+            "next_node_id": "roll_and_tilt",
+            "style": "primary"
+          }
         ]
       },
       "roll_and_tilt": {
         "id": "roll_and_tilt",
         "type": "action",
         "headline": "Roll Gently & Open Airway",
-        "instruction": "Keep their far hand pressed against their cheek and pull on the bent far knee to roll them gently toward you onto their side. Adjust the top leg at a 90-degree angle so they stay stable. Tilt the head slightly back and angle the mouth downward so saliva or vomit can drain freely.",
+        "instruction": "Hold their hand on their cheek and pull the bent knee to roll them toward you. Prop the top leg at 90\u00b0, tilt the head back, and angle the mouth downward.",
         "warning": "If the person is heavily pregnant, roll them onto their LEFT side to protect blood flow.",
         "options": [
-          { "label": "Person is on side — monitor now", "next_node_id": "monitor_airway", "style": "primary" }
+          {
+            "label": "Person is on side \u2014 monitor now",
+            "next_node_id": "monitor_airway",
+            "style": "primary"
+          }
         ]
       },
       "spinal_airway_care": {
         "id": "spinal_airway_care",
         "type": "terminal",
         "headline": "Keep Spine Still & Guard Airway",
-        "instruction": "Call 911 / 112 immediately. Keep them in the position found while gently steadying their head and neck. ONLY roll them onto their side if vomiting, blood, or secretions threaten to block breathing—rolling head, neck, and back together as one aligned unit.",
+        "instruction": "Call 911 / 112 and steady the head and neck in place. ONLY roll onto their side if vomit or blood threatens breathing\u2014move head, neck, and back as one unit.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -77,14 +107,14 @@
         "id": "monitor_airway",
         "type": "terminal",
         "headline": "Watch Breathing Continuously Until EMS",
-        "instruction": "Stay right beside them and recheck breathing every 1–2 minutes. Cover them with a coat or blanket to keep warm. If breathing stops or turns into gasping, roll them flat onto their back and start CPR immediately.",
+        "instruction": "Recheck breathing every 1\u20132 minutes and cover with a blanket. If breathing stops or turns to gasping, roll them onto their back and start CPR.",
         "options": []
       },
       "need_cpr": {
         "id": "need_cpr",
         "type": "terminal",
-        "headline": "Do NOT Use Recovery Position — Start CPR",
-        "instruction": "Call 911 / 112 on speakerphone and send for an AED. Lay the person flat on their back on a firm surface and begin hard, fast chest compressions (100–120/min, 5–6 cm deep) immediately.",
+        "headline": "Do NOT Use Recovery Position \u2014 Start CPR",
+        "instruction": "Call 911 / 112 on speaker and send for an AED. Lay flat on a firm surface and start hard, fast chest compressions (100\u2013120/min, 5\u20136 cm deep).",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -92,14 +122,29 @@
   },
   "sources": [
     {
-      "name": "NHS — The Recovery Position",
+      "name": "NHS \u2014 The Recovery Position",
       "url": "https://www.nhs.uk/conditions/first-aid/recovery-position/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — First Aid Steps",
+      "name": "American Red Cross \u2014 First Aid Steps",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for someone unresponsive and breathing",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/unresponsive-and-breathing",
+      "retrieved_at": "2026-11-28T14:17:03Z"
+    },
+    {
+      "name": "NHS 111 Wales - Health A-Z : First aid",
+      "url": "https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid",
+      "retrieved_at": "2026-11-28T14:17:03Z"
+    },
+    {
+      "name": "How to Put Someone in the Recovery Position | St John Ambulance",
+      "url": "https://www.nhs.uk/tests-and-treatments/first-aid/recovery-position",
+      "retrieved_at": "2026-11-28T14:17:03Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

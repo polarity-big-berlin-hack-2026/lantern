@@ -15,10 +15,13 @@
     "nose wont stop bleeding",
     "broken nose bleeding",
     "blood from nose",
-    "facial trauma nosebleed"
+    "facial trauma nosebleed",
+    "bleeding nose",
+    "facial trauma",
+    "persistent nosebleed"
   ],
   "do_not": [
-    "Do not tilt the head backward — swallowing blood causes nausea, vomiting, and choking.",
+    "Do not tilt the head backward \u2014 swallowing blood causes nausea, vomiting, and choking.",
     "Do not stuff tissues, gauze, or cotton balls deep inside the nostrils.",
     "Do not blow, pick, or rub the nose for several hours after bleeding stops."
   ],
@@ -29,39 +32,63 @@
         "id": "check_red_flags",
         "type": "question",
         "headline": "Check for Head Trauma or Severe Symptoms",
-        "instruction": "Ask if the nosebleed followed a hard blow to the head or face. Check if the person is dizzy, struggling to breathe, coughing or vomiting blood, or leaking clear watery fluid mixed with blood from the nose.",
+        "instruction": "Check if this followed head/face trauma, or if they have dizziness, trouble breathing, vomiting/coughing blood, or clear fluid mixed with blood.",
         "options": [
-          { "label": "Yes — head trauma, dizziness, or clear fluid", "next_node_id": "call_ems_nosebleed", "style": "danger" },
-          { "label": "No — nosebleed only, person is alert", "next_node_id": "pinch_lean_forward", "style": "primary" }
+          {
+            "label": "Yes \u2014 head trauma, dizziness, or clear fluid",
+            "next_node_id": "call_ems_nosebleed",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 nosebleed only, person is alert",
+            "next_node_id": "pinch_lean_forward",
+            "style": "primary"
+          }
         ]
       },
       "pinch_lean_forward": {
         "id": "pinch_lean_forward",
         "type": "action",
         "headline": "Sit Upright, Lean Forward & Pinch Nose",
-        "instruction": "Have the person sit upright and lean slightly forward so blood drains forward, not down the throat. Pinch the soft lower part of the nose firmly against the center wall with thumb and index finger. Hold steady, uninterrupted pressure for 10 full minutes without releasing to check. Breathe through the mouth and spit out any blood.",
+        "instruction": "Sit upright, lean forward, and firmly pinch the soft lower nose for 10 full minutes without peeking. Breathe through the mouth and spit out any blood.",
         "timer_seconds": 600,
         "options": [
-          { "label": "Still bleeding after 10 minutes", "next_node_id": "second_pinch", "style": "danger" },
-          { "label": "Bleeding has stopped", "next_node_id": "aftercare_rest", "style": "primary" }
+          {
+            "label": "Still bleeding after 10 minutes",
+            "next_node_id": "second_pinch",
+            "style": "danger"
+          },
+          {
+            "label": "Bleeding has stopped",
+            "next_node_id": "aftercare_rest",
+            "style": "primary"
+          }
         ]
       },
       "second_pinch": {
         "id": "second_pinch",
         "type": "action",
         "headline": "Pinch Firmly for Another 10 Minutes",
-        "instruction": "Re-grip the soft part of the nose firmly and stay leaning slightly forward for another 10 uninterrupted minutes. Place a wrapped ice pack or cold compress over the bridge of the nose. Check if the person takes blood thinners (warfarin, apixaban, aspirin, clopidogrel) or has high blood pressure.",
+        "instruction": "Lean forward and pinch the soft nose firmly for another 10 uninterrupted minutes; ice the bridge of the nose. Check for blood thinners or high blood pressure.",
         "timer_seconds": 600,
         "options": [
-          { "label": "Still bleeding after 20 total minutes", "next_node_id": "call_ems_nosebleed", "style": "danger" },
-          { "label": "Bleeding has stopped", "next_node_id": "aftercare_rest", "style": "primary" }
+          {
+            "label": "Still bleeding after 20 total minutes",
+            "next_node_id": "call_ems_nosebleed",
+            "style": "danger"
+          },
+          {
+            "label": "Bleeding has stopped",
+            "next_node_id": "aftercare_rest",
+            "style": "primary"
+          }
         ]
       },
       "call_ems_nosebleed": {
         "id": "call_ems_nosebleed",
         "type": "terminal",
         "headline": "Seek Emergency Medical Care Now",
-        "instruction": "Call 911 / 112 or go to the nearest emergency department immediately. Keep the person sitting upright, leaning forward, and pinching the soft part of the nose while waiting. Watch for pale clammy skin or dizziness — if they feel faint, lay them on their side so blood does not enter the airway.",
+        "instruction": "Call 911 / 112 or go to the ER now\u2014stay upright, leaning forward, pinching the soft nose. If faint or dizzy, lay them on their side to protect the airway.",
         "warning": "Clear watery fluid mixed with blood after a head impact can indicate a skull fracture.",
         "call_emergency_prompt": true,
         "options": []
@@ -70,21 +97,31 @@
         "id": "aftercare_rest",
         "type": "terminal",
         "headline": "Rest Quietly & Prevent Re-Bleeding",
-        "instruction": "Have the person rest quietly with head elevated above heart level. Avoid blowing the nose, bending over, lifting heavy items, or drinking hot liquids for at least 12–24 hours. Seek medical evaluation if bleeding restarts, if they take blood thinners, or if nosebleeds happen frequently.",
+        "instruction": "Rest with head elevated; avoid blowing nose, bending, heavy lifting, or hot drinks for 12\u201324 hours. Get medical care if bleeding restarts or on blood thinners.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "American Red Cross — Nosebleed First Aid",
+      "name": "American Red Cross \u2014 Nosebleed First Aid",
       "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/nosebleed",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Nosebleed",
+      "name": "NHS \u2014 Nosebleed",
       "url": "https://www.nhs.uk/conditions/nosebleed/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Nosebleeds | North Bristol NHS Trust",
+      "url": "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-zone/ed-miu-patient-information/nosebleeds",
+      "retrieved_at": "2026-11-28T14:28:10Z"
+    },
+    {
+      "name": "Nosebleed | nidirect",
+      "url": "https://www.nidirect.gov.uk/conditions/nosebleed",
+      "retrieved_at": "2026-11-28T14:28:10Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

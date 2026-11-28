@@ -16,10 +16,15 @@
     "salbutamol",
     "struggling to breathe",
     "tight chest breathing",
-    "respiratory distress"
+    "respiratory distress",
+    "asthma",
+    "breathing",
+    "breathlessness",
+    "chest tightness",
+    "coughing"
   ],
   "do_not": [
-    "Do not lay the person flat on their back—lying down makes breathing harder.",
+    "Do not lay the person flat on their back\u2014lying down makes breathing harder.",
     "Do not leave a person having an asthma attack alone.",
     "Do not use a preventer/maintenance steroid inhaler instead of a quick-relief rescue inhaler."
   ],
@@ -30,73 +35,120 @@
         "id": "assess_severity",
         "type": "question",
         "headline": "Check Breathing & Inhaler Access",
-        "instruction": "Look for severe distress: unable to finish a sentence, chest or neck muscles pulling in, blue or gray lips/fingernails, exhaustion, or confusion. Check if a quick-relief rescue inhaler (albuterol / salbutamol) is on hand.",
+        "instruction": "Check for severe signs: can't finish sentences, chest/neck pulling in, blue/gray lips or nails, exhaustion, or confusion. Do they have a rescue inhaler?",
         "options": [
-          { "label": "Severe distress or NO rescue inhaler", "next_node_id": "call_ems_severe", "style": "danger" },
-          { "label": "Awake & rescue inhaler is available", "next_node_id": "position_and_inhaler", "style": "primary" }
+          {
+            "label": "Severe distress or NO rescue inhaler",
+            "next_node_id": "call_ems_severe",
+            "style": "danger"
+          },
+          {
+            "label": "Awake & rescue inhaler is available",
+            "next_node_id": "position_and_inhaler",
+            "style": "primary"
+          }
         ]
       },
       "call_ems_severe": {
         "id": "call_ems_severe",
         "type": "action",
         "headline": "Call 911 / 112 Immediately",
-        "instruction": "Call emergency services on speakerphone right now. Sit the person upright, leaning slightly forward with hands on their knees or a table. Loosen tight clothing around the neck and stay calm to reduce panic.",
+        "instruction": "Call 911 / 112 on speakerphone now. Sit them upright, leaning forward with hands on knees or a table, loosen collar, and stay calm.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Rescue inhaler found — give puffs", "next_node_id": "position_and_inhaler", "style": "primary" },
-          { "label": "No inhaler — wait & monitor for EMS", "next_node_id": "wait_for_ems", "style": "danger" }
+          {
+            "label": "Rescue inhaler found \u2014 give puffs",
+            "next_node_id": "position_and_inhaler",
+            "style": "primary"
+          },
+          {
+            "label": "No inhaler \u2014 wait & monitor for EMS",
+            "next_node_id": "wait_for_ems",
+            "style": "danger"
+          }
         ]
       },
       "position_and_inhaler": {
         "id": "position_and_inhaler",
         "type": "action",
         "headline": "Sit Upright & Give Rescue Inhaler",
-        "instruction": "Help them sit straight up. Shake the quick-relief rescue inhaler (usually blue or red albuterol/salbutamol) and attach a spacer if available. Give 1 puff, have them breathe in slowly and hold for up to 10 seconds if able. Give up to 4 puffs total, waiting 30–60 seconds between puffs (or follow their written Asthma Action Plan).",
+        "instruction": "Sit upright; shake albuterol/salbutamol inhaler (use spacer if available). Give up to 4 puffs, 30\u201360 s apart (slow breath, hold 10 s), or follow their Asthma Plan.",
         "timer_seconds": 240,
         "options": [
-          { "label": "Little or no relief after 4 minutes", "next_node_id": "repeat_and_call_ems", "style": "danger" },
-          { "label": "Breathing clearly improves", "next_node_id": "monitor_recovery", "style": "primary" }
+          {
+            "label": "Little or no relief after 4 minutes",
+            "next_node_id": "repeat_and_call_ems",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing clearly improves",
+            "next_node_id": "monitor_recovery",
+            "style": "primary"
+          }
         ]
       },
       "repeat_and_call_ems": {
         "id": "repeat_and_call_ems",
         "type": "action",
         "headline": "Call 911 / 112 & Repeat Rescue Puffs",
-        "instruction": "Call 911 / 112 immediately if you have not already done so. While waiting for paramedics, continue giving 4 puffs of the rescue inhaler every 4 minutes (up to 10 puffs total) while coaching slow, steady breaths.",
-        "warning": "If wheezing suddenly goes silent while the person becomes drowsy or limp, their airway may be closing—prepare for CPR.",
+        "instruction": "Call 911 / 112 now if not called. Give 4 rescue puffs every 4 minutes (up to 10 puffs total) while coaching slow, steady breaths.",
+        "warning": "If wheezing suddenly goes silent while the person becomes drowsy or limp, their airway may be closing\u2014prepare for CPR.",
         "call_emergency_prompt": true,
         "timer_seconds": 240,
         "options": [
-          { "label": "Keep monitoring until EMS arrives", "next_node_id": "wait_for_ems", "style": "danger" },
-          { "label": "Breathing stabilizes before EMS", "next_node_id": "monitor_recovery", "style": "secondary" }
+          {
+            "label": "Keep monitoring until EMS arrives",
+            "next_node_id": "wait_for_ems",
+            "style": "danger"
+          },
+          {
+            "label": "Breathing stabilizes before EMS",
+            "next_node_id": "monitor_recovery",
+            "style": "secondary"
+          }
         ]
       },
       "wait_for_ems": {
         "id": "wait_for_ems",
         "type": "terminal",
         "headline": "Stay Upright & Monitor Constantly",
-        "instruction": "Stay beside the person, speak calmly, and encourage slow breaths. Move away from smoke, dust, or cold air if possible without exertion. If the person collapses and stops breathing normally, lay them flat and start CPR immediately.",
+        "instruction": "Stay beside them and coach slow breaths, away from smoke or cold air without exertion. If they collapse and stop breathing, lay flat and start CPR.",
         "options": []
       },
       "monitor_recovery": {
         "id": "monitor_recovery",
         "type": "terminal",
         "headline": "Rest Upright & Arrange Medical Follow-Up",
-        "instruction": "Keep the person resting upright for at least 20–30 minutes away from triggers. Have them see a doctor promptly—even if they feel better—to review their asthma plan. Call 911 / 112 immediately if wheezing or shortness of breath returns.",
+        "instruction": "Rest upright 20\u201330 min away from triggers and see a doctor promptly to review their plan. Call 911 / 112 if wheezing or breathlessness returns.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "NHS — Asthma Attacks",
+      "name": "NHS \u2014 Asthma Attacks",
       "url": "https://www.nhs.uk/conditions/asthma/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "CDC — Asthma Action & Emergency Care",
+      "name": "CDC \u2014 Asthma Action & Emergency Care",
       "url": "https://www.cdc.gov/asthma/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Learn first aid for an asthma attack | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/asthma-attack",
+      "retrieved_at": "2026-11-28T14:15:36Z"
+    },
+    {
+      "name": "First aid for a child who is having an asthma attack",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/asthma-attack",
+      "retrieved_at": "2026-11-28T14:15:36Z"
+    },
+    {
+      "name": "Asthma advice A&E leaflet - University Hospitals Sussex NHS Foundation Trust",
+      "url": "https://www.uhsussex.nhs.uk/resources/asthma-advice-for-patients-seen-in-the-emergency-department",
+      "retrieved_at": "2026-11-28T14:15:36Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

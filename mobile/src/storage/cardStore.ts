@@ -38,7 +38,8 @@ export interface CardStore {
   searchCards(query: string, limit?: number): SearchHit[];
   applyDeltaSync(
     updatedCards: EmergencyPlanCard[],
-    deletedCardIds?: string[]
+    deletedCardIds?: string[],
+    serverSyncRevision?: number
   ): Promise<{ applied: number; deleted: number; latestVersion: number }>;
   getLatestVersion(): number;
 }
@@ -200,15 +201,20 @@ function indexCard(card: EmergencyPlanCard): IndexedCard {
 export class OfflineCardStore implements CardStore {
   private cardsById = new Map<string, IndexedCard>();
   private persistence?: CardPersistenceAdapter;
+  private syncRevision = 0;
 
   constructor(
     initialCards: EmergencyPlanCard[] = [],
-    persistence?: CardPersistenceAdapter
+    persistence?: CardPersistenceAdapter,
+    initialSyncRevision?: number
   ) {
     this.persistence = persistence;
+    let maxCardVersion = 0;
     for (const card of initialCards) {
       this.cardsById.set(card.card_id, indexCard(card));
+      if (card.version > maxCardVersion) maxCardVersion = card.version;
     }
+    this.syncRevision = initialSyncRevision ?? maxCardVersion;
   }
 
   /**
@@ -350,41 +356,56 @@ export class OfflineCardStore implements CardStore {
 
   async applyDeltaSync(
     updatedCards: EmergencyPlanCard[],
-    deletedCardIds: string[] = []
+    deletedCardIds: string[] = [],
+    serverSyncRevision?: number
   ): Promise<{ applied: number; deleted: number; latestVersion: number }> {
-    let applied = 0;
+    const validCards: EmergencyPlanCard[] = [];
     for (const card of updatedCards) {
-      if (!card?.card_id || !card?.decision_tree?.root_node_id) continue;
+      if (
+        !card?.card_id ||
+        !card?.decision_tree?.root_node_id ||
+        !card.decision_tree.nodes?.[card.decision_tree.root_node_id]
+      ) {
+        continue;
+      }
       this.cardsById.set(card.card_id, indexCard(card));
-      applied++;
+      validCards.push(card);
     }
 
     let deleted = 0;
+    const validDeletedIds: string[] = [];
     for (const id of deletedCardIds) {
-      if (this.cardsById.delete(id)) deleted++;
+      if (typeof id === "string" && id.length > 0) {
+        validDeletedIds.push(id);
+        if (this.cardsById.delete(id)) deleted++;
+      }
+    }
+
+    if (typeof serverSyncRevision === "number" && serverSyncRevision > this.syncRevision) {
+      this.syncRevision = serverSyncRevision;
+    } else {
+      for (const card of validCards) {
+        if (card.version > this.syncRevision) this.syncRevision = card.version;
+      }
     }
 
     if (this.persistence) {
-      if (updatedCards.length > 0) {
-        await this.persistence.upsertMany(updatedCards);
+      if (validCards.length > 0) {
+        await this.persistence.upsertMany(validCards);
       }
-      if (deletedCardIds.length > 0) {
-        await this.persistence.deleteMany(deletedCardIds);
+      if (validDeletedIds.length > 0) {
+        await this.persistence.deleteMany(validDeletedIds);
       }
     }
 
     return {
-      applied,
+      applied: validCards.length,
       deleted,
       latestVersion: this.getLatestVersion(),
     };
   }
 
   getLatestVersion(): number {
-    let maxVersion = 0;
-    for (const { card } of this.cardsById.values()) {
-      if (card.version > maxVersion) maxVersion = card.version;
-    }
-    return maxVersion;
+    return this.syncRevision;
   }
 }

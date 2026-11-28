@@ -16,10 +16,16 @@
     "no urine",
     "dry mouth dizzy",
     "oral rehydration",
-    "stomach flu severe"
+    "stomach flu severe",
+    "vomiting",
+    "throwing up",
+    "nausea",
+    "diarrhoea",
+    "dry mouth",
+    "dark urine"
   ],
   "do_not": [
-    "Do not gulp large amounts of water at once — large swallows often trigger more vomiting.",
+    "Do not gulp large amounts of water at once \u2014 large swallows often trigger more vomiting.",
     "Do not give soda, undiluted fruit juice, alcohol, or caffeinated drinks, which can worsen diarrhea and fluid loss.",
     "Do not give plain water alone to infants under 1 year; use oral rehydration solution, breast milk, or formula."
   ],
@@ -30,28 +36,44 @@
         "id": "check_severe_signs",
         "type": "question",
         "headline": "Check for Severe Dehydration Danger Signs",
-        "instruction": "Check if the person has confusion, extreme drowsiness or lethargy, fainting when standing, rapid breathing, no urine for 8+ hours (or dry diapers over 6 hours in a baby), blood or black material in vomit/stool, or severe belly pain.",
+        "instruction": "Check for confusion, extreme lethargy, fainting, rapid breathing, no urine 8+ hrs (baby dry diaper 6+ hrs), blood/black vomit or stool, or severe belly pain.",
         "options": [
-          { "label": "Yes — danger signs or lethargic infant", "next_node_id": "call_ems_dehydration", "style": "danger" },
-          { "label": "No — alert and able to take small sips", "next_node_id": "small_sips_ors", "style": "primary" }
+          {
+            "label": "Yes \u2014 danger signs or lethargic infant",
+            "next_node_id": "call_ems_dehydration",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 alert and able to take small sips",
+            "next_node_id": "small_sips_ors",
+            "style": "primary"
+          }
         ]
       },
       "small_sips_ors": {
         "id": "small_sips_ors",
         "type": "action",
         "headline": "Give Tiny, Frequent Sips of Rehydration Fluid",
-        "instruction": "Offer oral rehydration solution (ORS such as Pedialyte or Dioralyte) if available, or diluted clear electrolyte drink or water. Give just 1 teaspoon to 1 tablespoon (5–15 ml) every 2–5 minutes rather than full glasses. Have the person rest quietly in a cool space.",
+        "instruction": "Give oral rehydration solution (ORS) or clear water: 1 tsp to 1 tbsp (5\u201315 ml) every 2\u20135 minutes, never full glasses. Rest in a cool space.",
         "timer_seconds": 900,
         "options": [
-          { "label": "Keeping tiny sips down for 15+ minutes", "next_node_id": "continue_rehydration", "style": "primary" },
-          { "label": "Vomiting back every sip or worsening", "next_node_id": "urgent_medical_eval", "style": "danger" }
+          {
+            "label": "Keeping tiny sips down for 15+ minutes",
+            "next_node_id": "continue_rehydration",
+            "style": "primary"
+          },
+          {
+            "label": "Vomiting back every sip or worsening",
+            "next_node_id": "urgent_medical_eval",
+            "style": "danger"
+          }
         ]
       },
       "call_ems_dehydration": {
         "id": "call_ems_dehydration",
         "type": "terminal",
         "headline": "Call 911 / 112 or Go to Emergency Care Now",
-        "instruction": "Severe dehydration can quickly cause shock and organ stress, especially in infants, young children, and older adults. Call emergency services immediately. If the person is drowsy or actively vomiting, lay them on their side so they do not choke, and do not force fluids.",
+        "instruction": "Call 911 / 112 now\u2014especially for infants or older adults. Lay drowsy or vomiting patients on their side to prevent choking; never force fluids.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -59,7 +81,7 @@
         "id": "urgent_medical_eval",
         "type": "terminal",
         "headline": "Seek Urgent Care for IV Rehydration",
-        "instruction": "If the person cannot keep even tiny sips down for several hours, has persistent vomiting over 24 hours (or 12 hours in a young child), or becomes dizzy on standing, go to an emergency department or urgent care clinic for IV fluids. Call 911 / 112 if confusion or collapse develops.",
+        "instruction": "Go to ER or urgent care for IV fluids if unable to keep sips down, vomiting 24+ hrs (12+ hrs in young children), or dizzy standing. Call 911 if collapse occurs.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -67,21 +89,41 @@
         "id": "continue_rehydration",
         "type": "terminal",
         "headline": "Increase Fluids Slowly & Watch Urine Output",
-        "instruction": "Gradually increase sip amounts over the next several hours as nausea eases. Look for improvement: lighter-colored urine, moist tongue, and steady energy. Hold solid food until vomiting stops, then reintroduce bland foods (toast, rice, bananas). Seek medical care if symptoms return or high fever develops.",
+        "instruction": "Slowly increase sips and watch for lighter urine. Start bland foods (toast, rice, bananas) only after vomiting stops; get care if fever or vomiting returns.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "WHO — Diarrhoeal Disease & Oral Rehydration",
+      "name": "WHO \u2014 Diarrhoeal Disease & Oral Rehydration",
       "url": "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Dehydration",
+      "name": "NHS \u2014 Dehydration",
       "url": "https://www.nhs.uk/conditions/dehydration/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Vomiting and diarrhoea first aid for babies or a child",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/vomiting-and-diarrhoea",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Learn dehydration first aid | British Red Cross",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/dehydration",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Nausea and vomiting in adults | nidirect",
+      "url": "https://www.nidirect.gov.uk/conditions/nausea-and-vomiting-adults",
+      "retrieved_at": "2026-11-28T14:38:56Z"
+    },
+    {
+      "name": "Diarrhoea and vomiting - NHS",
+      "url": "https://www.nhs.uk/symptoms/diarrhoea-and-vomiting",
+      "retrieved_at": "2026-11-28T14:38:56Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

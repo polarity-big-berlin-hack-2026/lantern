@@ -21,8 +21,8 @@
   "do_not": [
     "Do not stop to grab belongings or wait for people who refuse to evacuate.",
     "Do not leave phone ringers, vibration, or bright screens active while hiding.",
-    "Do not pull fire alarms — attackers may target people funneling into hallways.",
-    "Do not hold objects in your hands or run toward arriving police — keep hands open and raised."
+    "Do not pull fire alarms \u2014 attackers may target people funneling into hallways.",
+    "Do not hold objects in your hands or run toward arriving police \u2014 keep hands open and raised."
   ],
   "decision_tree": {
     "root_node_id": "assess_escape",
@@ -30,51 +30,91 @@
       "assess_escape": {
         "id": "assess_escape",
         "type": "question",
-        "headline": "RUN First — Can You Escape Safely Now?",
-        "instruction": "Identify where the threat is coming from. Getting away from the area is ALWAYS your safest first option if an escape path is clear. Leave belongings behind.",
+        "headline": "RUN First \u2014 Can You Escape Safely Now?",
+        "instruction": "Locate the threat. Escaping is always safest if a path is clear \u2014 leave all belongings behind.",
         "options": [
-          { "label": "YES — I have a clear escape route", "next_node_id": "run_escape", "style": "primary" },
-          { "label": "NO — exit blocked or attacker is close", "next_node_id": "hide_secure", "style": "danger" },
-          { "label": "Attacker is confronting me right now", "next_node_id": "fight_last_resort", "style": "danger" }
+          {
+            "label": "YES \u2014 I have a clear escape route",
+            "next_node_id": "run_escape",
+            "style": "primary"
+          },
+          {
+            "label": "NO \u2014 exit blocked or attacker is close",
+            "next_node_id": "hide_secure",
+            "style": "danger"
+          },
+          {
+            "label": "Attacker is confronting me right now",
+            "next_node_id": "fight_last_resort",
+            "style": "danger"
+          }
         ]
       },
       "run_escape": {
         "id": "run_escape",
         "type": "action",
-        "headline": "RUN — Evacuate Fast & Keep Moving",
-        "instruction": "Move rapidly away from the threat using exits, stairwells, or ground-floor windows. Encourage others to come, but do NOT stop if they hesitate. Put hard cover (concrete walls, vehicles, buildings) between you and the attacker, and warn people approaching not to enter.",
+        "headline": "RUN \u2014 Evacuate Fast & Keep Moving",
+        "instruction": "Flee via exits, stairs, or ground windows; don't wait for others. Put hard cover (walls, cars) between you and the threat, and warn people away.",
         "options": [
-          { "label": "I am far away and safe", "next_node_id": "safe_call_police", "style": "primary" },
-          { "label": "Someone with me has heavy bleeding", "next_node_id": "post_threat_bleeding", "style": "danger" }
+          {
+            "label": "I am far away and safe",
+            "next_node_id": "safe_call_police",
+            "style": "primary"
+          },
+          {
+            "label": "Someone with me has heavy bleeding",
+            "next_node_id": "post_threat_bleeding",
+            "style": "danger"
+          }
         ]
       },
       "hide_secure": {
         "id": "hide_secure",
         "type": "action",
-        "headline": "HIDE — Lock, Barricade & Go Silent",
-        "instruction": "Move out of the attacker's view into a lockable room. Lock and wedge the door, pile heavy furniture against it, and cover door glass. Turn OFF lights, silence your phone completely (turn off vibration too), stay behind solid cover away from doors/windows, and spread out quietly.",
-        "warning": "Do not make voice calls while hiding — only call or text 911 if completely silent and safe.",
+        "headline": "HIDE \u2014 Lock, Barricade & Go Silent",
+        "instruction": "Lock and barricade a room with heavy furniture and cover door glass. Turn off lights, silence phone (no vibrate), stay behind solid cover, and spread out.",
+        "warning": "Do not make voice calls while hiding \u2014 only call or text 911 if completely silent and safe.",
         "options": [
-          { "label": "Threat moved away — safe to escape now", "next_node_id": "run_escape", "style": "primary" },
-          { "label": "Attacker is breaking into my room", "next_node_id": "fight_last_resort", "style": "danger" },
-          { "label": "Police arrived / area confirmed secure", "next_node_id": "safe_call_police", "style": "secondary" }
+          {
+            "label": "Threat moved away \u2014 safe to escape now",
+            "next_node_id": "run_escape",
+            "style": "primary"
+          },
+          {
+            "label": "Attacker is breaking into my room",
+            "next_node_id": "fight_last_resort",
+            "style": "danger"
+          },
+          {
+            "label": "Police arrived / area confirmed secure",
+            "next_node_id": "safe_call_police",
+            "style": "secondary"
+          }
         ]
       },
       "fight_last_resort": {
         "id": "fight_last_resort",
         "type": "action",
-        "headline": "FIGHT — Commit Fully to Survive",
-        "instruction": "Only as a last resort when your life is in imminent danger: act aggressively to disrupt and incapacitate the attacker. Throw heavy objects, strike with improvised weapons (fire extinguisher, chair, scissors), yell to disorient, and work together with others to control weapons and limbs.",
+        "headline": "FIGHT \u2014 Commit Fully to Survive",
+        "instruction": "Last resort only: commit fully to incapacitate the attacker. Throw objects, use improvised weapons (chair, extinguisher), yell, and team up to control weapons.",
         "options": [
-          { "label": "Escaped or threat is down", "next_node_id": "safe_call_police", "style": "primary" },
-          { "label": "Someone nearby has heavy bleeding", "next_node_id": "post_threat_bleeding", "style": "danger" }
+          {
+            "label": "Escaped or threat is down",
+            "next_node_id": "safe_call_police",
+            "style": "primary"
+          },
+          {
+            "label": "Someone nearby has heavy bleeding",
+            "next_node_id": "post_threat_bleeding",
+            "style": "danger"
+          }
         ]
       },
       "post_threat_bleeding": {
         "id": "post_threat_bleeding",
         "type": "terminal",
         "headline": "Stop Life-Threatening Bleeding Once Safe",
-        "instruction": "Treat wounds only after moving behind cover out of immediate danger. For severe arm or leg bleeding, apply a tourniquet 5–8 cm (2–3 inches) above the wound until bright red bleeding stops. For torso, neck, or groin bleeding, pack cloth deep into the wound and press down hard with both hands. Call 911 / 112 when safe.",
+        "instruction": "Treat only behind cover. Limb: tourniquet 5\u20138 cm (2\u20133 in) above wound until bleeding stops. Torso/neck/groin: pack cloth deep, press hard. Call 911 / 112.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -82,7 +122,7 @@
         "id": "safe_call_police",
         "type": "terminal",
         "headline": "Call 911 / 112 & Keep Hands Visible",
-        "instruction": "Now that you are safe, call 911 / 112. Share exact location, number of attackers, descriptions, weapons seen, and any injured people. When police arrive, obey every command immediately, keep your hands empty, open, and raised in plain sight, and avoid sudden movements or shouting.",
+        "instruction": "Call 911 / 112 with location, attacker count, descriptions, weapons, and injuries. When police arrive, obey commands with empty, open hands raised.",
         "call_emergency_prompt": true,
         "options": []
       }
@@ -90,14 +130,34 @@
   },
   "sources": [
     {
-      "name": "Ready.gov — Attacks in Public Places",
+      "name": "Ready.gov \u2014 Attacks in Public Places",
       "url": "https://www.ready.gov/attacks-in-public",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "DHS CISA — Active Shooter Preparedness",
+      "name": "DHS CISA \u2014 Active Shooter Preparedness",
       "url": "https://www.cisa.gov/topics/physical-security/active-shooter-preparedness",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "BE PREPARED FOR AN ACTIVE SHOOTER - Ready.gov",
+      "url": "https://www.ready.gov/sites/default/files/2022-08/ready-gov_active-shooter_hazard-info-sheet.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "Be Prepared for Any Hazard - Ready.gov",
+      "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "How to Respond When an Active Shooter Is in Your Vicinity",
+      "url": "https://www.dhs.gov/xlibrary/assets/active_shooter_poster.pdf",
+      "retrieved_at": "2026-11-28T15:14:59Z"
+    },
+    {
+      "name": "[Withdrawn] Marauding Terrorist Attack (MTA): RUN. HIDE. TELL. - GOV.UK",
+      "url": "https://www.gov.uk/government/publications/crowded-places-guidance/marauding-terrorist-attack-mta-run-hide-tell",
+      "retrieved_at": "2026-11-28T15:14:59Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

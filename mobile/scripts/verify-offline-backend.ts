@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import type { EmergencyPlanCard } from "../src/types/contracts.ts";
 import { OfflineCardStore } from "../src/storage/cardStore.ts";
 import { LocalProfileStore } from "../src/storage/localProfile.ts";
+import { sha256Hex } from "../src/storage/hash.ts";
 import { MockJsonModelAdapter, NoModelAdapter } from "../src/engine/modelAdapter.ts";
 import {
   getQuickSituations,
@@ -159,15 +160,19 @@ async function run() {
   assert.equal(getCurrentNode(session).id, "scene_safety");
   console.log("PASS [4/6] Decision tree engine verified (forward, timer_seconds=120, terminal, back, restart)");
 
-  // 5. Verify incremental delta sync upsert
+  // 5. Verify incremental delta sync upsert, monotonic serverRevision & tombstone deletion
   const updatedCpr: EmergencyPlanCard = { ...cprCard, version: 2 };
-  const syncResult = await store.applyDeltaSync([updatedCpr], []);
+  const syncResult = await store.applyDeltaSync([updatedCpr], [], 4);
   assert.equal(syncResult.applied, 1);
-  assert.equal(syncResult.latestVersion, 2);
+  assert.equal(syncResult.latestVersion, 4);
   assert.equal(store.getCard("cpr-adult-unresponsive")?.version, 2);
-  console.log("PASS [5/6] Incremental delta sync upsert verified (v1 -> v2)");
+  const delResult = await store.applyDeltaSync([], ["nosebleed-severe"], 5);
+  assert.equal(delResult.deleted, 1);
+  assert.equal(delResult.latestVersion, 5);
+  assert.equal(store.getCard("nosebleed-severe"), null);
+  console.log("PASS [5/6] Incremental delta sync (monotonic revision + tombstone) verified");
 
-  // 6. Verify local profile & offline telemetry queue
+  // 6. Verify local profile & anonymized offline telemetry queue (SHA-256)
   const profileStore = new LocalProfileStore();
   await profileStore.hydrate();
   const updatedProfile = await profileStore.updateProfile({
@@ -178,8 +183,10 @@ async function run() {
   assert.equal(updatedProfile.theme, "light");
   assert.equal(updatedProfile.allergies, "Peanuts");
 
+  const hashed = sha256Hex("co alarm beeping");
+  assert.match(hashed, /^[a-f0-9]{64}$/);
   await profileStore.enqueueTelemetry({
-    query_text: "co alarm beeping",
+    query_sha256: hashed,
     predicted_card_ids: ["carbon-monoxide-poisoning"],
     selected_card_id: "carbon-monoxide-poisoning",
     adapter_version: 0,
@@ -189,7 +196,7 @@ async function run() {
   assert.equal(profileStore.getPendingTelemetry().length, 1);
   await profileStore.clearTelemetry(1);
   assert.equal(profileStore.getPendingTelemetry().length, 0);
-  console.log("PASS [6/6] Local profile & offline telemetry queue verified");
+  console.log("PASS [6/6] Local profile & anonymized SHA-256 telemetry queue verified");
 
   console.log("\nALL OFFLINE BACKEND CHECKS PASSED.");
 }

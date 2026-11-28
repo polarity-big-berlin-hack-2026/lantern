@@ -16,12 +16,16 @@
     "penetrating trauma",
     "bubbling wound",
     "shot in chest",
-    "rebar impaled"
+    "rebar impaled",
+    "chest wound",
+    "gunshot wound",
+    "torso injury",
+    "active bleeding"
   ],
   "do_not": [
-    "NEVER pull out, twist, or remove an impaled object—it may be plugging a major blood vessel.",
+    "NEVER pull out, twist, or remove an impaled object\u2014it may be plugging a major blood vessel.",
     "Do not pack gauze deep into the chest or abdominal cavity.",
-    "Do not tape all 4 sides of a makeshift airtight dressing over a chest wound—trapped air can collapse the lung."
+    "Do not tape all 4 sides of a makeshift airtight dressing over a chest wound\u2014trapped air can collapse the lung."
   ],
   "decision_tree": {
     "root_node_id": "scene_and_call",
@@ -30,71 +34,104 @@
         "id": "scene_and_call",
         "type": "action",
         "headline": "Confirm Safety & Call 911 / 112 Now",
-        "instruction": "Ensure the attacker or hazard is gone before approaching. Call 911 / 112 immediately on speakerphone and report a penetrating chest or torso wound. Keep the person calm and still.",
+        "instruction": "Confirm the threat is gone, then call 911 / 112 on speakerphone and report a penetrating chest/torso wound. Keep them calm and still.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Object is still stuck in the body", "next_node_id": "impaled_object", "style": "danger" },
-          { "label": "Open wound (no object inside)", "next_node_id": "assess_chest_wound", "style": "primary" }
+          {
+            "label": "Object is still stuck in the body",
+            "next_node_id": "impaled_object",
+            "style": "danger"
+          },
+          {
+            "label": "Open wound (no object inside)",
+            "next_node_id": "assess_chest_wound",
+            "style": "primary"
+          }
         ]
       },
       "impaled_object": {
         "id": "impaled_object",
         "type": "action",
         "headline": "Leave Object In & Stabilize It",
-        "instruction": "Do NOT remove or move the object. Control bleeding by pressing clean gauze firmly AROUND the base of the object without pushing on it. Build up bulky rolled dressings or folded cloths around the object and tape them in place so it cannot shift.",
+        "instruction": "Do NOT remove or move the object. Press gauze firmly AROUND its base to slow bleeding, then pack bulky cloths around it and tape to stabilize.",
         "warning": "Removing an impaled object can trigger fatal internal bleeding.",
         "options": [
-          { "label": "Object stabilized — position & monitor", "next_node_id": "position_and_monitor", "style": "primary" }
+          {
+            "label": "Object stabilized \u2014 position & monitor",
+            "next_node_id": "position_and_monitor",
+            "style": "primary"
+          }
         ]
       },
       "assess_chest_wound": {
         "id": "assess_chest_wound",
         "type": "question",
         "headline": "Check Wound & Look for Exit Wound",
-        "instruction": "Expose the chest and check the back for an exit wound. Does the wound bubble, froth pink blood, or make a sucking/hissing sound when the person inhales?",
+        "instruction": "Expose the chest and check the back for an exit wound. Is it bubbling, frothing pink blood, or sucking/hissing on inhale?",
         "options": [
-          { "label": "Sucking or bubbling chest wound", "next_node_id": "seal_chest_wound", "style": "danger" },
-          { "label": "Bleeding wound (no sucking/bubbling)", "next_node_id": "direct_pressure_torso", "style": "primary" }
+          {
+            "label": "Sucking or bubbling chest wound",
+            "next_node_id": "seal_chest_wound",
+            "style": "danger"
+          },
+          {
+            "label": "Bleeding wound (no sucking/bubbling)",
+            "next_node_id": "direct_pressure_torso",
+            "style": "primary"
+          }
         ]
       },
       "seal_chest_wound": {
         "id": "seal_chest_wound",
         "type": "action",
         "headline": "Apply Vented Chest Seal (or Leave Open)",
-        "instruction": "Wipe blood away and apply a commercial vented chest seal if available. If no vented seal is available, leave the wound open to air or cover lightly with clean gauze—if you tape plastic over it, tape only 3 sides to form a flutter valve and immediately peel it off if breathing gets worse.",
+        "instruction": "Wipe blood and apply a vented chest seal. Without one, leave open or tape plastic on 3 sides only (flutter valve)\u2014peel it off immediately if breathing worsens.",
         "warning": "Remove any makeshift airtight dressing right away if shortness of breath worsens.",
         "options": [
-          { "label": "Wound addressed — position & monitor", "next_node_id": "position_and_monitor", "style": "primary" }
+          {
+            "label": "Wound addressed \u2014 position & monitor",
+            "next_node_id": "position_and_monitor",
+            "style": "primary"
+          }
         ]
       },
       "direct_pressure_torso": {
         "id": "direct_pressure_torso",
         "type": "action",
         "headline": "Apply Firm Direct Pressure on Surface",
-        "instruction": "Press clean cloth or sterile gauze firmly against the surface of the wound to slow external bleeding. Check the back for an exit wound and press a dressing there too. Do not push gauze deep inside the chest or belly.",
+        "instruction": "Press clean cloth or gauze firmly on the wound surface (and any exit wound on the back). Do NOT pack gauze deep inside the chest or belly.",
         "options": [
-          { "label": "Bleeding managed — position & monitor", "next_node_id": "position_and_monitor", "style": "primary" }
+          {
+            "label": "Bleeding managed \u2014 position & monitor",
+            "next_node_id": "position_and_monitor",
+            "style": "primary"
+          }
         ]
       },
       "position_and_monitor": {
         "id": "position_and_monitor",
         "type": "terminal",
         "headline": "Position Comfortably & Treat for Shock",
-        "instruction": "Allow a conscious person to sit slightly upright or lean gently toward the injured side if that eases breathing. Cover them with a blanket to prevent heat loss, give nothing to eat or drink, and watch breathing closely until EMS arrives. Start CPR if breathing stops.",
+        "instruction": "Let them sit slightly upright or lean toward the injured side to ease breathing. Keep warm with a blanket, give NO food/drink, and start CPR if needed.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "Stop the Bleed — Bleeding Control Guidelines",
+      "name": "Stop the Bleed \u2014 Bleeding Control Guidelines",
       "url": "https://www.stopthebleed.org/training/",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "American Red Cross — First Aid Steps",
+      "name": "American Red Cross \u2014 First Aid Steps",
       "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Clinical protocols",
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/csy/prehospital-rotocols.pdf?sfvrsn=6294571a_3",
+      "retrieved_at": "2026-11-28T14:19:11Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

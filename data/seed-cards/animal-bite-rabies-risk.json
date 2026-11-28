@@ -16,12 +16,14 @@
     "wild animal bite",
     "raccoon bite",
     "puncture bite",
-    "stray dog"
+    "stray dog",
+    "wild animal",
+    "bite wound"
   ],
   "do_not": [
-    "Do not skip thorough soap-and-water washing — immediate 15-minute irrigation is the most effective first-aid step against rabies and infection.",
+    "Do not skip thorough soap-and-water washing \u2014 immediate 15-minute irrigation is the most effective first-aid step against rabies and infection.",
     "Do not try to catch or trap a wild or aggressive animal yourself.",
-    "Do not ignore bat contact in a room with a sleeping person or young child — bat bites can be tiny and invisible."
+    "Do not ignore bat contact in a room with a sleeping person or young child \u2014 bat bites can be tiny and invisible."
   ],
   "decision_tree": {
     "root_node_id": "assess_bleeding_and_severity",
@@ -30,17 +32,25 @@
         "id": "assess_bleeding_and_severity",
         "type": "question",
         "headline": "Check Safety & Wound Severity",
-        "instruction": "Move safely away from the animal. Inspect the bite: is there heavy uncontrolled bleeding, a deep wound to the face, neck, or head, exposed bone/tendon, or signs of shock?",
+        "instruction": "Move away from the animal. Check for heavy bleeding, deep face/neck/head wounds, exposed bone or tendon, or shock.",
         "options": [
-          { "label": "Yes — heavy bleeding or severe face/neck wound", "next_node_id": "control_bleeding_911", "style": "danger" },
-          { "label": "No — minor or moderate bite wound", "next_node_id": "wash_and_irrigate", "style": "primary" }
+          {
+            "label": "Yes \u2014 heavy bleeding or severe face/neck wound",
+            "next_node_id": "control_bleeding_911",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 minor or moderate bite wound",
+            "next_node_id": "wash_and_irrigate",
+            "style": "primary"
+          }
         ]
       },
       "control_bleeding_911": {
         "id": "control_bleeding_911",
         "type": "terminal",
         "headline": "Control Bleeding & Call 911 / 112",
-        "instruction": "Call 911 / 112 immediately. Apply firm, continuous direct pressure onto the wound using a clean cloth or sterile gauze (stack more cloth on top if blood soaks through). Elevate the injured area if possible, watch for dizziness or pale clammy skin, and wait for EMS.",
+        "instruction": "Call 911 / 112 now. Press clean cloth firmly on the wound (stack more if soaked), elevate if possible, and watch for shock until EMS arrives.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -48,27 +58,39 @@
         "id": "wash_and_irrigate",
         "type": "action",
         "headline": "Wash & Flush Wound Thoroughly with Soap",
-        "instruction": "Immediately wash and flush the bite under abundant clean running water with soap for 5 to 15 minutes (aim for 15 minutes if rabies is possible). Gently clean around the wound, pat dry with clean gauze, and cover loosely with a sterile bandage.",
+        "instruction": "Flush immediately under clean running water with soap for 5\u201315 min (15 min if rabies risk). Pat dry and cover loosely with a sterile bandage.",
         "timer_seconds": 300,
         "options": [
-          { "label": "Wound washed and covered — check rabies risk", "next_node_id": "assess_rabies_risk", "style": "primary" }
+          {
+            "label": "Wound washed and covered \u2014 check rabies risk",
+            "next_node_id": "assess_rabies_risk",
+            "style": "primary"
+          }
         ]
       },
       "assess_rabies_risk": {
         "id": "assess_rabies_risk",
         "type": "question",
         "headline": "Assess Rabies Exposure Risk",
-        "instruction": "Was the bite from a wild mammal (bat, raccoon, skunk, fox, monkey), a stray or unvaccinated dog/cat, an animal acting strangely, or a bat found in a room with a sleeping person or child?",
+        "instruction": "Was it a wild mammal (bat, raccoon, skunk, fox, monkey), stray/unvaccinated pet, odd-acting animal, or a bat in a sleeper's or child's room?",
         "options": [
-          { "label": "Yes — wild, stray, bat, or unknown animal", "next_node_id": "urgent_rabies_pep", "style": "danger" },
-          { "label": "No — known healthy vaccinated pet or human bite", "next_node_id": "medical_eval_infection", "style": "primary" }
+          {
+            "label": "Yes \u2014 wild, stray, bat, or unknown animal",
+            "next_node_id": "urgent_rabies_pep",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 known healthy vaccinated pet or human bite",
+            "next_node_id": "medical_eval_infection",
+            "style": "primary"
+          }
         ]
       },
       "urgent_rabies_pep": {
         "id": "urgent_rabies_pep",
         "type": "terminal",
         "headline": "Get Same-Day Rabies PEP & Tetanus Care",
-        "instruction": "Go to an emergency department or urgent clinic TODAY for rabies post-exposure prophylaxis (rabies vaccine and immunoglobulin) and a tetanus check. Report the animal's location and description to local animal control or public health authorities.",
+        "instruction": "Go to an ER or urgent clinic TODAY for rabies PEP (vaccine + immunoglobulin) and a tetanus check. Report the animal to local animal control.",
         "warning": "Rabies is almost always fatal once symptoms begin, but nearly 100% preventable with prompt treatment.",
         "options": []
       },
@@ -76,26 +98,46 @@
         "id": "medical_eval_infection",
         "type": "terminal",
         "headline": "Seek Prompt Medical Evaluation for Infection",
-        "instruction": "See a healthcare provider within 24 hours — cat bites, human bites, deep punctures, and bites on hands, feet, or joints frequently cause serious infections requiring prescription antibiotics and a tetanus booster. Seek immediate care if spreading redness, warmth, pus, throbbing pain, or fever develops.",
+        "instruction": "See a clinician within 24 h (cat, human, deep, or hand/foot/joint bites often need antibiotics and tetanus). Go urgently for spreading redness, pus, or fever.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "WHO — Rabies Fact Sheet & Wound Washing",
+      "name": "WHO \u2014 Rabies Fact Sheet & Wound Washing",
       "url": "https://www.who.int/news-room/fact-sheets/detail/rabies",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "CDC — Rabies Care After an Animal Bite",
+      "name": "CDC \u2014 Rabies Care After an Animal Bite",
       "url": "https://www.cdc.gov/rabies/exposure/index.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "NHS — Animal and Human Bites",
+      "name": "NHS \u2014 Animal and Human Bites",
       "url": "https://www.nhs.uk/conditions/animal-and-human-bites/",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Animal and human bites | University Hospitals of North Midlands",
+      "url": "https://www.uhnm.nhs.uk/hospitals-and-services/accident-and-emergency-ae/patient-information/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal Bites: Symptoms and First Aid | Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/animal-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal and human bites - NHS",
+      "url": "https://www.nhs.uk/conditions/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
+    },
+    {
+      "name": "Animal and human bites : University College London Hospitals NHS Foundation Trust",
+      "url": "https://www.uclh.nhs.uk/patients-and-visitors/patient-information-pages/animal-and-human-bites",
+      "retrieved_at": "2026-11-28T14:53:05Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"

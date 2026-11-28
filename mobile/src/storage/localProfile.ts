@@ -16,7 +16,7 @@ export interface LocalUserProfile {
 }
 
 export interface QueuedTelemetryEvent {
-  query_text: string;
+  query_sha256: string;
   predicted_card_ids: string[];
   selected_card_id: string;
   adapter_version: number;
@@ -95,9 +95,9 @@ export class LocalProfileStore {
 
   async enqueueTelemetry(event: QueuedTelemetryEvent): Promise<void> {
     this.telemetryQueue.push(event);
-    // Keep queue bounded on-device
-    if (this.telemetryQueue.length > 200) {
-      this.telemetryQueue = this.telemetryQueue.slice(-200);
+    // Keep queue bounded on-device to match server batch cap (100)
+    if (this.telemetryQueue.length > 100) {
+      this.telemetryQueue = this.telemetryQueue.slice(-100);
     }
     await this.storage.setItem(
       TELEMETRY_KEY,

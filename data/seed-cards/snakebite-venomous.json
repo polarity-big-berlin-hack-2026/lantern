@@ -16,13 +16,16 @@
     "fang marks",
     "venomous snake",
     "bitten by snake",
-    "antivenom"
+    "antivenom",
+    "venom",
+    "puncture marks",
+    "swelling"
   ],
   "do_not": [
-    "Do not cut the wound, try to suck out the venom, or apply electric shock — these worsen tissue injury.",
+    "Do not cut the wound, try to suck out the venom, or apply electric shock \u2014 these worsen tissue injury.",
     "Do not apply a tourniquet or tie anything tightly around the limb.",
     "Do not apply ice, soak the wound in water, or give the victim alcohol or caffeine.",
-    "Do not try to catch, handle, or kill the snake — even a dead snake can reflexively bite."
+    "Do not try to catch, handle, or kill the snake \u2014 even a dead snake can reflexively bite."
   ],
   "decision_tree": {
     "root_node_id": "scene_safety_and_call",
@@ -31,27 +34,39 @@
         "id": "scene_safety_and_call",
         "type": "action",
         "headline": "Move Safely Away & Call Emergency Services",
-        "instruction": "Move the victim calmly out of the snake's striking range. Call 911 / 112 (or local emergency services) immediately so hospital antivenom can be prepared. Note the snake's color and pattern ONLY from a safe distance or with a quick zoomed photo.",
+        "instruction": "Move calmly out of striking range and call 911 / 112 so antivenom can be prepared. Note the snake's look or snap a zoomed photo ONLY from afar.",
         "call_emergency_prompt": true,
         "options": [
-          { "label": "Safe distance reached & help called", "next_node_id": "check_severe_symptoms", "style": "primary" }
+          {
+            "label": "Safe distance reached & help called",
+            "next_node_id": "check_severe_symptoms",
+            "style": "primary"
+          }
         ]
       },
       "check_severe_symptoms": {
         "id": "check_severe_symptoms",
         "type": "question",
         "headline": "Check Breathing & Alertness",
-        "instruction": "Check for immediate life-threatening signs: difficulty breathing, swallowing trouble, drooping eyelids, severe dizziness, collapse, or loss of consciousness. Are ANY present?",
+        "instruction": "Check for breathing or swallowing trouble, drooping eyelids, severe dizziness, or collapse. Are ANY present?",
         "options": [
-          { "label": "Yes — breathing trouble, weakness, or collapse", "next_node_id": "life_threat_care", "style": "danger" },
-          { "label": "No — awake with pain, swelling, or fang marks", "next_node_id": "immobilize_and_prep", "style": "primary" }
+          {
+            "label": "Yes \u2014 breathing trouble, weakness, or collapse",
+            "next_node_id": "life_threat_care",
+            "style": "danger"
+          },
+          {
+            "label": "No \u2014 awake with pain, swelling, or fang marks",
+            "next_node_id": "immobilize_and_prep",
+            "style": "primary"
+          }
         ]
       },
       "life_threat_care": {
         "id": "life_threat_care",
         "type": "terminal",
         "headline": "Protect Airway & Monitor for CPR",
-        "instruction": "Keep emergency services on speakerphone. Lay the victim flat (or on their side in the recovery position if vomiting or unconscious and breathing). Keep the bitten limb completely still. If breathing stops, begin rescue breaths and CPR immediately until EMS takes over.",
+        "instruction": "Keep 911 / 112 on speaker, keep the bitten limb still, and roll onto their side if vomiting or unconscious. If breathing stops, start CPR and rescue breaths.",
         "call_emergency_prompt": true,
         "options": []
       },
@@ -59,31 +74,40 @@
         "id": "immobilize_and_prep",
         "type": "action",
         "headline": "Keep Still & Remove Tight Items Immediately",
-        "instruction": "Have the person lie down and stay as calm and still as possible — physical movement speeds venom absorption. Remove rings, watches, bracelets, and tight clothing from the bitten limb RIGHT NOW before rapid swelling traps them. Gently wash the bite with soap and water if handy and cover loosely with a clean dry dressing.",
+        "instruction": "Keep them lying calm and still, and remove rings, watches, and tight clothes NOW before swelling hits. Wash gently with soap and water and cover loosely.",
         "warning": "Rapid swelling can cut off circulation under rings or tight sleeves within minutes.",
         "options": [
-          { "label": "Limb prepped — ready to monitor and transport", "next_node_id": "monitor_and_transport", "style": "primary" }
+          {
+            "label": "Limb prepped \u2014 ready to monitor and transport",
+            "next_node_id": "monitor_and_transport",
+            "style": "primary"
+          }
         ]
       },
       "monitor_and_transport": {
         "id": "monitor_and_transport",
         "type": "terminal",
         "headline": "Immobilize Limb & Transport to Hospital",
-        "instruction": "Keep the bitten limb immobilized in a comfortable neutral position (at or slightly below heart level; splint loosely if needed). Use a pen to mark the leading edge of swelling with the time every 15 minutes. Wait for EMS or transport smoothly — do not let the victim walk unless there is no alternative.",
+        "instruction": "Immobilize the limb at or below heart level (splint loosely). Mark swelling edge and time every 15 minutes; wait for EMS and avoid letting them walk.",
         "options": []
       }
     }
   },
   "sources": [
     {
-      "name": "CDC / NIOSH — Venomous Snakes First Aid",
+      "name": "CDC / NIOSH \u2014 Venomous Snakes First Aid",
       "url": "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html",
       "retrieved_at": "2026-11-28T00:00:00Z"
     },
     {
-      "name": "WHO — Snakebite Envenoming",
+      "name": "WHO \u2014 Snakebite Envenoming",
       "url": "https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming",
       "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Snakebite",
+      "url": "https://www.who.int/health-topics/snakebite",
+      "retrieved_at": "2026-11-28T14:51:55Z"
     }
   ],
   "updated_at": "2026-11-28T00:00:00Z"
