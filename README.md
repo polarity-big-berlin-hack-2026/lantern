@@ -8,6 +8,106 @@ When online, the phone downloads the quantized base model **once** (~95 MB) and 
 
 ---
 
+## Try Lantern in 60 Seconds (No API Keys Needed)
+
+Lantern works **100% offline** out of the box with all **50 curated emergency decision trees**, and automatically syncs live card updates and model metadata from our hosted Google Cloud Run backend (`https://lantern-api-373656533660.europe-west3.run.app`) whenever online.
+
+### Prerequisites
+- **Node.js 18+** and `npm`
+- *(Optional, for running the local fine-tuned 135M AI router)* [`llama.cpp` (`llama-server`)](https://github.com/ggml-org/llama.cpp/releases)
+
+### Option A — Run in Your Browser (Fastest)
+```bash
+git clone https://github.com/polarity-big-berlin-hack-2026/lantern.git
+cd lantern/mobile
+npm install
+npm run web
+```
+Open **`http://localhost:8081`** in Chrome/Edge/Safari:
+1. **Help tab:** Type any emergency (e.g., *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*, *"severe bleeding"*) or pick a Quick Situation to walk through the interactive step-by-step decision tree.
+2. **Profile tab:** Check **OFFLINE KNOWLEDGE PACK** — it connects to the live Cloud Run backend automatically (`postgres_connected`, `50 guides`, `SmolLM2-135M-Instruct · LoRA v1`, `94.2% · 7.0 MB`) with **zero API keys in the app**.
+
+### Option B — Run on Your Phone (Expo Go)
+```bash
+cd lantern/mobile
+npm install
+
+# Same private Wi-Fi:
+npm start
+
+# Guest / hackathon Wi-Fi (bypasses local LAN client isolation):
+npx expo start --tunnel
+```
+Scan the QR code in **Expo Go** (iOS/Android).
+
+### Option C — Build a Standalone Offline Android APK
+```bash
+cd lantern/mobile
+npx eas-cli build --platform android --profile preview
+```
+Install the generated APK on Android and test in **Airplane Mode**.
+
+---
+
+## Run With the Live Fine-Tuned Distil Labs AI Model (100% Local Offline)
+
+By default, without a local LLM running, the app uses fast deterministic offline keyword routing over all 50 cards. To route every query through our **fine-tuned Distil Labs `SmolLM2-135M-Instruct` + `adapter-v1.gguf` LoRA model (`94.18%` eval accuracy, ~200 ms on CPU)**:
+
+### 1. Download the Base Model (~105 MB) & Fine-Tuned LoRA Adapter (7.4 MB)
+*(Saved into `ml/artifacts/`, which is gitignored.)*
+
+**macOS / Linux:**
+```bash
+mkdir -p ml/artifacts
+curl -fsSL -o ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
+  https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
+curl -fsSL -o ml/artifacts/adapter-v1.gguf \
+  https://lantern-api-373656533660.europe-west3.run.app/api/models/1/adapter
+```
+
+**Windows (PowerShell):**
+```powershell
+New-Item -ItemType Directory -Force -Path ml\artifacts | Out-Null
+curl.exe -fsSL -o ml\artifacts\SmolLM2-135M-Instruct-Q4_K_M.gguf `
+  https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
+curl.exe -fsSL -o ml\artifacts\adapter-v1.gguf `
+  https://lantern-api-373656533660.europe-west3.run.app/api/models/1/adapter
+```
+
+### 2. Start `llama-server` Locally (100% Offline on `127.0.0.1:8089`)
+```bash
+llama-server \
+  -m ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
+  --lora ml/artifacts/adapter-v1.gguf \
+  --host 127.0.0.1 --port 8089 -c 2048 --alias smollm2-135m-lora
+```
+
+### 3. Point the App to the Local Model & Verify
+Create a gitignored `mobile/.env` file (see [`mobile/.env.example`](mobile/.env.example)):
+```env
+EXPO_PUBLIC_LOCAL_LLM_URL=http://127.0.0.1:8089
+```
+Restart `npm run web -- --clear` in `mobile/`, submit a query in **Help**, and open **Profile → Last match** — it will show `<card_id> · model · <ms>`, confirming live local LLM inference!
+
+---
+
+## Hosted Backend API (Public Read Endpoints)
+
+The FastAPI backend is deployed on Google Cloud Run (`https://lantern-api-373656533660.europe-west3.run.app`). All sensitive partner/admin keys stay strictly on Cloud Run — the mobile app only calls public read-only sync routes:
+
+```bash
+# Backend + database health
+curl https://lantern-api-373656533660.europe-west3.run.app/health
+
+# Incremental card & model delta sync (what the app calls)
+curl "https://lantern-api-373656533660.europe-west3.run.app/api/sync?cards_version=0&adapter_version=0"
+
+# Latest fine-tuned Distil Labs LoRA release metadata
+curl https://lantern-api-373656533660.europe-west3.run.app/api/models/latest
+```
+
+---
+
 ## System Architecture
 
 ```mermaid

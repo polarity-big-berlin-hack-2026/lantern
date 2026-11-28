@@ -64,22 +64,21 @@ npx expo run:ios
 ```
 
 ### Connecting to the Hosted Cloud Run Backend & Local Distil Labs LoRA Model
-1. Copy `.env.example` to `.env` (gitignored — zero API keys needed in the app):
-   ```bash
-   cp .env.example .env
-   # Set EXPO_PUBLIC_API_BASE_URL to your deployed Cloud Run URL
-   ```
-2. Run in your browser (`npm run web`) or on a phone (`npm start` / `npx expo start --tunnel`).
-   - On startup, the app automatically syncs live emergency cards, backend DB health (`/health`), and latest LoRA metadata (`/api/models/latest`) while caching everything offline.
+1. **Zero-config Cloud Run sync:** The app defaults to our hosted HTTPS backend (`DEFAULT_SYNC_SERVER_URL` in `src/storage/localProfile.ts`) with **no API keys required**. On startup, it automatically syncs live emergency cards, backend DB health (`/health`), and latest LoRA metadata (`/api/models/latest`) while caching everything offline.
+   - To point at a different backend URL, copy `.env.example` to `.env` (gitignored) and set `EXPO_PUBLIC_API_BASE_URL`.
+2. **Run in browser or on phone:**
+   - Desktop browser: `npm run web` → open `http://localhost:8081`
+   - Phone (Expo Go on private Wi-Fi): `npm start`
+   - Phone (Expo Go on guest/public Wi-Fi): `npx expo start --tunnel`
 3. *(Optional)* To run the fine-tuned **Distil Labs `SmolLM2-135M + adapter-v1.gguf`** model locally on your laptop:
    - Download `SmolLM2-135M-Instruct-Q4_K_M.gguf` and `<API_BASE_URL>/api/models/1/adapter` into `../ml/artifacts/` (gitignored).
    - Start `llama-server` on port `8089`:
      ```bash
      llama-server -m ../ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
-       --lora ../ml/artifacts/adapter-v1.gguf --host 127.0.0.1 --port 8089 -c 2048
+       --lora ../ml/artifacts/adapter-v1.gguf --host 127.0.0.1 --port 8089 -c 2048 --alias smollm2-135m-lora
      ```
-   - Uncomment `EXPO_PUBLIC_LOCAL_LLM_URL=http://127.0.0.1:8089` in `mobile/.env` and restart `npm run web`.
-   - Open the **Profile** tab to confirm live backend sync and **Routing engine** status.
+   - Create `mobile/.env` with `EXPO_PUBLIC_LOCAL_LLM_URL=http://127.0.0.1:8089` and restart `npm run web -- --clear`.
+   - Open the **Profile** tab to confirm live backend sync (`postgres_connected`, `94.2% · 7.0 MB`) and **Last match** (`<card_id> · model · <ms>`).
 
 ---
 
