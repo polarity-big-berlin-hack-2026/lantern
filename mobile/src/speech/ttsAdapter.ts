@@ -43,8 +43,8 @@ export class GradiumPhononTtsAdapter implements TtsAdapter {
 
   constructor() {
     this.nativeMod = (
-      NativeModules as { LanternPhonon?: NativeLanternPhonon }
-    ).LanternPhonon;
+      NativeModules as { LanternPhonon?: NativeLanternPhonon } | undefined
+    )?.LanternPhonon;
   }
 
   isReady(): boolean {

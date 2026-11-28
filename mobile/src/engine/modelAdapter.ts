@@ -7,6 +7,8 @@
  * LlamaRnModelAdapter implementing this exact interface — zero UI changes needed.
  */
 
+import { LANTERN_ROUTER_SYSTEM_PROMPT } from "./systemPrompt";
+
 export interface ModelAdapter {
   readonly name: string;
   readonly adapterVersion: number;
@@ -58,5 +60,71 @@ export class MockJsonModelAdapter implements ModelAdapter {
 
   async predictRawJson(userMessage: string): Promise<string> {
     return this.responder(userMessage);
+  }
+}
+
+export interface LocalLlamaHttpOptions {
+  baseUrl: string;
+  name?: string;
+  adapterVersion?: number;
+  systemPrompt?: string;
+  timeoutMs?: number;
+}
+
+/**
+ * Local OpenAI-compatible adapter for llama.cpp's `llama-server` running
+ * `SmolLM2-135M-Instruct-Q4_K_M.gguf` + `--lora adapter-v1.gguf` 100% offline.
+ */
+export class LocalLlamaHttpModelAdapter implements ModelAdapter {
+  readonly name: string;
+  readonly adapterVersion: number;
+  private readonly baseUrl: string;
+  private readonly systemPrompt: string;
+  private readonly timeoutMs: number;
+
+  constructor(options: LocalLlamaHttpOptions) {
+    this.baseUrl = options.baseUrl.trim().replace(/\/+$/, "");
+    this.name = options.name ?? "SmolLM2-135M + Distil LoRA";
+    this.adapterVersion = options.adapterVersion ?? 1;
+    this.systemPrompt = options.systemPrompt ?? LANTERN_ROUTER_SYSTEM_PROMPT;
+    this.timeoutMs = options.timeoutMs ?? 15000;
+  }
+
+  isReady(): boolean {
+    return this.baseUrl.length > 0;
+  }
+
+  async predictRawJson(userMessage: string): Promise<string> {
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : undefined;
+    const timer = setTimeout(() => controller?.abort(), this.timeoutMs);
+
+    try {
+      const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "smollm2-135m-lora",
+          temperature: 0,
+          max_tokens: 96,
+          messages: [
+            { role: "system", content: this.systemPrompt },
+            { role: "user", content: userMessage },
+          ],
+        }),
+        signal: controller?.signal,
+      });
+
+      if (!res.ok) {
+        throw new Error(`Local LLM HTTP ${res.status}`);
+      }
+
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      return data.choices?.[0]?.message?.content?.trim() ?? "";
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }

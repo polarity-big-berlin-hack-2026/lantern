@@ -34,6 +34,7 @@ export interface SyncRunResult {
   latestCardsRevision: number;
   adapterUpdateAvailable: boolean;
   latestModel: ModelRelease | null;
+  backendHealthStatus: string;
   telemetryFlushed: number;
   message: string;
 }
@@ -98,6 +99,7 @@ export async function syncKnowledgePack(
       latestCardsRevision: currentRevision,
       adapterUpdateAvailable: false,
       latestModel: null,
+      backendHealthStatus: "",
       telemetryFlushed: 0,
       message: "No sync server configured — using saved offline pack.",
     };
@@ -112,6 +114,7 @@ export async function syncKnowledgePack(
       latestCardsRevision: currentRevision,
       adapterUpdateAvailable: false,
       latestModel: null,
+      backendHealthStatus: "",
       telemetryFlushed: 0,
       message: "Sync server must use HTTPS — using saved offline pack.",
     };
@@ -130,11 +133,23 @@ export async function syncKnowledgePack(
       String(currentRevision)
     )}&adapter_version=${encodeURIComponent(String(adapterVersion))}`;
 
-    const res = await doFetch(syncUrl, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal: controller?.signal,
-    });
+    const [res, modelRes, healthRes] = await Promise.all([
+      doFetch(syncUrl, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller?.signal,
+      }),
+      doFetch(`${baseUrl}/api/models/latest`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller?.signal,
+      }).catch(() => null),
+      doFetch(`${baseUrl}/health`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller?.signal,
+      }).catch(() => null),
+    ]);
 
     if (!res.ok) {
       return {
@@ -145,12 +160,35 @@ export async function syncKnowledgePack(
         latestCardsRevision: currentRevision,
         adapterUpdateAvailable: false,
         latestModel: null,
+        backendHealthStatus: "",
         telemetryFlushed: 0,
         message: `Sync server unavailable (${res.status}) — using saved pack.`,
       };
     }
 
     const payload = (await res.json()) as SyncResponse;
+    let latestModel: ModelRelease | null = payload.latest_model ?? null;
+    if (!latestModel && modelRes && modelRes.ok) {
+      try {
+        latestModel = (await modelRes.json()) as ModelRelease;
+      } catch {
+        // Ignore malformed model payload
+      }
+    }
+
+    let backendHealthStatus = "connected";
+    if (healthRes && healthRes.ok) {
+      try {
+        const h = (await healthRes.json()) as {
+          status?: string;
+          clickhouse?: string;
+        };
+        backendHealthStatus = h.clickhouse || h.status || "connected";
+      } catch {
+        // Keep default connected label
+      }
+    }
+
     const validUpdates = Array.isArray(payload.updated_cards)
       ? payload.updated_cards.filter(isValidCardPayload)
       : [];
@@ -174,6 +212,15 @@ export async function syncKnowledgePack(
     await profile.updateProfile({
       syncRevision: nextRevision,
       lastSyncedAt: payload.server_time || new Date().toISOString(),
+      backendHealthStatus,
+      ...(latestModel
+        ? {
+            backendModelId: latestModel.base_model_id || "",
+            backendAdapterVersion: Number(latestModel.adapter_version || 0),
+            backendEvalScore: Number(latestModel.eval_score || 0),
+            backendAdapterSizeBytes: Number(latestModel.adapter_size_bytes || 0),
+          }
+        : {}),
     });
 
     // Optional: flush queued anonymized telemetry (SHA-256 hashes only)
@@ -210,7 +257,6 @@ export async function syncKnowledgePack(
         ? `Updated ${delta.applied}${delta.deleted ? `, removed ${delta.deleted}` : ""} · ${totalNow} guides saved`
         : `Up to date · ${totalNow} guides saved`;
     const adapterAvailable = Boolean(payload.adapter_update_available);
-    const latestModel = payload.latest_model ?? null;
     const modelNote =
       adapterAvailable && latestModel
         ? ` · AI router v${latestModel.adapter_version}${
@@ -228,6 +274,7 @@ export async function syncKnowledgePack(
       latestCardsRevision: nextRevision,
       adapterUpdateAvailable: adapterAvailable,
       latestModel,
+      backendHealthStatus,
       telemetryFlushed,
       message: `${baseSummary}${modelNote}`,
     };
@@ -240,6 +287,7 @@ export async function syncKnowledgePack(
       latestCardsRevision: currentRevision,
       adapterUpdateAvailable: false,
       latestModel: null,
+      backendHealthStatus: "offline",
       telemetryFlushed: 0,
       message: "Offline — using saved emergency guides.",
     };

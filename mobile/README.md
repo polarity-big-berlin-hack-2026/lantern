@@ -58,9 +58,28 @@ npm run verify:backend
 
 # Start Expo dev server or build native Android / iOS app
 npm start
+npm run web
 npx expo run:android
 npx expo run:ios
 ```
+
+### Connecting to the Hosted Cloud Run Backend & Local Distil Labs LoRA Model
+1. Copy `.env.example` to `.env` (gitignored — zero API keys needed in the app):
+   ```bash
+   cp .env.example .env
+   # Set EXPO_PUBLIC_API_BASE_URL to your deployed Cloud Run URL
+   ```
+2. Run in your browser (`npm run web`) or on a phone (`npm start` / `npx expo start --tunnel`).
+   - On startup, the app automatically syncs live emergency cards, backend DB health (`/health`), and latest LoRA metadata (`/api/models/latest`) while caching everything offline.
+3. *(Optional)* To run the fine-tuned **Distil Labs `SmolLM2-135M + adapter-v1.gguf`** model locally on your laptop:
+   - Download `SmolLM2-135M-Instruct-Q4_K_M.gguf` and `<API_BASE_URL>/api/models/1/adapter` into `../ml/artifacts/` (gitignored).
+   - Start `llama-server` on port `8089`:
+     ```bash
+     llama-server -m ../ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
+       --lora ../ml/artifacts/adapter-v1.gguf --host 127.0.0.1 --port 8089 -c 2048
+     ```
+   - Uncomment `EXPO_PUBLIC_LOCAL_LLM_URL=http://127.0.0.1:8089` in `mobile/.env` and restart `npm run web`.
+   - Open the **Profile** tab to confirm live backend sync and **Routing engine** status.
 
 ---
 

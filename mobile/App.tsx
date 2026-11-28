@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -10,12 +11,12 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import * as SQLite from "expo-sqlite";
 
 import seedCardsData from "./src/data/seedCards.json";
 import {
   DEFAULT_LOCAL_PROFILE,
   LanternOfflineBackend,
+  LocalLlamaHttpModelAdapter,
   type EmergencyPlanCard,
   type LocalUserProfile,
   type ThemePreference,
@@ -63,24 +64,64 @@ function LanternShell() {
     let mounted = true;
     async function boot() {
       let instance: LanternOfflineBackend;
+      const localLlmUrl = process.env.EXPO_PUBLIC_LOCAL_LLM_URL?.trim();
+      const modelAdapter = localLlmUrl
+        ? new LocalLlamaHttpModelAdapter({
+            baseUrl: localLlmUrl,
+            adapterVersion: 1,
+          })
+        : undefined;
+
       try {
+        if (Platform.OS === "web") {
+          throw new Error("Use in-memory fallback on web");
+        }
+        // Lazy-load expo-sqlite so web builds never invoke requireNativeModule('ExpoSQLite')
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const SQLite = require("expo-sqlite") as typeof import("expo-sqlite");
         const db = await SQLite.openDatabaseAsync("lantern.db");
         await initLanternSqlite(db);
         instance = new LanternOfflineBackend({
           seedCards: BUNDLED_CARDS,
           cardPersistence: new SqliteCardPersistence(db),
           profileStorage: new SqliteKeyValueStorage(db),
+          modelAdapter,
         });
       } catch {
         instance = new LanternOfflineBackend({
           seedCards: BUNDLED_CARDS,
+          modelAdapter,
         });
       }
       await instance.init();
       if (!mounted) return;
       setBackend(instance);
-      setProfile(instance.profile.getProfile());
+      const initialProfile = instance.profile.getProfile();
+      setProfile(initialProfile);
       setPendingTelemetry(instance.profile.getPendingTelemetry().length);
+
+      // Non-blocking startup sync from backend so cards, model metadata & health stay live
+      if (initialProfile.syncServerUrl.trim()) {
+        const webProxy =
+          Platform.OS === "web"
+            ? process.env.EXPO_PUBLIC_WEB_API_PROXY_URL?.trim()
+            : undefined;
+        setIsSyncing(true);
+        instance
+          .syncNow(webProxy ? { baseUrl: webProxy } : undefined)
+          .then((result) => {
+            if (!mounted) return;
+            setProfile(instance.profile.getProfile());
+            setPendingTelemetry(instance.profile.getPendingTelemetry().length);
+            setSyncStatusMessage(result.message);
+            if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
+              setCatalogTick((t) => t + 1);
+            }
+          })
+          .finally(() => {
+            if (mounted) setIsSyncing(false);
+          });
+      }
     }
     boot();
     return () => {
@@ -90,6 +131,7 @@ function LanternShell() {
 
   // Android hardware back button handling
   useEffect(() => {
+    if (Platform.OS !== "android" || !BackHandler?.addEventListener) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (callModalVisible) {
         setCallModalVisible(false);
@@ -134,7 +176,7 @@ function LanternShell() {
         setActiveQuery(text);
         setHelpView("tree");
         setLastRouteSummary(
-          `${res.cards[0].card_id} · ${res.latencyMs}ms`
+          `${res.cards[0].card_id} · ${res.source} · ${res.latencyMs}ms`
         );
         await backend.logCardSelection({
           queryText: text,
@@ -165,7 +207,13 @@ function LanternShell() {
     if (!backend || isSyncing) return;
     setIsSyncing(true);
     try {
-      const result = await backend.syncNow();
+      const webProxy =
+        Platform.OS === "web"
+          ? process.env.EXPO_PUBLIC_WEB_API_PROXY_URL?.trim()
+          : undefined;
+      const result = await backend.syncNow(
+        webProxy ? { baseUrl: webProxy } : undefined
+      );
       setProfile(backend.profile.getProfile());
       setPendingTelemetry(backend.profile.getPendingTelemetry().length);
       setSyncStatusMessage(result.message);
@@ -224,7 +272,9 @@ function LanternShell() {
             )}
             pendingTelemetry={pendingTelemetry}
             routerName={
-              backend.getModelAdapter().isReady()
+              profile.backendModelId
+                ? `${profile.backendModelId.split("/").pop()} · LoRA v${profile.backendAdapterVersion}`
+                : backend.getModelAdapter().isReady()
                 ? `${backend.getModelAdapter().name} (v${backend.getModelAdapter().adapterVersion})`
                 : "Offline search"
             }

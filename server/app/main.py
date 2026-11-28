@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -41,6 +42,23 @@ ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts")
 app = FastAPI(
     title="Lantern API",
     version="0.3.0",
+)
+
+_default_cors_origins = (
+    "http://localhost:8081,http://127.0.0.1:8081,"
+    "http://localhost:19006,http://127.0.0.1:19006"
+)
+_cors_origins = [
+    o.strip()
+    for o in os.getenv("CORS_ALLOW_ORIGINS", _default_cors_origins).split(",")
+    if o.strip() and o.strip() != "*"
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Accept", "Content-Type", "X-Client-Key", "X-Admin-Key"],
 )
 
 

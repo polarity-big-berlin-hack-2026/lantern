@@ -19,6 +19,11 @@ export interface LocalUserProfile {
   syncClientKey: string;
   syncRevision: number;
   lastSyncedAt: string;
+  backendHealthStatus: string;
+  backendModelId: string;
+  backendAdapterVersion: number;
+  backendEvalScore: number;
+  backendAdapterSizeBytes: number;
 }
 
 export interface QueuedTelemetryEvent {
@@ -49,10 +54,15 @@ export const DEFAULT_LOCAL_PROFILE: LocalUserProfile = {
   allergies: "",
   iceContactName: "",
   iceContactPhone: "",
-  syncServerUrl: DEFAULT_SYNC_SERVER_URL,
+  syncServerUrl: process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_SYNC_SERVER_URL,
   syncClientKey: "",
   syncRevision: 1,
   lastSyncedAt: "",
+  backendHealthStatus: "",
+  backendModelId: "",
+  backendAdapterVersion: 0,
+  backendEvalScore: 0,
+  backendAdapterSizeBytes: 0,
 };
 
 class MemoryKeyValueStorage implements KeyValueStorage {

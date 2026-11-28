@@ -178,12 +178,51 @@ export function ProfileSyncScreen({
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: theme.text }]}>
-              Routing engine
+              Backend status
             </Text>
             <Text style={[styles.infoValue, { color: theme.text2 }]}>
+              {profile.backendHealthStatus || "Not synced yet"}
+            </Text>
+          </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={styles.infoRow}>
+            <Text style={[styles.infoLabel, { color: theme.text }]}>
+              Routing engine
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[styles.infoValue, { color: theme.text2, maxWidth: "58%" }]}
+            >
               {routerName}
             </Text>
           </View>
+          {profile.backendEvalScore > 0 && (
+            <>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              <View style={styles.infoRow}>
+                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                  Adapter accuracy &amp; size
+                </Text>
+                <Text style={[styles.infoValue, { color: theme.text2 }]}>
+                  {(profile.backendEvalScore * 100).toFixed(1)}% ·{" "}
+                  {(profile.backendAdapterSizeBytes / (1024 * 1024)).toFixed(1)} MB
+                </Text>
+              </View>
+            </>
+          )}
+          {!!profile.lastSyncedAt && (
+            <>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              <View style={styles.infoRow}>
+                <Text style={[styles.infoLabel, { color: theme.text }]}>
+                  Last synced
+                </Text>
+                <Text style={[styles.infoValue, { color: theme.text2 }]}>
+                  {new Date(profile.lastSyncedAt).toLocaleTimeString()}
+                </Text>
+              </View>
+            </>
+          )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: theme.text }]}>
