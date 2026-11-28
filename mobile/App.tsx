@@ -36,7 +36,10 @@ import {
   SqliteCardPersistence,
   SqliteKeyValueStorage,
 } from "./src/storage/sqliteAdapter";
-import { createDefaultTtsAdapter } from "./src/speech/ttsAdapter";
+import {
+  createDefaultTtsAdapter,
+  type TtsStatusUpdate,
+} from "./src/speech/ttsAdapter";
 import { getTheme } from "./src/ui/theme";
 import { Header } from "./src/ui/components/Header";
 import { EmergencyCallModal } from "./src/ui/components/EmergencyCallModal";
@@ -311,6 +314,18 @@ function LanternShell() {
 
   const theme = useMemo(() => getTheme(profile.theme), [profile.theme]);
   const tts = useMemo(() => createDefaultTtsAdapter(), []);
+  const [ttsStatus, setTtsStatus] = useState<TtsStatusUpdate>({
+    stage: tts.isReady() ? "ready" : "idle",
+    label: tts.name,
+  });
+
+  // Preload Gradium Phonon 31M offline voice engine in the background
+  useEffect(() => {
+    tts.warmup?.((status) => setTtsStatus(status));
+    return () => {
+      tts.dispose?.();
+    };
+  }, [tts]);
 
   const handleUpdateProfile = async (patch: Partial<LocalUserProfile>) => {
     setProfile((prev) => ({ ...prev, ...patch }));
@@ -457,7 +472,7 @@ function LanternShell() {
             pendingTelemetry={pendingTelemetry}
             routerName={routerDisplayName}
             nativeModelProgress={nativeModelProgress}
-            voiceEngineName={tts.name}
+            voiceEngineName={ttsStatus.label}
             lastRouteSummary={lastRouteSummary}
             isSyncing={isSyncing}
             syncStatusMessage={syncStatusMessage}

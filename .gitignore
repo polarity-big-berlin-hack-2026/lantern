@@ -28,6 +28,7 @@ mobile/.expo/
 mobile/dist/
 mobile/ios/build/
 mobile/android/build/
+mobile/public/phonon/
 
 # OS & editor files
 .DS_Store

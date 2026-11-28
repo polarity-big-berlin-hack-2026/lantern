@@ -15,6 +15,7 @@ import ai.gradium.phonon.PhononTTS
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.system.Os
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -39,8 +40,12 @@ class LanternPhononModule(private val reactContext: ReactApplicationContext) :
 
     private fun ensureLoaded(lang: String): PhononTTS {
         tts?.let { return it }
+        try {
+            Os.setenv("RAYON_NUM_THREADS", "2", true)
+        } catch (_: Exception) {
+        }
         val modelDir = File(reactContext.filesDir, "phonon-model")
-        val loaded = PhononTTS.load(reactContext, modelDir, lang = lang)
+        val loaded = PhononTTS(modelDir.path, lang)
         loaded.voices.firstOrNull()?.let { loaded.setVoice(it) }
         tts = loaded
         return loaded

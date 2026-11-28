@@ -24,8 +24,8 @@ npm install
 npm run web
 ```
 Open **`http://localhost:8081`** in Chrome/Edge/Safari:
-1. **Help tab:** Type any emergency (e.g., *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*, *"severe bleeding"*) or pick a Quick Situation to walk through the interactive step-by-step decision tree.
-2. **Profile tab:** Check **OFFLINE KNOWLEDGE PACK** — it connects to the live Cloud Run backend automatically (`postgres_connected`, `50 guides`, `SmolLM2-135M-Instruct · LoRA v1`, `94.2% · 7.0 MB`) with **zero API keys in the app**.
+1. **Help tab:** Type any emergency (e.g., *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*, *"severe bleeding"*) or pick a Quick Situation to walk through the interactive step-by-step decision tree — tap **Listen** or **Auto voice** to hear instructions streamed locally by **Gradium Phonon 31M (WASM)** with zero API key!
+2. **Profile tab:** Check **OFFLINE KNOWLEDGE PACK** — it connects to the live Cloud Run backend automatically (`postgres_connected`, `50 guides`, `SmolLM2-135M-Instruct · LoRA v1`, `94.2% · 7.0 MB`) and shows **Gradium Phonon 31M (Offline · q8)** voice readiness with **zero API keys in the app**.
 
 ### Option B — Run on Your Phone (Expo Go)
 ```bash

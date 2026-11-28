@@ -274,7 +274,10 @@ export function ProfileSyncScreen({
             <Text style={[styles.infoLabel, { color: theme.text }]}>
               Voice readout
             </Text>
-            <Text style={[styles.infoValue, { color: theme.text2 }]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.infoValue, { color: theme.text2, maxWidth: "60%" }]}
+            >
               {voiceEngineName}
             </Text>
           </View>
