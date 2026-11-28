@@ -1,10 +1,11 @@
-"""Storage abstraction backed by ClickHouse with bounded in-memory fallback.
+"""Storage abstraction backed by PostgreSQL (ClickHouse Managed Postgres) or ClickHouse OLAP,
+with bounded in-memory seed fallback for zero-infra local development.
 
 Key invariants:
   - Global monotonic `sync_revision` across all card updates & soft-deletes so single-cursor
     `/api/sync?cards_version=<rev>` never skips independently updated cards.
-  - ClickHouse rows are merged over the seeded catalog (never hiding untouched seed cards)
-    and soft-delete tombstones (`is_deleted = 1`) are filtered from active reads and
+  - Database rows are merged over the seeded catalog (never hiding untouched seed cards)
+    and soft-delete tombstones (`is_deleted = TRUE`) are excluded from active reads and
     propagated via `deleted_card_ids`.
   - In-memory fallback structures are strictly bounded to prevent resource exhaustion.
   - Telemetry stores only SHA-256 query hashes (never raw free-text user health narratives).
@@ -12,6 +13,7 @@ Key invariants:
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -50,12 +52,11 @@ def load_seed_cards_from_disk() -> list[dict[str, Any]]:
 
 
 class LanternStore:
-    """ClickHouse-backed store with bounded in-memory seed fallback."""
+    """Postgres / ClickHouse-backed store with bounded in-memory seed fallback."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._sync_revision: int = 1
-        # Map card_id -> {"sync_revision": int, "is_deleted": bool, "card": dict | None}
         self._card_records: dict[str, dict[str, Any]] = {
             c["card_id"]: {"sync_revision": 1, "is_deleted": False, "card": c}
             for c in load_seed_cards_from_disk()
@@ -70,7 +71,7 @@ class LanternStore:
                 "adapter_download_url": "/api/models/1/adapter",
                 "adapter_sha256": "",
                 "adapter_size_bytes": 0,
-                "lora_rank": 32,
+                "lora_rank": 64,
                 "eval_score": 0.0,
                 "system_prompt": (
                     'You are an offline first-response emergency router. Output ONLY valid JSON '
@@ -84,8 +85,58 @@ class LanternStore:
         self._knowledge_ingest: deque[dict[str, Any]] = deque(maxlen=MAX_INGEST_IN_MEMORY)
         self._telemetry: deque[dict[str, Any]] = deque(maxlen=MAX_TELEMETRY_IN_MEMORY)
         self._pipeline_runs: deque[dict[str, Any]] = deque(maxlen=MAX_PIPELINE_RUNS_IN_MEMORY)
+        self._adapter_blobs: dict[int, tuple[str, bytes]] = {}
+
+    def _pg_connect_kwargs(self) -> dict[str, Any] | None:
+        dsn = os.getenv("DATABASE_URL", "").strip()
+        if dsn:
+            return {"conninfo": dsn}
+
+        pg_host = os.getenv("PGHOST", "").strip()
+        ch_host = os.getenv("CLICKHOUSE_HOST", "").strip()
+        ch_port = os.getenv("CLICKHOUSE_PORT", "").strip()
+
+        is_pg = bool(pg_host) or ch_port == "5432" or ".pg." in ch_host
+        if not is_pg:
+            return None
+
+        host = (pg_host or ch_host).replace("https://", "").replace("http://", "").rstrip("/")
+        port = int(os.getenv("PGPORT") or ch_port or "5432")
+        if ":" in host:
+            host, maybe_port = host.rsplit(":", 1)
+            if maybe_port.isdigit():
+                port = int(maybe_port)
+
+        password = os.getenv("PGPASSWORD") or os.getenv("CLICKHOUSE_PASSWORD") or ""
+        if not host or not password:
+            return None
+
+        kwargs: dict[str, Any] = {
+            "host": host,
+            "port": port,
+            "user": (os.getenv("PGUSER") or os.getenv("CLICKHOUSE_USER") or "postgres").strip(),
+            "password": password,
+            "dbname": (os.getenv("PGDATABASE") or os.getenv("CLICKHOUSE_DATABASE") or "postgres").strip(),
+            "connect_timeout": 10,
+        }
+        if os.getenv("CLICKHOUSE_SECURE", "true").lower() == "true":
+            kwargs["sslmode"] = "require"
+        return kwargs
+
+    def _pg_conn(self):
+        kwargs = self._pg_connect_kwargs()
+        if kwargs is None:
+            return None
+        try:
+            import psycopg  # type: ignore
+
+            return psycopg.connect(**kwargs)
+        except Exception:
+            return None
 
     def _ch_client(self):
+        if self._pg_connect_kwargs() is not None:
+            return None
         host = os.getenv("CLICKHOUSE_HOST", "").strip()
         if not host:
             return None
@@ -104,19 +155,49 @@ class LanternStore:
             return None
 
     def health_status(self) -> str:
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT 1")
+                return "postgres_connected"
+            except Exception:
+                return "postgres_unreachable_fallback"
+
         client = self._ch_client()
         if client is None:
             return "fallback_memory"
         try:
             client.command("SELECT 1")
-            return "connected"
+            return "clickhouse_connected"
         except Exception:
             return "unreachable_fallback"
 
     def _merged_card_records(self) -> dict[str, dict[str, Any]]:
-        """Merge ClickHouse rows over seeded records so untouched seed cards are never dropped."""
+        """Merge DB rows over seeded records so untouched seed cards are never dropped."""
         with self._lock:
             merged = {cid: dict(rec) for cid, rec in self._card_records.items()}
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT card_id, sync_revision, card_json, is_deleted FROM cards")
+                        for cid, sync_rev, card_json, is_del in cur.fetchall():
+                            rev_int = int(sync_rev)
+                            existing = merged.get(cid)
+                            if existing is None or rev_int >= int(existing["sync_revision"]):
+                                parsed = card_json if isinstance(card_json, dict) else json.loads(card_json)
+                                merged[cid] = {
+                                    "sync_revision": rev_int,
+                                    "is_deleted": bool(is_del),
+                                    "card": None if is_del else parsed,
+                                }
+                return merged
+            except Exception:
+                pass
 
         client = self._ch_client()
         if client is not None:
@@ -172,50 +253,98 @@ class LanternStore:
     def upsert_card(self, card: dict[str, Any]) -> dict[str, Any]:
         cid = card["card_id"]
         next_rev = self._next_sync_revision()
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO cards (
+                                card_id, version, sync_revision, title, category, severity,
+                                summary, call_emergency_immediately, keywords, card_json, is_deleted, updated_at
+                            )
+                            VALUES (
+                                %s, %s, nextval('cards_sync_revision_seq'), %s, %s, %s,
+                                %s, %s, %s, %s::jsonb, FALSE, NOW()
+                            )
+                            ON CONFLICT (card_id) DO UPDATE SET
+                                version = EXCLUDED.version,
+                                sync_revision = nextval('cards_sync_revision_seq'),
+                                title = EXCLUDED.title,
+                                category = EXCLUDED.category,
+                                severity = EXCLUDED.severity,
+                                summary = EXCLUDED.summary,
+                                call_emergency_immediately = EXCLUDED.call_emergency_immediately,
+                                keywords = EXCLUDED.keywords,
+                                card_json = EXCLUDED.card_json,
+                                is_deleted = FALSE,
+                                updated_at = NOW()
+                            RETURNING sync_revision
+                            """,
+                            (
+                                cid,
+                                int(card["version"]),
+                                card["title"],
+                                card["category"],
+                                card["severity"],
+                                card["summary"],
+                                bool(card.get("call_emergency_immediately", True)),
+                                list(card.get("keywords", [])),
+                                json.dumps(card),
+                            ),
+                        )
+                        next_rev = int(cur.fetchone()[0])
+            except Exception:
+                pass
+        else:
+            client = self._ch_client()
+            if client is not None:
+                try:
+                    client.insert(
+                        "cards",
+                        [
+                            [
+                                cid,
+                                int(card["version"]),
+                                next_rev,
+                                card["title"],
+                                card["category"],
+                                card["severity"],
+                                card["summary"],
+                                1 if card.get("call_emergency_immediately") else 0,
+                                list(card.get("keywords", [])),
+                                json.dumps(card),
+                                0,
+                                datetime.now(timezone.utc),
+                            ]
+                        ],
+                        column_names=[
+                            "card_id",
+                            "version",
+                            "sync_revision",
+                            "title",
+                            "category",
+                            "severity",
+                            "summary",
+                            "call_emergency_immediately",
+                            "keywords",
+                            "card_json",
+                            "is_deleted",
+                            "updated_at",
+                        ],
+                    )
+                except Exception:
+                    pass
+
         with self._lock:
+            self._sync_revision = max(self._sync_revision, next_rev)
             self._card_records[cid] = {
                 "sync_revision": next_rev,
                 "is_deleted": False,
                 "card": card,
             }
-        client = self._ch_client()
-        if client is not None:
-            try:
-                client.insert(
-                    "cards",
-                    [
-                        [
-                            cid,
-                            int(card["version"]),
-                            next_rev,
-                            card["title"],
-                            card["category"],
-                            card["severity"],
-                            card["summary"],
-                            1 if card.get("call_emergency_immediately") else 0,
-                            list(card.get("keywords", [])),
-                            json.dumps(card),
-                            0,
-                            datetime.now(timezone.utc),
-                        ]
-                    ],
-                    column_names=[
-                        "card_id",
-                        "version",
-                        "sync_revision",
-                        "title",
-                        "category",
-                        "severity",
-                        "summary",
-                        "call_emergency_immediately",
-                        "keywords",
-                        "card_json",
-                        "is_deleted",
-                        "updated_at",
-                    ],
-                )
-            except Exception:
-                pass
         return card
 
     def soft_delete_card(self, card_id: str) -> int | None:
@@ -226,53 +355,115 @@ class LanternStore:
         next_rev = self._next_sync_revision()
         prev_card = existing.get("card") or {}
         next_ver = int(prev_card.get("version", 1)) + 1
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            UPDATE cards
+                            SET is_deleted = TRUE,
+                                version = version + 1,
+                                sync_revision = nextval('cards_sync_revision_seq'),
+                                updated_at = NOW()
+                            WHERE card_id = %s
+                            RETURNING sync_revision
+                            """,
+                            (card_id,),
+                        )
+                        row = cur.fetchone()
+                        if row:
+                            next_rev = int(row[0])
+            except Exception:
+                pass
+        else:
+            client = self._ch_client()
+            if client is not None:
+                try:
+                    client.insert(
+                        "cards",
+                        [
+                            [
+                                card_id,
+                                next_ver,
+                                next_rev,
+                                str(prev_card.get("title", "")),
+                                str(prev_card.get("category", "safety_crisis")),
+                                str(prev_card.get("severity", "moderate")),
+                                "",
+                                0,
+                                [],
+                                "{}",
+                                1,
+                                datetime.now(timezone.utc),
+                            ]
+                        ],
+                        column_names=[
+                            "card_id",
+                            "version",
+                            "sync_revision",
+                            "title",
+                            "category",
+                            "severity",
+                            "summary",
+                            "call_emergency_immediately",
+                            "keywords",
+                            "card_json",
+                            "is_deleted",
+                            "updated_at",
+                        ],
+                    )
+                except Exception:
+                    pass
+
         with self._lock:
+            self._sync_revision = max(self._sync_revision, next_rev)
             self._card_records[card_id] = {
                 "sync_revision": next_rev,
                 "is_deleted": True,
                 "card": None,
             }
-        client = self._ch_client()
-        if client is not None:
-            try:
-                client.insert(
-                    "cards",
-                    [
-                        [
-                            card_id,
-                            next_ver,
-                            next_rev,
-                            str(prev_card.get("title", "")),
-                            str(prev_card.get("category", "safety_crisis")),
-                            str(prev_card.get("severity", "moderate")),
-                            "",
-                            0,
-                            [],
-                            "{}",
-                            1,
-                            datetime.now(timezone.utc),
-                        ]
-                    ],
-                    column_names=[
-                        "card_id",
-                        "version",
-                        "sync_revision",
-                        "title",
-                        "category",
-                        "severity",
-                        "summary",
-                        "call_emergency_immediately",
-                        "keywords",
-                        "card_json",
-                        "is_deleted",
-                        "updated_at",
-                    ],
-                )
-            except Exception:
-                pass
         return next_rev
 
     def get_latest_model(self) -> dict[str, Any]:
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            SELECT adapter_version, distil_slm_id, base_model_id, base_model_gguf_url,
+                                   base_model_sha256, adapter_download_url, adapter_sha256, adapter_size_bytes,
+                                   lora_rank, eval_score, system_prompt, cards_version_trained_on, created_at
+                            FROM model_releases
+                            WHERE is_active = TRUE
+                            ORDER BY adapter_version DESC
+                            LIMIT 1
+                            """
+                        )
+                        r = cur.fetchone()
+                        if r:
+                            return {
+                                "adapter_version": int(r[0]),
+                                "distil_slm_id": r[1],
+                                "base_model_id": r[2],
+                                "base_model_gguf_url": r[3],
+                                "base_model_sha256": r[4],
+                                "adapter_download_url": r[5],
+                                "adapter_sha256": r[6].strip(),
+                                "adapter_size_bytes": int(r[7]),
+                                "lora_rank": int(r[8]),
+                                "eval_score": float(r[9]),
+                                "system_prompt": r[10],
+                                "cards_version_trained_on": int(r[11]),
+                                "created_at": r[12].isoformat() if hasattr(r[12], "isoformat") else str(r[12]),
+                            }
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None:
             try:
@@ -309,6 +500,48 @@ class LanternStore:
         with self._lock:
             self._model_releases.append(release)
             self._model_releases = self._model_releases[-50:]
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO model_releases (
+                                adapter_version, distil_slm_id, base_model_id, base_model_gguf_url,
+                                base_model_sha256, adapter_download_url, adapter_sha256, adapter_size_bytes,
+                                lora_rank, eval_score, system_prompt, cards_version_trained_on, is_active, created_at
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE, NOW())
+                            ON CONFLICT (adapter_version) DO UPDATE SET
+                                distil_slm_id = EXCLUDED.distil_slm_id,
+                                adapter_sha256 = EXCLUDED.adapter_sha256,
+                                adapter_size_bytes = EXCLUDED.adapter_size_bytes,
+                                eval_score = EXCLUDED.eval_score,
+                                system_prompt = EXCLUDED.system_prompt,
+                                is_active = TRUE,
+                                created_at = NOW()
+                            """,
+                            (
+                                int(release["adapter_version"]),
+                                release.get("distil_slm_id", ""),
+                                release["base_model_id"],
+                                release["base_model_gguf_url"],
+                                release["base_model_sha256"],
+                                release["adapter_download_url"],
+                                release["adapter_sha256"],
+                                int(release["adapter_size_bytes"]),
+                                int(release.get("lora_rank", 64)),
+                                float(release.get("eval_score", 0.0)),
+                                release["system_prompt"],
+                                int(release.get("cards_version_trained_on", 1)),
+                            ),
+                        )
+                return release
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None:
             try:
@@ -324,7 +557,7 @@ class LanternStore:
                             release["adapter_download_url"],
                             release["adapter_sha256"],
                             int(release["adapter_size_bytes"]),
-                            int(release.get("lora_rank", 32)),
+                            int(release.get("lora_rank", 64)),
                             float(release.get("eval_score", 0.0)),
                             release["system_prompt"],
                             int(release.get("cards_version_trained_on", 1)),
@@ -362,6 +595,38 @@ class LanternStore:
             self._devices[did] = record
             while len(self._devices) > MAX_DEVICES_IN_MEMORY:
                 self._devices.popitem(last=False)
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO device_tokens (
+                                device_id, push_token, platform, cards_version, adapter_version, is_active, updated_at
+                            )
+                            VALUES (%s, %s, %s, %s, %s, TRUE, NOW())
+                            ON CONFLICT (device_id) DO UPDATE SET
+                                push_token = EXCLUDED.push_token,
+                                platform = EXCLUDED.platform,
+                                cards_version = EXCLUDED.cards_version,
+                                adapter_version = EXCLUDED.adapter_version,
+                                is_active = TRUE,
+                                updated_at = NOW()
+                            """,
+                            (
+                                device["device_id"],
+                                device["push_token"],
+                                device["platform"],
+                                int(device.get("cards_version", 0)),
+                                int(device.get("adapter_version", 0)),
+                            ),
+                        )
+                return record
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None:
             try:
@@ -393,6 +658,28 @@ class LanternStore:
         return record
 
     def list_active_devices(self) -> list[dict[str, Any]]:
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT device_id, push_token, platform, cards_version, adapter_version "
+                            "FROM device_tokens WHERE is_active = TRUE LIMIT 5000"
+                        )
+                        return [
+                            {
+                                "device_id": r[0],
+                                "push_token": r[1],
+                                "platform": r[2],
+                                "cards_version": int(r[3]),
+                                "adapter_version": int(r[4]),
+                            }
+                            for r in cur.fetchall()
+                        ]
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None:
             try:
@@ -421,6 +708,30 @@ class LanternStore:
         with self._lock:
             for item in items:
                 self._knowledge_ingest.append({"query": query, **item, "discovered_at": now.isoformat()})
+
+        conn = self._pg_conn()
+        if conn is not None and items:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        for item in items:
+                            cur.execute(
+                                """
+                                INSERT INTO knowledge_ingest (query, source_url, title, snippet, related_card_id, status, discovered_at)
+                                VALUES (%s, %s, %s, %s, %s, 'new', NOW())
+                                """,
+                                (
+                                    query,
+                                    item.get("url", ""),
+                                    item.get("title", ""),
+                                    item.get("snippet", ""),
+                                    item.get("related_card_id"),
+                                ),
+                            )
+                return len(items)
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None and items:
             try:
@@ -474,6 +785,31 @@ class LanternStore:
         with self._lock:
             self._telemetry.extend(sanitized)
 
+        conn = self._pg_conn()
+        if conn is not None and sanitized:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        for ev in sanitized:
+                            cur.execute(
+                                """
+                                INSERT INTO triage_telemetry (
+                                    query_sha256, predicted_card_ids, selected_card_id, adapter_version, latency_ms, created_at
+                                )
+                                VALUES (%s, %s, %s, %s, %s, NOW())
+                                """,
+                                (
+                                    ev["query_sha256"],
+                                    ev["predicted_card_ids"],
+                                    ev["selected_card_id"],
+                                    ev["adapter_version"],
+                                    ev["latency_ms"],
+                                ),
+                            )
+                return len(sanitized)
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None and sanitized:
             try:
@@ -506,6 +842,36 @@ class LanternStore:
     def record_pipeline_run(self, run: dict[str, Any]) -> None:
         with self._lock:
             self._pipeline_runs.appendleft(run)
+
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO pipeline_runs (
+                                trigger, status, tavily_results, cards_updated, retrain_triggered,
+                                devices_notified, summary_json, started_at, finished_at
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s)
+                            """,
+                            (
+                                run["trigger"],
+                                run["status"],
+                                int(run.get("tavily_results", 0)),
+                                int(run.get("cards_updated", 0)),
+                                bool(run.get("retrain_triggered")),
+                                int(run.get("devices_notified", 0)),
+                                json.dumps(run),
+                                run["started_at"],
+                                run["finished_at"],
+                            ),
+                        )
+                return
+            except Exception:
+                pass
+
         client = self._ch_client()
         if client is not None:
             try:
@@ -540,8 +906,55 @@ class LanternStore:
                 pass
 
     def list_pipeline_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT summary_json FROM pipeline_runs ORDER BY started_at DESC LIMIT %s",
+                            (int(limit),),
+                        )
+                        return [
+                            r[0] if isinstance(r[0], dict) else json.loads(r[0])
+                            for r in cur.fetchall()
+                        ]
+            except Exception:
+                pass
         with self._lock:
             return list(self._pipeline_runs)[:limit]
+
+    def get_adapter_artifact(self, version: int) -> tuple[str, bytes] | None:
+        """Fetch fine-tuned LoRA binary bytes from Postgres `model_artifacts` or ClickHouse."""
+        conn = self._pg_conn()
+        if conn is not None:
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT filename, content FROM model_artifacts WHERE adapter_version = %s LIMIT 1",
+                            (int(version),),
+                        )
+                        row = cur.fetchone()
+                        if row:
+                            return str(row[0]), bytes(row[1])
+            except Exception:
+                pass
+
+        client = self._ch_client()
+        if client is not None:
+            try:
+                rows = client.query(
+                    "SELECT filename, content_base64 FROM model_artifacts FINAL "
+                    "WHERE adapter_version = %(ver)s LIMIT 1",
+                    parameters={"ver": int(version)},
+                ).result_rows
+                if rows:
+                    return str(rows[0][0]), base64.b64decode(rows[0][1])
+            except Exception:
+                pass
+        with self._lock:
+            return self._adapter_blobs.get(int(version))
 
 
 store = LanternStore()

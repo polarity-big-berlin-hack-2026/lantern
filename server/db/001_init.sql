@@ -98,3 +98,16 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.pipeline_runs (
 )
 ENGINE = MergeTree()
 ORDER BY (started_at);
+
+-- 7. Fine-tuned LoRA GGUF binary artifacts (~7-15 MB) stored in ClickHouse
+--    so ClickHouse serves as the single database for both emergency cards and trained adapters.
+CREATE TABLE IF NOT EXISTS emergency_assistant.model_artifacts (
+    adapter_version UInt32,
+    filename String,
+    sha256 FixedString(64),
+    size_bytes UInt64,
+    content_base64 String,
+    uploaded_at DateTime64(3, 'UTC') DEFAULT now64(3)
+)
+ENGINE = ReplacingMergeTree(uploaded_at)
+ORDER BY (adapter_version);

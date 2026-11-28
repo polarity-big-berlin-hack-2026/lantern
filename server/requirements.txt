@@ -3,6 +3,7 @@ starlette==1.10.0
 uvicorn[standard]==0.55.0
 pydantic==2.14.4
 clickhouse-connect==1.13.0
+psycopg[binary]==3.3.9
 tavily-python==0.8.5
 httpx==0.29.0
 jsonschema==4.26.0

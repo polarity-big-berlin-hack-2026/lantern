@@ -124,17 +124,26 @@ def get_latest_model() -> dict[str, Any]:
 
 
 @app.get("/api/models/{version}/adapter")
-def download_adapter(version: int) -> FileResponse:
+def download_adapter(version: int) -> Response:
     if version < 1 or version > 100000:
         raise HTTPException(status_code=400, detail="Invalid adapter version")
     adapter_file = (ADAPTERS_DIR / f"adapter-v{version}.gguf").resolve()
-    if adapter_file.parent != ADAPTERS_DIR or not adapter_file.is_file():
-        raise HTTPException(status_code=404, detail=f"Adapter v{version} not found")
-    return FileResponse(
-        path=adapter_file,
-        media_type="application/octet-stream",
-        filename=adapter_file.name,
-    )
+    if adapter_file.parent == ADAPTERS_DIR and adapter_file.is_file():
+        return FileResponse(
+            path=adapter_file,
+            media_type="application/octet-stream",
+            filename=adapter_file.name,
+        )
+    artifact = store.get_adapter_artifact(version)
+    if artifact is not None:
+        filename, data = artifact
+        safe_name = Path(filename).name
+        return Response(
+            content=data,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
+        )
+    raise HTTPException(status_code=404, detail=f"Adapter v{version} not found")
 
 
 @app.get("/api/sync")

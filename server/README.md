@@ -1,18 +1,22 @@
-# Backend, ClickHouse, Tavily & Update Worker (`server/`) — Person 3
+# Backend, Database (ClickHouse Managed Postgres / ClickHouse), Tavily & Update Worker (`server/`) — Person 3
 
-FastAPI backend + continuous background update worker for **Lantern**. Designed to run locally via Docker Compose or deploy over **HTTPS** on **Google Cloud Run + Cloud Scheduler** with **zero API keys stored in the repository**.
+FastAPI backend + continuous background update worker for **Lantern**. Supports **ClickHouse Managed Postgres** (`*.pg.clickhouse.cloud:5432` or any PostgreSQL 15+ via `DATABASE_URL` / `PG*` / `CLICKHOUSE_*`), ClickHouse OLAP, or zero-infra local seed fallback. Designed to deploy over **HTTPS** on **Google Cloud Run + Cloud Scheduler** with **zero API keys stored in the repository**.
 
 ## Architecture
 
 1. **Sync & Mobile API (`server/app/main.py`)**
-   - `GET /health` — Service & ClickHouse connectivity check.
+   - `GET /health` — Service & database connectivity check (`postgres_connected`, `clickhouse_connected`, or `fallback_memory`).
    - `GET /api/sync?cards_version=0&adapter_version=0` — Monotonic global-revision incremental card delta + tombstone deletions (`deleted_card_ids`) + latest LoRA release metadata, optionally signed with HMAC-SHA256 (`X-Lantern-Signature`).
-   - `GET /api/cards`, `GET /api/cards/{card_id}` — Active emergency cards (ClickHouse rows merged over seeded catalog; soft-deleted cards excluded).
-   - `GET /api/models/latest`, `GET /api/models/{version}/adapter` — Latest model metadata & binary GGUF LoRA download (with strict path containment).
+   - `GET /api/cards`, `GET /api/cards/{card_id}` — Active emergency cards (DB rows merged over seeded catalog; soft-deleted cards excluded).
+   - `GET /api/models/latest`, `GET /api/models/{version}/adapter` — Latest model metadata & binary LoRA adapter download (serves from local disk cache or Postgres `model_artifacts` `BYTEA`).
    - `POST /api/devices/register` *(requires `X-Client-Key`)* — Register mobile push token + cached versions (bounded storage).
    - `POST /api/telemetry` *(requires `X-Client-Key`)* — Ingest strictly anonymized offline triage telemetry (stores SHA-256 query hash + predicted/selected card IDs + latency; never persists raw user health narratives).
 
-2. **Continuous Update Pipeline (`server/workers/`)**
+2. **Database Bootstrap & Adapter Publishing (`server/db/`)**
+   - `python server/db/seed_postgres.py` — Applies `server/db/001_init_postgres.sql` (creating the target DB if needed) and seeds all 50 emergency cards idempotently at `sync_revision = 1`.
+   - `python server/db/publish_adapter_postgres.py --adapter-file <path> --adapter-version 1 --distil-slm-id <id> --eval-score <score>` — Publishes a fine-tuned LoRA adapter binary + release metadata into Postgres (`model_releases` + `model_artifacts`).
+
+3. **Continuous Update Pipeline (`server/workers/`)**
    - `tavily_scanner.py` — Scans authoritative emergency sources & news via Tavily → ClickHouse `knowledge_ingest`.
    - `card_updater.py` — Matches discoveries to cards, validates against `contracts/card.schema.json`, and bumps the global monotonic `sync_revision` + card `version` in ClickHouse `cards`.
    - `retrain_trigger.py` — Triggers Distil Labs retraining when cards change (`DISTIL_API_KEY` + `DISTIL_BASE_DATASET_ID` from env).
