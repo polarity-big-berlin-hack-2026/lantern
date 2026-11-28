@@ -1,4 +1,4 @@
-name: CI & Contract Validation
+name: CI — Build, Validate & Test
 
 on:
   push:
@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate Contracts, Seed Cards & Server Syntax
+  backend-and-contracts:
+    name: Contracts, 50 Emergency Cards & Backend Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -18,27 +18,53 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install validator dependencies
-        run: pip install jsonschema pyyaml
+      - name: Install backend & validator dependencies
+        run: pip install -r server/requirements.txt jsonschema pyyaml
 
       - name: Validate JSON/YAML contracts
         run: |
           python3 -c "import json; json.load(open('contracts/card.schema.json')); json.load(open('contracts/taxonomy.json')); json.load(open('ml/distil/job_description.json'))"
           python3 -c "import yaml; yaml.safe_load(open('contracts/sync.openapi.yaml')); yaml.safe_load(open('ml/distil/config.yaml'))"
 
-      - name: Validate emergency seed cards & decision-tree integrity
+      - name: Validate all 50 emergency cards & decision-tree graphs
         run: python3 data/scripts/validate_cards.py
 
-      - name: Check Python syntax for server
-        run: python3 -m compileall -q server/
+      - name: Check Python syntax & run backend unit tests
+        run: |
+          python3 -m compileall -q server/
+          PYTHONPATH=server python3 -m unittest discover -s server/tests -v
 
-  # Aikido Security CI Gate (Person 4):
-  # 1. Connect this GitHub repository in the Aikido Security dashboard for continuous
-  #    SAST, SCA, secrets, IaC/Dockerfile, and container scanning on every PR.
-  # 2. Optionally add the official Aikido PR / release gating check here using
-  #    the AIKIDO_API_KEY repository secret.
+  mobile-offline-suite:
+    name: Mobile Offline Backend & Sync Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run mobile offline verification suite (6/6 checks)
+        run: npx --yes tsx mobile/scripts/verify-offline-backend.ts
+
+  docker-build:
+    name: Build Production Backend Container
+    runs-on: ubuntu-latest
+    needs: [backend-and-contracts]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build server/Dockerfile
+        run: docker build -f server/Dockerfile -t lantern-api:ci .

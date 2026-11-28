@@ -1,13 +1,60 @@
+# Automated Test -> Build -> Deploy pipeline for Google Cloud Run.
+# Runs on every push to master once linked in Cloud Build Triggers (or via `gcloud builds submit`).
 steps:
-  - name: "gcr.io/cloud-builders/docker"
+  # 1. Validate all 50 emergency cards & decision-tree graphs before building
+  - id: validate-cards
+    name: "python:3.12-slim"
+    entrypoint: "python3"
+    args: ["data/scripts/validate_cards.py"]
+
+  # 2. Build production container from repo root
+  - id: build-image
+    name: "gcr.io/cloud-builders/docker"
     args:
       - "build"
       - "-f"
       - "server/Dockerfile"
       - "-t"
-      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/lantern-api:latest"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:${BUILD_ID}"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:latest"
       - "."
+
+  # 3. Run backend unit/security tests inside the freshly built container image
+  - id: test-image
+    name: "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:${BUILD_ID}"
+    entrypoint: "python3"
+    args: ["-m", "unittest", "discover", "-s", "/workspace/server/tests", "-v"]
+    env:
+      - "PYTHONPATH=/workspace/server"
+
+  # 4. Push verified image tags to Artifact Registry
+  - id: push-image
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}"
+
+  # 5. Roll out new revision to Cloud Run (preserves existing env vars & Secret Manager bindings)
+  - id: deploy-cloud-run
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE}"
+      - "--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:${BUILD_ID}"
+      - "--region=${_REGION}"
+      - "--quiet"
+
 images:
-  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/lantern-api:latest"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:${BUILD_ID}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/lantern/${_SERVICE}:latest"
+
 substitutions:
   _REGION: "europe-west3"
+  _SERVICE: "lantern-api"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
