@@ -1,8 +1,10 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { LanternTheme } from "../theme";
 import type { ThemePreference } from "../../storage/localProfile";
+
+const LANTERN_BRAND_MARK = require("../../../assets/brand-mark.png");
 
 interface HeaderProps {
   theme: LanternTheme;
@@ -62,7 +64,12 @@ export function Header({
 
       {/* Center: Minimal Lantern Wordmark */}
       <View style={styles.brand}>
-        <Ionicons name="flame" size={16} color={theme.amber} />
+        <Image
+          source={LANTERN_BRAND_MARK}
+          style={styles.brandMark}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
         <Text style={[styles.brandText, { color: theme.text }]}>Lantern</Text>
       </View>
 
@@ -116,7 +123,12 @@ const styles = StyleSheet.create({
   brand: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 7,
+  },
+  brandMark: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
   },
   brandText: {
     fontSize: 16,
