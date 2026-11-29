@@ -14,8 +14,8 @@
     - **Left (Untuned Base · `0%` JSON · `1,117 ms`):** Prompt *"spilled boiling spaghetti water on myself"* (or benchmark #8 *"toddler pulled boiling pasta pot onto chest"*) → base model melts down into a **tomato sauce recipe / infinite repetition loop** (`"We need to get the emergency response team to the scene ASAP..."`).
     - **Right (+ 7 MB Distil Labs LoRA · `100%` JSON · `254 ms`):** Instantly outputs `{"card_ids": ["burns-thermal"]}` → opens the crisp **Thermal Burns** decision tree.
   - `0:13–0:20`: Snap full-screen into the Lantern app.
-- **Voiceover (~46 words):**
-  > "Imagine someone collapses right in front of you and your phone has no signal. In a basement, on a trail, or during a disaster, cloud AI cannot help you. Running a tiny untuned language model on your phone is even worse. Tell it you spilled boiling spaghetti water on yourself, and it might tell you a tomato sauce recipe. Meet Lantern. An offline-first emergency assistant that never lets an AI invent medical advice."
+- **Voiceover (~43 words):**
+  > "Imagine someone collapses right in front of you and your phone has no signal. In a basement, on a trail, or during a disaster, cloud AI cannot help you. Running a tiny untuned language model on your phone is even worse. Tell it you spilled boiling spaghetti water on yourself, and it might tell you a tomato sauce recipe. Meet Lantern. An offline emergency assistant you can trust."
 
 ---
 
@@ -26,8 +26,8 @@
   3. Tap **Listen / Auto voice** → let **Gradium Phonon 31M** speak one full step aloud completely offline!
   4. Tap through 2 decision branches → show the **green collapsed step timeline** + **countdown timer** (e.g., 2:00 CPR cycle).
   5. Quick 4-second cut showing a **multi-card emergency** (top switcher pills) and an **out-of-scope / fallback** query opening all 50 offline guides cleanly.
-- **Voiceover (~62 words):**
-  > "Completely offline in Airplane Mode, a panicked bystander types or speaks what is happening. Instead of generating risky prose, our tiny on-device model acts strictly as a router, mapping messy text to fifty curated, deterministic first-response decision trees in about three hundred milliseconds. Every step is short, tappable, and timed, while Gradium Phonon reads instructions aloud locally, hands-free, with one-tap emergency dialing always within reach."
+- **Voiceover (~53 words):**
+  > "Completely offline, the user speaks or types what is happening. An open-weights base model, fine-tuned with a LoRA created on Distil Labs, maps messy text to fifty curated, deterministic first-response decision trees in about three hundred milliseconds. Cards contain useful next steps like offline maps or CPR timers, and Gradium Phonon can read them aloud."
 
 ---
 
