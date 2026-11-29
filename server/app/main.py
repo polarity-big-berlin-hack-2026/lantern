@@ -407,7 +407,12 @@ class PipelineRunRequest(BaseModel):
     topics: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(
         default=None, max_length=10
     )
+    news_topics: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(
+        default=None, max_length=5
+    )
     dry_run: bool = False
+    include_news: bool = True
+    max_news_cards: int = Field(default=1, ge=0, le=3)
     trigger_retrain: bool = False
 
 
@@ -606,8 +611,11 @@ def trigger_pipeline_run(body: PipelineRunRequest | None = None) -> dict[str, An
     return run_update_pipeline(
         store=store,
         topics=req.topics,
+        news_topics=req.news_topics,
         trigger="api",
         dry_run=req.dry_run,
+        include_news=req.include_news,
+        max_news_cards=req.max_news_cards,
         trigger_retrain=req.trigger_retrain,
     )
 
