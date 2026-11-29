@@ -1,22 +1,30 @@
 # Lantern — Offline Emergency Assistant
 
-**Lantern** is an offline-first mobile emergency assistant that maps panicked, free-form text from a user to structured **first-response emergency plan cards** with interactive **decision trees** — powered by an on-device fine-tuned small language model (`SmolLM2-135M-Instruct` + hot-swappable LoRA adapters).
+**Lantern** is an offline-first mobile emergency assistant that maps panicked, free-form speech or text from a user to structured **first-response emergency plan cards** with interactive **decision trees**, **offline voice readout**, and an **84-location offline Berlin blackout map** — powered by an on-device fine-tuned small language model (`SmolLM2-135M-Instruct` + hot-swappable `7.0 MB` Distil Labs LoRA adapters).
 
-When online, the phone downloads the quantized base model **once** (~105 MB) and periodically syncs only **updated emergency cards** and **tiny fine-tuned LoRA adapters** (~7 MB) from the backend. When offline (or in Airplane Mode), everything runs 100% locally on the phone.
+When online, the phone downloads the quantized base model **once** (~105 MB) and periodically syncs only **updated emergency cards** and **tiny fine-tuned LoRA adapters** (~7 MB, SHA-256 verified) from the backend. When offline (or in Airplane Mode), everything runs 100% locally on the phone.
 
-> **Safety Disclaimer:** This is a hackathon prototype for first-response guidance and decision support. It is not a substitute for professional medical care or emergency services. Always call local emergency services (911 / 112 / 999) immediately in life-threatening situations.
+> **For Judges & Testers — Ready-to-Use Android APK & Complete Guide:**
+> - **Download Android APK (`arm64-v8a`, zero API keys needed):** [**Latest GitHub Release**](https://github.com/polarity-big-berlin-hack-2026/lantern/releases/latest) ([Direct APK Download](https://github.com/polarity-big-berlin-hack-2026/lantern/releases/latest/download/Lantern-android-arm64.apk))
+> - **Step-by-Step Setup, Airplane-Mode Test & Evaluation Walkthrough:** [**Complete Judge & User Guide (`docs/JUDGE_GUIDE.md`)**](docs/JUDGE_GUIDE.md)
+
+> **Safety Disclaimer:** This is a hackathon prototype for first-response guidance and decision support. It is not a substitute for professional medical care or emergency services. Always call local emergency services (112 / 911 / 999) immediately in life-threatening situations.
 
 ---
 
 ## Try Lantern in 60 Seconds (No API Keys Needed)
 
-Lantern works **100% offline** out of the box with all **50 curated emergency decision trees**, and automatically syncs live card updates and model metadata from our hosted Google Cloud Run backend (`https://lantern-api-373656533660.europe-west3.run.app`) whenever online.
+Lantern works **100% offline** out of the box with all **50 curated emergency decision trees**, an **84-POI offline Berlin blackout map** (water hand pumps, *Kat-Leuchttürme*, shelters, 24/7 hospital ERs, emergency power hubs), **Berlin crisis phone numbers & FM/DAB+ radio frequencies**, and automatically syncs live card updates and **Distil Labs LoRA v2 (`95.27%` eval accuracy, `7.0 MB`)** from our hosted Google Cloud Run backend (`https://lantern-api-373656533660.europe-west3.run.app`) whenever online.
 
-### Prerequisites
-- **Node.js 18+** and `npm`
-- *(Optional, for running the local fine-tuned 135M AI router)* [`llama.cpp` (`llama-server`)](https://github.com/ggml-org/llama.cpp/releases)
+> For detailed install steps, ready-to-paste test prompts, Airplane-Mode verification, and troubleshooting, see [**`docs/JUDGE_GUIDE.md`**](docs/JUDGE_GUIDE.md).
 
-### Option A — Run in Your Browser (Fastest)
+### Option A — Install Ready-to-Use Android APK (Recommended — Full On-Device 135M AI + Offline Voice)
+1. Download [**`Lantern-android-arm64.apk`**](https://github.com/polarity-big-berlin-hack-2026/lantern/releases/latest/download/Lantern-android-arm64.apk) on any 64-bit Android phone and install it (enable *Install unknown apps* if prompted).
+2. Open **Lantern** once while online (~15–30s) so it automatically caches the one-time ~105 MB base GGUF + **7.0 MB Distil Labs LoRA v2** (`95.27%` accuracy, SHA-256 verified). Check **Info → On-device engine details** until it shows **`On-device AI ready · LoRA v2 (Airplane-Mode ready)`**.
+3. Turn **Airplane Mode ON** and test voice/text emergency routing (**Help**), all 50 guides (**Guides**), and the 84-POI offline Berlin map & blackout numbers/radio (**Info**).
+
+### Option B — Run in Your Browser (60 Seconds, No Phone Needed)
+- **Prerequisites:** **Node.js 18+** (Node 22 recommended) and `npm` *(optional: [`llama.cpp` (`llama-server`)](https://github.com/ggml-org/llama.cpp/releases) for local 135M LLM routing)*
 ```bash
 git clone https://github.com/polarity-big-berlin-hack-2026/lantern.git
 cd lantern/mobile
@@ -24,10 +32,11 @@ npm install
 npm run web
 ```
 Open **`http://localhost:8081`** in Chrome/Edge/Safari:
-1. **Help tab:** Type any emergency (e.g., *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*, *"severe bleeding"*) or pick a Quick Situation to walk through the interactive step-by-step decision tree — tap **Listen** or **Auto voice** to hear instructions streamed locally by **Gradium Phonon 31M (WASM)** with zero API key!
-2. **Profile tab:** Check **OFFLINE KNOWLEDGE PACK** — it connects to the live Cloud Run backend automatically (`postgres_connected`, `50 guides`, `SmolLM2-135M-Instruct · LoRA v1`, `94.2% · 7.0 MB`) and shows **Gradium Phonon 31M (Offline · q8)** voice readiness with **zero API keys in the app**.
+1. **Help tab:** Speak or type any emergency (e.g., *"spilled boiling spaghetti water on myself"*, *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*) to walk through the interactive step-by-step decision tree — tap **Listen** or the top-right **Auto-voice** speaker icon to hear instructions streamed locally by **Gradium Phonon 31M (WASM)** with zero API key!
+2. **Guides tab:** Browse and search all **50 offline emergency guides** across 9 categories.
+3. **Info tab:** Open the interactive **Offline Berlin Map** (84 POIs across 18 districts, dark & light basemaps), view **Berlin blackout numbers & FM/DAB+ crisis radio frequencies**, and expand **On-device engine details** to inspect live Cloud Run sync (`50 guides`, `95.3% · 7.0 MB` LoRA v2, **Gradium Phonon 31M** readiness) with **zero API keys in the app**.
 
-### Option B — Run on Your Phone (Expo Go)
+### Option C — Run on Your Phone (Expo Go)
 ```bash
 cd lantern/mobile
 npm install
@@ -40,20 +49,20 @@ npx expo start --tunnel
 ```
 Scan the QR code in **Expo Go** (iOS/Android).
 
-### Option C — Build a Standalone Offline Android APK
+### Option D — Build the Android APK Yourself
+The APK is built automatically via [`.github/workflows/release-android-apk.yml`](.github/workflows/release-android-apk.yml) on every version tag (`v*`), or you can build via EAS Cloud Build:
 ```bash
 cd lantern/mobile
 npx eas-cli build --platform android --profile preview
 ```
-Install the generated APK on Android and test in **Airplane Mode**.
 
 ---
 
 ## Run With the Live Fine-Tuned Distil Labs AI Model (100% Local Offline)
 
-By default, without a local LLM running, the app uses fast deterministic offline keyword routing over all 50 cards. To route every query through our **fine-tuned Distil Labs `SmolLM2-135M-Instruct` + `adapter-v1.gguf` LoRA model (`94.18%` eval accuracy, ~200 ms on CPU)**:
+By default on desktop web, without a local LLM running, the app uses fast deterministic offline keyword routing over all 50 cards (on the compiled Android APK, native `llama.rn` runs on-device automatically). To route browser queries through our **live fine-tuned Distil Labs `SmolLM2-135M-Instruct` + `adapter-v2.gguf` LoRA model (`95.27%` platform held-out eval accuracy, ~250–320 ms on CPU)**:
 
-### 1. Download the Base Model (~105 MB) & Fine-Tuned LoRA Adapter (7.4 MB)
+### 1. Download the Base Model (~105 MB) & Live Fine-Tuned LoRA Adapter v2 (7.0 MB)
 *(Saved into `ml/artifacts/`, which is gitignored.)*
 
 **macOS / Linux:**
@@ -61,8 +70,8 @@ By default, without a local LLM running, the app uses fast deterministic offline
 mkdir -p ml/artifacts
 curl -fsSL -o ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
   https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
-curl -fsSL -o ml/artifacts/adapter-v1.gguf \
-  https://lantern-api-373656533660.europe-west3.run.app/api/models/1/adapter
+curl -fsSL -o ml/artifacts/adapter-v2.gguf \
+  https://lantern-api-373656533660.europe-west3.run.app/api/models/2/adapter
 ```
 
 **Windows (PowerShell):**
@@ -70,24 +79,24 @@ curl -fsSL -o ml/artifacts/adapter-v1.gguf \
 New-Item -ItemType Directory -Force -Path ml\artifacts | Out-Null
 curl.exe -fsSL -o ml\artifacts\SmolLM2-135M-Instruct-Q4_K_M.gguf `
   https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
-curl.exe -fsSL -o ml\artifacts\adapter-v1.gguf `
-  https://lantern-api-373656533660.europe-west3.run.app/api/models/1/adapter
+curl.exe -fsSL -o ml\artifacts\adapter-v2.gguf `
+  https://lantern-api-373656533660.europe-west3.run.app/api/models/2/adapter
 ```
 
 ### 2. Start `llama-server` Locally (100% Offline on `127.0.0.1:8089`)
 ```bash
 llama-server \
   -m ml/artifacts/SmolLM2-135M-Instruct-Q4_K_M.gguf \
-  --lora ml/artifacts/adapter-v1.gguf \
+  --lora ml/artifacts/adapter-v2.gguf \
   --host 127.0.0.1 --port 8089 -c 2048 --alias smollm2-135m-lora
 ```
 
-### 3. Point the App to the Local Model & Verify
+### 3. Point the Browser App to the Local Model & Verify
 Create a gitignored `mobile/.env` file (see [`mobile/.env.example`](mobile/.env.example)):
 ```env
 EXPO_PUBLIC_LOCAL_LLM_URL=http://127.0.0.1:8089
 ```
-Restart `npm run web -- --clear` in `mobile/`, submit a query in **Help**, and open **Profile → Last match** — it will show `<card_id> · model · <ms>`, confirming live local LLM inference!
+Restart `npm run web -- --clear` in `mobile/`, submit a query in **Help**, and check **Info → On-device engine details** to confirm live local LLM routing!
 
 ---
 

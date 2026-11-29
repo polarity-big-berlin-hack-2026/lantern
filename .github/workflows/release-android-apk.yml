@@ -1,0 +1,299 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release-apk:
+    name: Build & Release Compact Android APK (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve and validate release tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG="$INPUT_TAG"
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag format: $TAG (expected vX.Y.Z)"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag: $TAG"
+
+      - name: Set up Node.js 22.12.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Bundle offline cards & Berlin map and verify offline suite
+        working-directory: mobile
+        run: |
+          npm run bundle:cards
+          npm run bundle:map
+          npm run typecheck
+          npm run verify:backend
+
+      - name: Prebuild native Android project (Expo + llama.rn + compact APK plugin)
+        working-directory: mobile
+        env:
+          CI: "1"
+          NODE_ENV: "production"
+        run: |
+          npx expo prebuild --platform android --clean --no-install
+          # Pin arm64-v8a architecture and generous JVM heap for R8 + native build
+          if grep -q '^reactNativeArchitectures=' android/gradle.properties; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' android/gradle.properties
+          else
+            echo 'reactNativeArchitectures=arm64-v8a' >> android/gradle.properties
+          fi
+          if grep -q '^org\.gradle\.jvmargs=' android/gradle.properties; then
+            sed -i 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m/' android/gradle.properties
+          else
+            echo 'org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m' >> android/gradle.properties
+          fi
+          echo "=== Generated android/gradle.properties ==="
+          cat android/gradle.properties
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Compile Release Android APK (arm64-v8a, prebuilt llama.rn)
+        working-directory: mobile/android
+        env:
+          NODE_ENV: "production"
+          ORG_GRADLE_PROJECT_rnllamaBuildFromSource: "false"
+          ORG_GRADLE_PROJECT_rnllamaVariants: "rnllama,rnllama_v8_2_dotprod"
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: "arm64-v8a"
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease \
+            --no-daemon \
+            -PreactNativeArchitectures=arm64-v8a \
+            -PrnllamaBuildFromSource=false \
+            -PrnllamaVariants=rnllama,rnllama_v8_2_dotprod
+
+      - name: Sign, align, and verify standalone release APK
+        id: sign
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          RAW_APK="mobile/android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            RAW_APK="mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          fi
+          if [ ! -f "$RAW_APK" ]; then
+            echo "::error::Release APK not found under mobile/android/app/build/outputs/apk/release/"
+            ls -la mobile/android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+
+          BUILD_TOOLS_DIR="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
+          ZIPALIGN="${BUILD_TOOLS_DIR}/zipalign"
+          APKSIGNER="${BUILD_TOOLS_DIR}/apksigner"
+          AAPT2="${BUILD_TOOLS_DIR}/aapt2"
+          echo "Using Android build-tools: ${BUILD_TOOLS_DIR}"
+
+          OUT_DIR="${RUNNER_TEMP}/lantern-release"
+          mkdir -p "$OUT_DIR"
+          KEYSTORE_PATH="${OUT_DIR}/lantern-release.jks"
+          KS_PASS_FILE="${OUT_DIR}/ks.pass"
+          KEY_PASS_FILE="${OUT_DIR}/key.pass"
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "Using repository release signing keystore secret"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-lantern}"
+            printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$KS_PASS_FILE"
+            printf '%s' "${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" > "$KEY_PASS_FILE"
+          else
+            echo "Generating ephemeral RSA-2048 release signing keystore for sideloadable APK"
+            GEN_PASS="$(openssl rand -hex 24)"
+            KEY_ALIAS="lantern-release"
+            printf '%s' "$GEN_PASS" > "$KS_PASS_FILE"
+            printf '%s' "$GEN_PASS" > "$KEY_PASS_FILE"
+            keytool -genkeypair -noprompt \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias "$KEY_ALIAS" \
+              -storepass:file "$KS_PASS_FILE" \
+              -keypass:file "$KEY_PASS_FILE" \
+              -dname "CN=Lantern, OU=Big Berlin Hack 2026, O=Polarity, L=Berlin, C=DE"
+          fi
+
+          UNSIGNED_APK="${OUT_DIR}/app-unsigned.apk"
+          ALIGNED_APK="${OUT_DIR}/app-aligned.apk"
+          FINAL_APK_NAME="Lantern-android-arm64.apk"
+          FINAL_APK="${OUT_DIR}/${FINAL_APK_NAME}"
+
+          cp "$RAW_APK" "$UNSIGNED_APK"
+          # Remove any default Gradle debug signature metadata before release signing
+          zip -d "$UNSIGNED_APK" "META-INF/*.SF" "META-INF/*.DSA" "META-INF/*.RSA" "META-INF/*.EC" "META-INF/MANIFEST.MF" >/dev/null 2>&1 || true
+
+          "$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "file:${KS_PASS_FILE}" \
+            --key-pass "file:${KEY_PASS_FILE}" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$FINAL_APK" \
+            "$ALIGNED_APK"
+
+          echo "=== Verifying APK Signature ==="
+          "$APKSIGNER" verify --verbose --print-certs "$FINAL_APK"
+
+          echo "=== APK Metadata (aapt2 dump badging) ==="
+          "$AAPT2" dump badging "$FINAL_APK" | head -n 25 || true
+
+          (
+            cd "$OUT_DIR"
+            sha256sum "$FINAL_APK_NAME" > "${FINAL_APK_NAME}.sha256"
+            cat "${FINAL_APK_NAME}.sha256"
+          )
+
+          SIZE_BYTES="$(stat -c%s "$FINAL_APK")"
+          SIZE_MB="$(awk "BEGIN { printf \"%.1f\", ${SIZE_BYTES} / 1048576 }")"
+          SHA256_HEX="$(awk '{print $1}' "${FINAL_APK}.sha256")"
+          echo "apk_path=${FINAL_APK}" >> "$GITHUB_OUTPUT"
+          echo "sha_path=${FINAL_APK}.sha256" >> "$GITHUB_OUTPUT"
+          echo "size_mb=${SIZE_MB}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256_HEX}" >> "$GITHUB_OUTPUT"
+          echo "Built verified APK: ${FINAL_APK_NAME} (${SIZE_MB} MiB, SHA-256: ${SHA256_HEX})"
+
+          # Wipe temporary keystore and password files immediately
+          rm -f "$KEYSTORE_PATH" "$KS_PASS_FILE" "$KEY_PASS_FILE" "$UNSIGNED_APK" "$ALIGNED_APK"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-android-apk-${{ steps.meta.outputs.tag }}
+          path: |
+            ${{ steps.sign.outputs.apk_path }}
+            ${{ steps.sign.outputs.sha_path }}
+          retention-days: 30
+
+      - name: Publish GitHub Release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK_PATH: ${{ steps.sign.outputs.apk_path }}
+          SHA_PATH: ${{ steps.sign.outputs.sha_path }}
+          SIZE_MB: ${{ steps.sign.outputs.size_mb }}
+          SHA256_HEX: ${{ steps.sign.outputs.sha256 }}
+          REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          # Lantern ${TAG} — Ready-to-Use Android APK (Offline Emergency Assistant)
+
+          **Download & install on any 64-bit Android phone (`arm64-v8a`) — zero API keys or accounts required.**
+
+          - **Direct APK Download:** [\`Lantern-android-arm64.apk\`](https://github.com/${REPO}/releases/download/${TAG}/Lantern-android-arm64.apk) (${SIZE_MB} MiB)
+          - **SHA-256 Checksum:** \`${SHA256_HEX}\`
+          - **Complete Judge & User Guide:** [\`docs/JUDGE_GUIDE.md\`](https://github.com/${REPO}/blob/${TAG}/docs/JUDGE_GUIDE.md)
+
+          ---
+
+          ## 60-Second Install & Airplane-Mode Test (For Judges)
+
+          1. **Download** \`Lantern-android-arm64.apk\` directly on your Android phone (or transfer it from your laptop).
+          2. **Install:** Tap the downloaded APK → if prompted, enable **Install unknown apps** for Chrome/Files → tap **Install** *(if Google Play Protect shows an unverified developer prompt for this hackathon APK, tap **More details → Install anyway**)*.
+          3. **First launch (while online, ~15–30s):** Open **Lantern**. It automatically syncs from our hosted Cloud Run backend and downloads the one-time **~105 MB** \`SmolLM2-135M-Instruct-Q4_K_M.gguf\` base model + **7.0 MB** Distil Labs **LoRA v2** (\`95.27%\` eval accuracy, SHA-256 verified).
+             - Check **Info → On-device engine details** until it shows **\`On-device AI ready · LoRA v2 (Airplane-Mode ready)\`**.
+             - *(Optional for offline voice input)* Tap **Download Offline Voice Pack (en-US)** in the same panel on Android 13+.
+          4. **Turn ON Airplane Mode** (Wi-Fi OFF + Mobile Data OFF) and test:
+             - **Help tab:** Speak or type *"spilled boiling spaghetti water on myself"* or *"my dad just collapsed, not waking up, weird gasping noises"* → instant on-device Distil Labs LoRA routing into interactive step-by-step decision trees with timers, **Listen / Auto-voice** readout, and inline **Call 112**.
+             - **Guides tab:** Browse & search all **50 bundled offline emergency guides** across 9 categories.
+             - **Info tab:** Open the **Offline Berlin Blackout Map** (**84 offline POIs** across 18 districts — water hand pumps, *Kat-Leuchttürme*, shelters, 24/7 hospital ERs, emergency power hubs), view **Berlin blackout & emergency numbers**, and check **FM/DAB+ crisis radio frequencies**.
+
+          ---
+
+          ## What's Inside This Build
+
+          | Component | Details |
+          |---|---|
+          | **Package ID** | \`com.polarity.lantern\` (Android \`arm64-v8a\`, R8 minified & compact packaging) |
+          | **Bundled Offline Data** | 50 validated emergency decision-tree guides · 84 Berlin blackout map POIs · Dual-theme dark/light Berlin basemaps · 7 Berlin crisis numbers · 4 FM/DAB+ radio stations |
+          | **On-Device LLM Engine** | Native C++ \`llama.rn\` (\`arm64-v8a\` + ARMv8.2 dotprod) · GBNF strict JSON taxonomy grammar · Persistent KV prefix cache · Hybrid lexical guardrail |
+          | **Fine-Tuned Model (OTA)** | \`SmolLM2-135M-Instruct-Q4_K_M\` (~105 MB once) + Distil Labs \`adapter-v2.gguf\` (7.0 MB, **95.27%** eval score, SHA-256 verified) |
+          | **Offline Voice** | On-device Android speech recognition (\`expo-speech-recognition\`) + offline device speech readout |
+          | **Build Commit** | \`${COMMIT_SHA}\` |
+
+          > **Safety Disclaimer:** Lantern is a hackathon prototype for first-response guidance and decision support, not a substitute for professional medical care. Always call **112 / 911 / 999** in life-threatening emergencies.
+          EOF
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" "$APK_PATH" "$SHA_PATH" --clobber --repo "$REPO"
+            gh release edit "$TAG" \
+              --title "Lantern ${TAG} — Offline Emergency Assistant (Android APK)" \
+              --notes-file "$NOTES_FILE" \
+              --latest \
+              --repo "$REPO"
+          else
+            echo "Creating new release $TAG..."
+            gh release create "$TAG" "$APK_PATH" "$SHA_PATH" \
+              --title "Lantern ${TAG} — Offline Emergency Assistant (Android APK)" \
+              --notes-file "$NOTES_FILE" \
+              --latest \
+              --repo "$REPO"
+          fi
