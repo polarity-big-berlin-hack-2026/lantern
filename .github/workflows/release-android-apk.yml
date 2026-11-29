@@ -128,6 +128,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          umask 077
 
           RAW_APK="mobile/android/app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$RAW_APK" ]; then
@@ -150,6 +151,9 @@ jobs:
           KEYSTORE_PATH="${OUT_DIR}/lantern-release.jks"
           KS_PASS_FILE="${OUT_DIR}/ks.pass"
           KEY_PASS_FILE="${OUT_DIR}/key.pass"
+          UNSIGNED_APK="${OUT_DIR}/app-unsigned.apk"
+          ALIGNED_APK="${OUT_DIR}/app-aligned.apk"
+          trap 'rm -f "$KEYSTORE_PATH" "$KS_PASS_FILE" "$KEY_PASS_FILE" "$UNSIGNED_APK" "$ALIGNED_APK"' EXIT
 
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
             echo "Using repository release signing keystore secret"
@@ -175,8 +179,6 @@ jobs:
               -dname "CN=Lantern, OU=Big Berlin Hack 2026, O=Polarity, L=Berlin, C=DE"
           fi
 
-          UNSIGNED_APK="${OUT_DIR}/app-unsigned.apk"
-          ALIGNED_APK="${OUT_DIR}/app-aligned.apk"
           FINAL_APK_NAME="Lantern-android-arm64.apk"
           FINAL_APK="${OUT_DIR}/${FINAL_APK_NAME}"
 
@@ -263,7 +265,7 @@ jobs:
           4. **Turn ON Airplane Mode** (Wi-Fi OFF + Mobile Data OFF) and test:
              - **Help tab:** Speak or type *"spilled boiling spaghetti water on myself"* or *"my dad just collapsed, not waking up, weird gasping noises"* → instant on-device Distil Labs LoRA routing into interactive step-by-step decision trees with timers, **Listen / Auto-voice** readout, and inline **Call 112**.
              - **Guides tab:** Browse & search all **50 bundled offline emergency guides** across 9 categories.
-             - **Info tab:** Open the **Offline Berlin Blackout Map** (**84 offline POIs** across 18 districts — water hand pumps, *Kat-Leuchttürme*, shelters, 24/7 hospital ERs, emergency power hubs), view **Berlin blackout & emergency numbers**, and check **FM/DAB+ crisis radio frequencies**.
+             - **Info tab:** Open the **Offline Berlin Blackout Map** (**84 offline POIs** across 12 districts / 18 areas — water hand pumps, *Kat-Leuchttürme*, shelters, 24/7 hospital ERs, power & station pharmacies), view **Berlin blackout & emergency numbers**, and check **FM/DAB+ crisis radio frequencies**.
 
           ---
 

@@ -34,7 +34,7 @@ npm run web
 Open **`http://localhost:8081`** in Chrome/Edge/Safari:
 1. **Help tab:** Speak or type any emergency (e.g., *"spilled boiling spaghetti water on myself"*, *"my dad's face is drooping and his speech is slurred"*, *"friend ate peanuts and throat is swelling"*) to walk through the interactive step-by-step decision tree — tap **Listen** or the top-right **Auto-voice** speaker icon to hear instructions streamed locally by **Gradium Phonon 31M (WASM)** with zero API key!
 2. **Guides tab:** Browse and search all **50 offline emergency guides** across 9 categories.
-3. **Info tab:** Open the interactive **Offline Berlin Map** (84 POIs across 18 districts, dark & light basemaps), view **Berlin blackout numbers & FM/DAB+ crisis radio frequencies**, and expand **On-device engine details** to inspect live Cloud Run sync (`50 guides`, `95.3% · 7.0 MB` LoRA v2, **Gradium Phonon 31M** readiness) with **zero API keys in the app**.
+3. **Info tab:** Open the interactive **Offline Berlin Map** (84 POIs across 12 districts / 18 selectable areas, dark & light basemaps), view **Berlin blackout numbers & FM/DAB+ crisis radio frequencies**, and expand **On-device engine details** to inspect live Cloud Run sync (`50 guides`, `95.3% · 7.0 MB` LoRA v2, **Gradium Phonon 31M** readiness) with **zero API keys in the app**.
 
 ### Option C — Run on Your Phone (Expo Go)
 ```bash
@@ -128,7 +128,7 @@ Quantitative offline evaluation comparing the untuned quantized base model (`Smo
 - **Fine-tuned LoRA v1 reliability & speed:** Adding the `7.0 MB` LoRA adapter brings schema compliance and taxonomy grounding to **`100.0%`** (`0` hallucinated `card_id`s), **`95.0%`** Primary Card Hit (`19/20`), **`87.5%`** Macro Set F1, clean out-of-scope rejection (`"what is a good recipe for tomato soup"` → `{"card_ids": []}` in `154.4 ms`), and **3.5x faster median CPU latency** (`316.6 ms` vs `1116.5 ms`) because outputs stop cleanly in 8–27 tokens.
 
 ### Reproduce This Benchmark Locally
-With the LoRA v1 server running on `127.0.0.1:8089` (step 2 above), launch an untuned base server on `127.0.0.1:8091` (no `--lora`) and run the comparison script:
+`ml/eval_results.json` records our held-out CPU comparison for **LoRA v1** (`94.18%`), while live Cloud Run currently serves **LoRA v2** (`95.27%`). With `llama-server` running on `127.0.0.1:8089` (using `adapter-v1.gguf` for exact v1 parity, or `adapter-v2.gguf` from step 2 above to benchmark live v2), launch an untuned base server on `127.0.0.1:8091` (no `--lora`) and run the comparison script:
 
 ```bash
 # Terminal 1 (temporary untuned base server — stop when done)
@@ -169,8 +169,8 @@ flowchart LR
     Tavily["Tavily Scanner\n(Authoritative Guidelines\n& Breaking Hazards)"] --> Server["FastAPI Server\n(server/)"]
     Server --> CH[("ClickHouse\nCards, Model Releases,\nTavily Logs, Telemetry")]
     CH -->|"Taxonomy +\nCard Catalog"| Distil["Distil Labs\nFine-tune SmolLM2-135M\n-> PEFT LoRA Adapter"]
-    Distil -->|"convert_lora_to_gguf.py\n(~2–6 MB)"| Server
-    Server -->|"Initial: Base GGUF (~95 MB)\nSync: Card Delta + LoRA GGUF"| Phone["Offline Phone App\n(Expo + llama.rn + SQLite)\nVoice/Text -> Card IDs -> Tree"]
+    Distil -->|"convert_lora_to_gguf.py\n(~7.0 MB)"| Server
+    Server -->|"Initial: Base GGUF (~105 MB)\nSync: Card Delta + LoRA GGUF"| Phone["Offline Phone App\n(Expo + llama.rn + SQLite)\nVoice/Text -> Card IDs -> Tree"]
     Aikido["Aikido Security\n(SAST, SCA, Secrets,\nDockerfile & Container CI)"] -.->|"Hardens & gates builds"| Server
     Aikido -.->|"Hardens & gates builds"| Phone
 ```
@@ -181,11 +181,11 @@ Lantern runs a 2-stage, 100% offline **Voice-to-LLM-to-Tree** pipeline in Airpla
 
 1. **Offline Voice Input (`src/speech/sttAdapter.ts`):** Uses `expo-speech-recognition` with on-device recognition on Android 13+/iOS (biased with 30 emergency medical/hazard terms via `voiceHelpers.ts`), falls back cleanly to the Web Speech API in desktop browsers and calm keyboard dictation in Expo Go, streams a live transcript pill on `HelpHomeScreen`, and aborts immediately when opening the `112` call modal, switching tabs, or pressing Android hardware Back.
 2. **Hardened Native Android LLM (`src/engine/llamaRnAdapter.ts`, `nativeModelManager.ts`, `routerGrammar.ts`):**
-   - Runs `SmolLM2-135M-Instruct-Q4_K_M.gguf` + `adapter-v1.gguf` LoRA on CPU-only `arm64-v8a` (`n_threads: 4`, `n_ctx: 1024`, `no_gpu_devices: true`, `use_mmap: true`, `ctx_shift: false`).
+   - Runs `SmolLM2-135M-Instruct-Q4_K_M.gguf` + hot-swappable `adapter-v2.gguf` LoRA (`adapter-vN.gguf` OTA) on CPU-only `arm64-v8a` (`n_threads: 4`, `n_ctx: 1024`, `no_gpu_devices: true`, `use_mmap: true`, `ctx_shift: false`).
    - Enforces valid catalog JSON at token-sampling time via a dynamic **GBNF strict taxonomy grammar** (`buildLanternRouterGbnf`, synchronized automatically when cards update) paired with our **hybrid lexical guardrail** (`appLogic.ts`).
    - Keeps the ~569-token system prompt warm with **persistent KV prefix caching** (1-token startup warmup and `clearCache(false)` invalidation on LoRA hot-swap).
    - Verifies downloads before swapping into place using **streaming 256 KB SHA-256** (`Sha256Hasher`), **4-byte `"GGUF"` magic checks**, and free-storage checks, with **Node 22.12.0** + `ORG_GRADLE_PROJECT_rnllamaBuildFromSource=false` prebuilt native linking in `mobile/eas.json`.
-3. **Verified Decision Tree & Voice Readout:** Opens only schema-validated `EmergencyPlanCard` trees from SQLite (`DecisionTreeScreen`) with optional local **Gradium Phonon 31M** TTS readout.
+3. **Verified Decision Tree & Voice Readout:** Opens only schema-validated `EmergencyPlanCard` trees from SQLite (`DecisionTreeScreen`) with optional offline voice readout (**Gradium Phonon 31M** WASM in desktop browsers; offline device speech via `expo-speech` in the Android APK and Expo Go).
 
 ---
 
@@ -213,7 +213,7 @@ lantern/
 │   └── Dockerfile              # Hardened non-root container (Aikido-friendly & Cloud Run ready)
 ├── AGENTS.md                   # Agent context: architecture, canonical router system prompt & UI guardrails
 ├── mobile/                     # React Native (Expo) Android/iOS OLED Dark/Light app + offline engine + SQLite + llama.rn hook
-│   ├── App.tsx                 # Root shell (Help & Profile tabs, Android hardware back, EmergencyCallModal)
+│   ├── App.tsx                 # Root shell (3-tab Help / Guides / Info nav, Offline Berlin Map, Android hardware back, EmergencyCallModal)
 │   ├── DESIGN_LANGUAGE.md      # Full design system tokens, typography, ergonomics & UI-agent prompt
 │   └── src/                    # ui/ (theme, screens, components), engine/ (router, decisionTree, systemPrompt), storage/, types/
 ├── infra/                      # Local Docker Compose (ClickHouse + Server)
@@ -236,7 +236,7 @@ lantern/
 
 4. **Why Base-Once + LoRA Sync Fits Distil Labs & `ml/`**
    - Distil Labs natively supports `SmolLM2-135M-Instruct` and always outputs a **LoRA adapter** (`model-adapter/` inside `model.tar`), never duplicating the base model weights.
-   - Setting `tuning.lora_r: 16` in `ml/distil/config.yaml` keeps the converted GGUF LoRA adapter (`ml/scripts/export_lora_gguf.sh` via `llama.cpp`'s `convert_lora_to_gguf.py`) down to **~2–6 MB**, enabling fast incremental over-the-air model updates while the ~95 MB `SmolLM2-135M-Instruct-Q4_K_M.gguf` base model stays cached on the phone.
+   - Converting the Distil Labs LoRA adapter (`ml/scripts/export_lora_gguf.sh` via `llama.cpp`'s `convert_lora_to_gguf.py`, `lora_r: 64`) keeps each OTA update to **`7.0 MB`** (`7.38 MB` decimal), enabling fast incremental over-the-air model upgrades while the `~105 MB` `SmolLM2-135M-Instruct-Q4_K_M.gguf` base model stays cached on the phone.
    - Binary model weights (`*.gguf`, `*.tar`, `*.safetensors`) are excluded via `.gitignore` so the git repo stays lightweight.
    - *Built-in fallback plan:* If 135M plateaus on 50 classes, Distil Labs supports drop-in small upgrades (`gemma-3-270m-it`, `LFM2.5-350M`, `Qwen3-0.6B`) with zero architectural change.
 
@@ -297,7 +297,7 @@ uvicorn app.main:app --reload --port 8000
 Verify:
 - Health: `curl http://localhost:8000/health`
 - Delta sync: `curl "http://localhost:8000/api/sync?cards_version=0&adapter_version=0"`
-- Trigger Tavily scan: `curl -X POST http://localhost:8000/api/tavily/scan -H "Content-Type: application/json" -d '{"topic":"updated CPR guidelines"}'`
+- Trigger Tavily scan: `curl -X POST http://localhost:8000/api/tavily/scan -H "Content-Type: application/json" -H "X-Admin-Key: $ADMIN_API_KEY" -d '{"topic":"updated CPR guidelines"}'`
 
 ### 4. Bootstrap Mobile App (Person 1)
 See [`mobile/README.md`](mobile/README.md) for Expo Dev Build + `llama.rn` setup.
@@ -314,7 +314,7 @@ See [`ml/README.md`](ml/README.md) for Distil Labs workflow and `ml/scripts/expo
 ## 48-Hour Hackathon Milestones
 
 - **Hours 0–2:** Freeze `contracts/`, provision ClickHouse Cloud (or Docker), connect repo to Aikido.
-- **Hours 2–8:** Parallel build across all 4 tracks (offline base model on phone, Distil Labs v1 run, ClickHouse + Tavily API live, 48 validated cards).
+- **Hours 2–8:** Parallel build across all 4 tracks (offline base model on phone, Distil Labs v1 run, ClickHouse + Tavily API live, 50 validated cards).
 - **Hours 8–12 (Checkpoint #1):** Convert Distil Labs `model.tar` -> `adapter-v1.gguf`, sync to phone, turn on **Airplane Mode**, verify end-to-end routing -> decision tree.
 - **Hours 12–20:** Distil Labs v2 iteration (`adapter-v2.gguf` hot-swap demo), live Tavily discovery -> new card v2 -> phone delta sync, green Aikido dashboard.
 - **Hours 20–24:** Code freeze, pre-cache demo devices, rehearse Airplane Mode stage demo.

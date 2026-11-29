@@ -140,18 +140,18 @@ On the **`Help`** tab, either tap the **large blue microphone button** and speak
 
 | Test Scenario | Exact Prompt to Speak or Type | Expected Result |
 |---|---|---|
-| **1. Cardiac Arrest (CPR + Timer)** | `my dad just collapsed on the kitchen floor he isnt waking up and hes only making weird gasping noises` | Routes to **Adult CPR (Unresponsive)** → shows inline red **Call 112** pill, interactive decision branches, and a live **2:00 CPR countdown timer**. |
-| **2. Thermal Burns (Demo Hook)** | `spilled boiling spaghetti water on myself` | Routes to **Thermal Burns** in ~300 ms *(whereas untuned `SmolLM2-135M` fails with 0% JSON and rambles into recipes/loops)*. |
-| **3. Severe Allergy (Anaphylaxis)** | `friend stung by wasp throat feels tight hives all over chest dizzy` | Routes to **Severe Allergic Reaction (Anaphylaxis)** with EpiPen/epinephrine decision steps and safety warnings. |
-| **4. Multi-Emergency Routing** | `found roommate passed out on couch blue lips barely breathing tiny pupils needle nearby` | Matches **2 cards simultaneously** (**Opioid Overdose — Naloxone** + **Adult CPR**) with horizontal **multi-card switcher pills** at the top! |
-| **5. Stroke (FAST Assessment)** | `grandmas left side of face is drooping she cant lift her arm and her words make no sense` | Routes to **Stroke — FAST Assessment** with clear step-by-step triage. |
+| **1. Cardiac Arrest (CPR + Timer)** | `my dad just collapsed on the kitchen floor he isnt waking up and hes only making weird gasping noises` | Routes to **Unresponsive Adult / Cardiac Arrest (CPR & AED)** → shows inline red **Call 112** pill, interactive decision branches, and a live **2:00 CPR countdown timer**. |
+| **2. Thermal Burns (Demo Hook)** | `spilled boiling spaghetti water on myself` | Routes to **Thermal Burns & Scalds** in ~300 ms *(whereas untuned `SmolLM2-135M` fails with 0% JSON and rambles into recipes/loops)*. |
+| **3. Severe Allergy (Anaphylaxis)** | `friend stung by wasp throat feels tight hives all over chest dizzy` | Routes to **Anaphylaxis / Severe Allergic Reaction** with EpiPen/epinephrine decision steps and safety warnings. |
+| **4. Multi-Emergency Routing** | `found roommate passed out on couch blue lips barely breathing tiny pupils needle nearby` | Matches **2 cards simultaneously** (**Suspected Opioid Overdose (Naloxone / Narcan)** + **Unresponsive Adult / Cardiac Arrest (CPR & AED)** on the on-device LLM; desktop offline search pairs Opioid Overdose with **Unconscious but Breathing (Recovery Position)**) with horizontal **multi-card switcher pills** at the top! |
+| **5. Stroke (FAST Assessment)** | `grandmas left side of face is drooping she cant lift her arm and her words make no sense` | Routes to **Suspected Stroke (FAST)** with clear step-by-step triage. |
 | **6. Non-Emergency Safety Guard** | `what is a good recipe for tomato soup` | Model returns `{"card_ids": []}` → zero hallucination, zero error message, cleanly opens the **Guides** browse screen. |
 
 ### Walkthrough 2 — Interactive Decision Trees, Voice Readout & Safety Controls
-Once inside any emergency card (e.g., **Adult CPR**):
+Once inside any emergency card (e.g., **Unresponsive Adult / Cardiac Arrest (CPR & AED)**):
 1. **Voice Readout:** Tap **`Listen`** on the step card to hear the step read aloud offline, or toggle the **speaker icon** in the top-right bar to enable **Auto-read** for hands-free progression.
 2. **Branching & Timeline:** Tap a large thumb-sized decision option (`52–54 px` height with haptics). Notice the green **`1 previous step`** collapsible bar appears at the top — expand it and tap any completed step to jump directly back, or use **`Undo`** / **`Reset`**.
-3. **Built-In Timer:** Advance to a timed step (e.g., CPR compressions or burn cooling) and tap **`Start`** / **`Pause`** / **`Reset`** on the `tabular-nums` countdown timer.
+3. **Built-In Timer:** Advance to a timed step (e.g., CPR compressions or burn cooling) and tap **`Start`** / **`Pause`** / **`Restart`** (or the circular refresh icon to reset) on the `tabular-nums` countdown timer.
 4. **Safety Guardrails:**
    - Expand **`Do Not`** at the bottom of the card to view critical contraindications.
    - Check the **`Source:`** citation line (AHA, ERC, Red Cross, BBK, WHO, etc.).
@@ -162,7 +162,7 @@ Once inside any emergency card (e.g., **Adult CPR**):
 ### Walkthrough 3 — Search & Filter All 50 Offline Guides (`Guides` Tab)
 1. Tap the **`Guides`** tab (bottom center).
 2. Browse all **50 curated guides** or filter using the horizontal category pills across **9 emergency domains**:  
-   *Cardiac & Breathing · Trauma & Bleeding · Medical · Environmental · Poisoning & Bites · Fire & Hazards · Natural Disasters · Water & Rescue · Safety & Crisis*
+   *Cardiac & Breathing · Trauma & Bleeding · Medical Emergencies · Heat & Cold · Poison & Bites · Fire, Gas & Electrical · Natural Disasters · Water Rescue · Safety & Crisis*
 3. Try messy or partial offline search terms (e.g., `bleed`, `epipen`, `choking`, `frost`, `gas`) — powered by local synonym expansion and stemming with zero network calls.
 
 ### Walkthrough 4 — Offline Berlin Blackout Map, Crisis Numbers & Radio (`Info` Tab)
@@ -174,14 +174,14 @@ Once inside any emergency card (e.g., **Adult CPR**):
      - **20 Info Hubs** (*Katastrophenschutz-Leuchttürme* & 24/7 *Berliner Feuerwehr* stations for BOS 112 radio relay)
      - **13 Warming & Emergency Shelters** (*Kältehilfe / Wärmestuben / Notunterkünfte*)
      - **14 24/7 Hospital Emergency Rooms** (diesel backup generators — Charité, Vivantes, Bundeswehrkrankenhaus, etc.)
-     - **11 Emergency Power & Critical Infrastructure Hubs**
-   - **Switch Area or Use GPS:** Tap **`Near: Neukölln · Delta Campus / CODE · Change`** to pick from **18 Berlin districts** or tap **Use GPS**.
+     - **11 Power & Pharmacies** (extended-hours station pharmacies for insulin/cold-chain aid & backup-power rail hubs)
+   - **Switch Area or Use GPS:** Tap **`Near: Neukölln · Delta Campus / CODE · Change`** to pick from **18 Berlin areas** (across all **12 districts**) or tap **`Use GPS (Offline)`**.
    - **Nearest-to-You Quick Cards & List View:** Tap the **Map / List** toggle in the top right, or tap any pin / nearest card to see walking minutes, compass bearing, services, blackout notes, and a direct **`Open guide`** link into the matching first-aid decision tree!
 3. **Blackout & Emergency Numbers:** Back on **`Info`**, inspect the 7 verified Berlin numbers (`112` Fire/Ambulance, `110` Police, `116 117` Medical On-Call, `030 19240` Charité Poison Control, `0800 211 25 25` Stromnetz Berlin, `030 7872 72` GASAG Gas Leak, `0800 292 75 87` Berliner Wasserbetriebe).
 4. **Emergency & Gov Radio:** View official generator-backed FM & DAB+ crisis frequencies (`rbb24 Inforadio 93.1 MHz`, `rbb 88.8`, `Deutschlandfunk 97.7 MHz`, `Deutschlandfunk Kultur 89.6 MHz`).
 5. **Knowledge Pack Sync & On-Device Engine Details:**
    - Tap **`Update Knowledge Pack`** (when online) to verify live HTTPS delta sync from Google Cloud Run + ClickHouse Managed Postgres.
-   - Expand **`On-device engine details`** to inspect the active routing engine, adapter accuracy & size (`95.3% · 7.0 MB`), voice readout engine, offline voice input status, and cached model controls (`Download` / `Retry` / `Remove cached AI`).
+   - Expand **`On-device engine details`** to inspect the active routing engine, adapter accuracy & size (`95.3% · 7.0 MB`), voice readout engine, offline voice input status, and cached model controls (`Download offline AI` / `Retry download` / `Remove cached AI`).
 
 ---
 
@@ -214,7 +214,7 @@ python3 ml/scripts/validate_dataset.py
 ### Quantitative Benchmark Summary (Distil Labs Fine-Tuning Proof)
 Full reproducible raw artifact: [`ml/eval_results.json`](../ml/eval_results.json) (generated by [`ml/scripts/eval_gguf_comparison.py`](../ml/scripts/eval_gguf_comparison.py)).
 
-| Metric (`SmolLM2-135M-Instruct-Q4_K_M`, CPU, `n = 20` held-out) | Untuned Base | + 7 MB Distil Labs LoRA | Improvement |
+| Metric (`SmolLM2-135M-Instruct-Q4_K_M`, CPU, `n = 20` held-out) | Untuned Base | + 7 MB Distil Labs LoRA (v1 bench) | Improvement |
 |---|---:|---:|---:|
 | **Valid JSON %** | `0.0%` (0/20) | **`100.0%`** (20/20) | **+100.0 pp** |
 | **Valid Taxonomy IDs Only %** | `0.0%` (0/20) | **`100.0%`** (20/20) | **+100.0 pp** |
@@ -235,7 +235,10 @@ Full reproducible raw artifact: [`ml/eval_results.json`](../ml/eval_results.json
 |---|---|
 | **Android blocks APK install ("Unknown apps")** | Tap **Settings** in the prompt → enable **Allow from this source** for Chrome or Files → go back and tap **Install**. |
 | **Google Play Protect says "Unrecognized developer / Unsafe app"** | Standard warning for sideloaded hackathon APKs not distributed via Play Store. Tap **More details → Install anyway**. You can also verify the file against `Lantern-android-arm64.apk.sha256` on the GitHub Release page. |
+| **Android says "App not installed / not compatible with your phone"** | The release APK targets **`arm64-v8a`** (64-bit ARM) to stay compact (~30–35 MB). Use any modern 64-bit Android phone, or run **Option 2 (Desktop Browser)** / **Option 3 (Expo Go)** on 32-bit devices or x86 emulators. |
+| **Updating an older APK says "package conflicts with an existing package"** | Uninstall any previously installed Lantern APK first, then install the new release APK cleanly. |
 | **On-device AI download fails on venue/captive Wi-Fi** | Ensure your browser has completed any Wi-Fi captive-portal login, verify you have at least `160 MB` free storage, then open **Info → On-device engine details** and tap **Retry download**. Note: all 50 emergency guides and the 84-POI offline map still work immediately even before the LLM downloads! |
 | **Voice button says offline speech pack needed in Airplane Mode** | Go online briefly → open **Info → On-device engine details** → tap **Download Offline Voice Pack (en-US)**. Once Android finishes installing English (US), voice input works 100% offline. You can always type or use your keyboard's built-in mic too. |
+| **Browser Phonon 31M voice or mic in DevTools Offline mode** | Wait while online (in a normal non-Incognito tab so the Cache API persists) until **Info → On-device engine details → Voice readout** shows **`Gradium Phonon 31M (Offline · q8 · ...)`** before toggling DevTools Offline; browsers also require a click/tap before playing Web Audio and fall back cleanly to `Device Voice (Phonon fallback)` if WASM/Cache API is blocked. Note that Chrome/Edge Web Speech mic needs internet — type into `Describe your situation…` in DevTools Offline mode (native offline voice runs in Airplane Mode on the Android APK). |
 | **App shows `Offline search` instead of `SmolLM2-135M · On-Device`** | If you are running in **Expo Go** or a **desktop browser**, native C++ `llama.rn` is unavailable and Lantern intentionally uses its deterministic offline router (or optional local `llama-server` on desktop). Install the **Android APK** for native on-device LLM inference. |
 | **Want to test a clean re-download of the AI model** | Open **Info → On-device engine details** → tap **Remove cached AI**, then tap **Download offline AI** while online to watch the verified download and LoRA load live. |
