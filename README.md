@@ -12,6 +12,24 @@ When online, the phone downloads the quantized base model **once** (~105 MB) and
 
 ---
 
+## Partner Technologies, APIs & Frameworks Used
+
+Lantern integrates **6 hackathon partner technologies** end-to-end across on-device AI, voice, storage, cloud infrastructure, continuous knowledge ingestion, and application security:
+
+| Category | Technology / API | Role in Lantern |
+|---|---|---|
+| **Partner · Model Distillation** | **Distil Labs** (`distil` CLI) | Synthetic dataset generation (`D6b`, 5,836 rows), teacher benchmarking (`zai.glm-5.3-low-thinking`), and LoRA fine-tuning of `SmolLM2-135M-Instruct` (`SLM4` → `95.27%` primary-card hit, `0.9018` Macro Set F1, `7.1 MB` GGUF adapter) |
+| **Partner · Offline Voice** | **Gradium** (`Phonon 31M` offline `q8` TTS) | 100% offline hands-free voice readout of emergency decision-tree steps directly on-device (WASM + native Android module, zero API keys in the client) |
+| **Partner · Managed Database** | **ClickHouse Managed Postgres** | Production relational store (`Lantern` DB) holding all 50 canonical emergency cards + live breaking-news cards, incremental `sync_log` revisions, SHA-256 verified LoRA binaries (`model_artifacts`), and privacy-preserving hashed telemetry |
+| **Partner · Cloud & News Synthesis** | **Google Cloud** (Cloud Run, Cloud Build, Cloud Scheduler, Secret Manager) & **Gemini (`gemini-4-neon`)** | Auto-deployed serverless FastAPI backend (`europe-west3`), 6-hour scheduled knowledge pipeline, secret management, and schema-validated breaking-news emergency alert card synthesis (7-day auto-expiry TTL, max 5 active alerts) |
+| **Partner · Web Intelligence** | **Tavily API** | Continuous crawl of authoritative first-aid/disaster guidelines (Red Cross, WHO, FEMA, NHS, BBK) and real-time breaking emergency advisories |
+| **Partner · Security** | **Aikido Security** | Automated SAST, SCA, secret scanning, and AI Pentesting across code, dependencies, and containers (**0 open issues** across Critical/High/Medium/Low) |
+| **On-Device Inference** | `SmolLM2-135M-Instruct` (`Q4_K_M`), `llama.rn`, `llama.cpp`, GBNF grammar | Quantized base-once (~100.6 MB) + hot-swappable `7.1 MB` LoRA execution on mobile CPU (`~300 ms`), schema-constrained to valid canonical `card_id`s |
+| **Mobile & Offline Storage** | Expo, React Native, TypeScript, `expo-sqlite`, `expo-speech-recognition` | Cross-platform offline-first mobile & web app, local SQLite card cache, offline speech-to-text, interactive decision trees, CPR timers, and 84-POI offline Berlin blackout map |
+| **Backend & CI/CD** | FastAPI, Python 3.12, `psycopg`, Pydantic, Docker, GitHub Actions | Incremental delta sync API, Ed25519/HMAC manifest signing, automated CI validation & signed Android APK release pipeline (`v1.0.0`) |
+
+---
+
 ## Try Lantern in 60 Seconds (No API Keys Needed)
 
 Lantern works **100% offline** out of the box with all **50 curated emergency decision trees**, an **84-POI offline Berlin blackout map** (water hand pumps, *Kat-Leuchttürme*, shelters, 24/7 hospital ERs, emergency power hubs), **Berlin crisis phone numbers & FM/DAB+ radio frequencies**, and automatically syncs live card updates and **Distil Labs LoRA v2 (`95.27%` eval accuracy, `7.0 MB`)** from our hosted Google Cloud Run backend (`https://lantern-api-373656533660.europe-west3.run.app`) whenever online.
