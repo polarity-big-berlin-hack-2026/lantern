@@ -12,6 +12,15 @@ When online, the phone downloads the quantized base model **once** (~105 MB) and
 
 ---
 
+## App Preview (100% Offline)
+
+| Home · Voice & Text Input | Routed Decision Tree Card | Live CPR Countdown Timer | 84-POI Offline Berlin Map |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-home.png" alt="Lantern Home Screen" width="210" /> | <img src="docs/screenshots/02-decision-tree.png" alt="Emergency Decision Tree Card" width="210" /> | <img src="docs/screenshots/03-cpr-timer.png" alt="CPR Step with Live Countdown Timer" width="210" /> | <img src="docs/screenshots/04-offline-map.png" alt="Offline Berlin Blackout Map" width="210" /> |
+| Speak or type panicked input offline | Deterministic clinical tree + offline Gradium TTS | Step timeline + built-in 2:00 CPR timer | Water pumps, Kat-Leuchttürme, shelters & 24/7 ERs |
+
+---
+
 ## Partner Technologies, APIs & Frameworks Used
 
 Lantern integrates **6 hackathon partner technologies** end-to-end across on-device AI, voice, storage, cloud infrastructure, continuous knowledge ingestion, and application security:
