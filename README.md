@@ -2,7 +2,7 @@
 
 **Lantern** is an offline-first mobile emergency assistant that maps panicked, free-form text from a user to structured **first-response emergency plan cards** with interactive **decision trees** — powered by an on-device fine-tuned small language model (`SmolLM2-135M-Instruct` + hot-swappable LoRA adapters).
 
-When online, the phone downloads the quantized base model **once** (~95 MB) and periodically syncs only **updated emergency cards** and **tiny fine-tuned LoRA adapters** (~2–6 MB) from the backend. When offline (or in Airplane Mode), everything runs 100% locally on the phone.
+When online, the phone downloads the quantized base model **once** (~105 MB) and periodically syncs only **updated emergency cards** and **tiny fine-tuned LoRA adapters** (~7 MB) from the backend. When offline (or in Airplane Mode), everything runs 100% locally on the phone.
 
 > **Safety Disclaimer:** This is a hackathon prototype for first-response guidance and decision support. It is not a substitute for professional medical care or emergency services. Always call local emergency services (911 / 112 / 999) immediately in life-threatening situations.
 
@@ -93,7 +93,7 @@ Restart `npm run web -- --clear` in `mobile/`, submit a query in **Help**, and o
 
 ## Benchmark Results: Untuned Base vs. Distil Labs Fine-Tuned LoRA
 
-Quantitative offline evaluation comparing the untuned quantized base model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, 134.5M params) against the exact same base weights hot-swapped with our Distil Labs fine-tuned LoRA adapter (`adapter-v1.gguf`, `lora_r: 16`) via `llama-server` on CPU.
+Quantitative offline evaluation comparing the untuned quantized base model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, 134.5M params) against the exact same base weights hot-swapped with our Distil Labs fine-tuned LoRA adapter (`adapter-v1.gguf`, `lora_r: 64`) via `llama-server` on CPU.
 
 - **Evaluation set:** [`contracts/examples/routing-io.examples.jsonl`](contracts/examples/routing-io.examples.jsonl) (`20` held-out examples: `19` emergencies across 9 categories + `1` out-of-scope query, routed across all `50` canonical `card_id`s)
 - **Inference settings:** Exact canonical system prompt (`1,821` chars from [`ml/scripts/build_prompt.py`](ml/scripts/build_prompt.py)), `temperature = 0.0`, `max_tokens = 96`, `n_ctx = 2048`, `1` unmeasured warmup request per server
