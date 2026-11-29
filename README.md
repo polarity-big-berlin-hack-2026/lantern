@@ -214,15 +214,36 @@ curl https://lantern-api-373656533660.europe-west3.run.app/api/models/latest
 
 ## System Architecture
 
+Lantern separates **continuous cloud knowledge & model training** (left), **lightweight delta sync when online** (middle), and **100% offline emergency execution on the phone** (right). During an emergency or blackout, the right-hand zone runs completely standalone with zero network calls.
+
 ```mermaid
 flowchart LR
-    Tavily["Tavily Scanner\n(Authoritative Guidelines\n& Breaking Hazards)"] --> Server["FastAPI Server\n(server/)"]
-    Server --> CH[("ClickHouse\nCards, Model Releases,\nTavily Logs, Telemetry")]
-    CH -->|"Taxonomy +\nCard Catalog"| Distil["Distil Labs\nFine-tune SmolLM2-135M\n-> PEFT LoRA Adapter"]
-    Distil -->|"convert_lora_to_gguf.py\n(~7.0 MB)"| Server
-    Server -->|"Initial: Base GGUF (~105 MB)\nSync: Card Delta + LoRA GGUF"| Phone["Offline Phone App\n(Expo + llama.rn + SQLite)\nVoice/Text -> Card IDs -> Tree"]
-    Aikido["Aikido Security\n(SAST, SCA, Secrets,\nDockerfile & Container CI)"] -.->|"Hardens & gates builds"| Server
-    Aikido -.->|"Hardens & gates builds"| Phone
+    subgraph cloud["1. Cloud Backend & Training (Continuous)"]
+        direction TB
+        Cron["Cloud Scheduler (every 6h)\n+ Tavily Web Scanner"] -->|"Authoritative guidelines\n& breaking hazards"| Gemini["Gemini 4 Neon\nNews Alert Card Synthesis\n(7-day auto-expiry TTL)"]
+        Gemini -->|"Schema-validated cards"| PG[("ClickHouse Managed Postgres\n50 Core + Live News Cards,\nSync Log & LoRA Binaries")]
+        Distil["Distil Labs\nGLM-5.3 Distillation ->\nSmolLM2-135M LoRA (SLM4)"] -->|"7.1 MB F16 GGUF\n(95.27% primary hit)"| PG
+        PG <--> API["Google Cloud Run (FastAPI)\nAuto-deployed via Cloud Build"]
+        Aikido["Aikido Security (0 open issues)\nSAST, SCA, Secrets & AI Pentest"] -.->|"Hardens API, repo & container"| API
+    end
+
+    subgraph sync["2. Online Sync (Only When Signal Exists)"]
+        direction TB
+        Delta["Incremental Sync\nGET /api/sync\nCard Deltas + 7.1 MB LoRA\n(SHA-256 verified)"]
+        BaseCDN["One-Time Base Download\nSmolLM2-135M Q4_K_M\n(~100.6 MB cached once)"]
+    end
+
+    subgraph offline["3. On-Device Execution (100% Offline / Airplane Mode)"]
+        direction TB
+        Input["Voice or Text Input\n(On-device STT / Keyboard)"] --> Router["llama.rn On-Device Router\n135M Base + 7.1 MB LoRA\n+ GBNF Grammar (~300 ms)"]
+        Router -->|"Strict JSON card_ids\n(Zero AI hallucination)"| Trees["SQLite Knowledge Pack\n50+ Deterministic Decision Trees,\nCPR Timers & 84-POI Berlin Map"]
+        Trees --> Voice["Gradium Phonon 31M\nOffline Voice Readout\n+ 112 / 911 Emergency Call"]
+    end
+
+    API -->|"HTTPS (zero keys in app)"| Delta
+    Delta -->|"Updates cards & hot-swaps LoRA"| Trees
+    Delta -->|"Hot-swaps LoRA adapter"| Router
+    BaseCDN -->|"Cached once on device"| Router
 ```
 
 ### On-Device Offline Voice-to-LLM Pipeline (`mobile/`)
