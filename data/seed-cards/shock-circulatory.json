@@ -24,24 +24,53 @@
     "bleeding"
   ],
   "do_not": [
+    "Do not approach a trauma victim until traffic, machinery, fire, wires, and scene hazards are safe.",
     "Do not give the person anything to eat or drink, even if they ask for water.",
     "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
     "Do not use hot water bottles or direct heat sources that pull blood away from vital organs.",
     "Do not leave the person alone \u2014 circulatory shock can deteriorate rapidly into cardiac arrest."
   ],
   "decision_tree": {
-    "root_node_id": "call_and_treat_cause",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene Safety & Call 911 / 112",
+        "instruction": "Call 911 / 112 immediately. Before approaching the person, check for traffic, fire, downed wires, machinery, or violence \u2014 approach only when hazards are clear.",
+        "warning": "Do not enter active traffic, fire, live electrical zones, or violence to reach a victim.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Confirmed scene is safe & hazards clear",
+            "next_node_id": "call_and_treat_cause",
+            "style": "primary"
+          },
+          {
+            "label": "Active hazard present or scene safety unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Do NOT enter the hazard zone. Keep bystanders back, stay on the line with 911 / 112, and report the exact hazard and location so crews bring rescue gear.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "call_and_treat_cause": {
         "id": "call_and_treat_cause",
         "type": "action",
-        "headline": "Call 911 / 112 & Control Visible Bleeding",
-        "instruction": "Call 911 / 112 immediately and press firmly on any heavy external bleeding. Check if they are responsive and breathing normally.",
+        "headline": "Control Visible Bleeding & Check Response",
+        "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and press firmly on any heavy external bleeding. Check if they are awake and breathing normally.",
         "call_emergency_prompt": true,
         "options": [
           {
             "label": "Awake and breathing normally",
-            "next_node_id": "check_position_safety",
+            "next_node_id": "check_head_spine_safety",
             "style": "primary"
           },
           {
@@ -51,20 +80,68 @@
           }
         ]
       },
-      "check_position_safety": {
-        "id": "check_position_safety",
+      "check_head_spine_safety": {
+        "id": "check_head_spine_safety",
         "type": "question",
-        "headline": "Check Head, Spine, Pelvis, Legs & Breathing",
-        "instruction": "Confirm NO suspected head, neck, back/spine, pelvic/hip, or leg injury AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
-        "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is difficult.",
+        "headline": "Any Suspected Head, Neck, or Back/Spine Injury?",
+        "instruction": "Before considering leg elevation, check for any head blow, neck/back pain, fall, crash, or suspected spinal injury. If you are unsure, do NOT elevate the legs.",
+        "warning": "Never elevate legs if any head, neck, or back/spinal injury is possible or if unsure.",
         "options": [
           {
-            "label": "Confirmed NO head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
+            "label": "Confirmed NO head, neck, or back/spinal injury",
+            "next_node_id": "check_pelvic_leg_safety",
+            "style": "primary"
+          },
+          {
+            "label": "Yes \u2014 suspected head, neck, or back/spinal injury",
+            "next_node_id": "keep_still_position",
+            "style": "danger"
+          },
+          {
+            "label": "Unsure / cannot rule out head or spine injury",
+            "next_node_id": "keep_still_position",
+            "style": "danger"
+          }
+        ]
+      },
+      "check_pelvic_leg_safety": {
+        "id": "check_pelvic_leg_safety",
+        "type": "question",
+        "headline": "Any Suspected Pelvic, Hip, or Leg Injury?",
+        "instruction": "Check for pelvic, hip, groin, thigh, knee, or lower-leg pain, deformity, or injury. If you are unsure, do NOT elevate the legs.",
+        "warning": "Never elevate legs if any pelvic/hip or leg injury is possible or if unsure.",
+        "options": [
+          {
+            "label": "Confirmed NO pelvic/hip or leg injury",
+            "next_node_id": "check_breathing_safety",
+            "style": "primary"
+          },
+          {
+            "label": "Yes \u2014 suspected pelvic, hip, or leg injury",
+            "next_node_id": "keep_still_position",
+            "style": "danger"
+          },
+          {
+            "label": "Unsure / cannot rule out pelvic or leg injury",
+            "next_node_id": "keep_still_position",
+            "style": "danger"
+          }
+        ]
+      },
+      "check_breathing_safety": {
+        "id": "check_breathing_safety",
+        "type": "question",
+        "headline": "Confirm Comfortable Breathing & No Excluded Injury",
+        "instruction": "Confirm breathing is comfortable (not labored) AND NO head, neck, back/spinal, pelvic/hip, or leg injury is suspected. If unsure about any condition, do NOT elevate legs.",
+        "warning": "Never elevate legs if breathing is labored, if unsure, or if any head, neck, back/spinal, pelvic/hip, or leg injury is possible.",
+        "options": [
+          {
+            "label": "No head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
             "next_node_id": "lay_flat_elevate",
             "style": "primary"
           },
           {
-            "label": "Suspected head/neck/spine/pelvic/hip/leg injury, unsure, or hard to breathe",
+            "label": "Labored breathing, any injury risk, or unsure",
             "next_node_id": "keep_still_position",
             "style": "danger"
           }

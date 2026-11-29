@@ -5,19 +5,33 @@
   },
   "build": {
     "development": {
+      "node": "22.12.0",
       "developmentClient": true,
       "distribution": "internal",
+      "env": {
+        "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "preview": {
+      "node": "22.12.0",
       "distribution": "internal",
+      "env": {
+        "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
+      "node": "22.12.0",
+      "env": {
+        "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+      },
       "android": {
         "buildType": "apk"
       }

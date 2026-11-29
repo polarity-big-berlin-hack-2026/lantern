@@ -4,16 +4,26 @@
  * - Downloads the quantized base model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, ~105 MB) ONCE
  *   into persistent app storage (`documentDirectory/lantern-models/base-model.gguf`).
  * - Incrementally downloads fine-tuned Distil Labs LoRA adapters (`adapter-vN.gguf`, ~7 MB)
- *   from the Cloud Run backend (`/api/models/{version}/adapter`), verifies file size &
- *   SHA-256 digest before swapping into place, and persists `manifest.json` so Airplane-Mode
- *   cold boots load immediately with zero network access.
+ *   from the Cloud Run backend (`/api/models/{version}/adapter`), verifies content-length,
+ *   GGUF magic header, and chunked streaming SHA-256 digest before swapping into place,
+ *   and persists `manifest.json` with relative filenames so Airplane-Mode cold boots
+ *   survive app container relocations with zero network access.
  * - Safe on Web and Node.js: lazy-loads `expo-file-system` only on native mobile platforms.
  */
 
 import { Platform } from "react-native";
 import type { ModelRelease } from "../types/contracts";
-import { sha256BytesHex } from "../storage/hash";
-import { LANTERN_ROUTER_SYSTEM_PROMPT } from "./systemPrompt";
+import { Sha256Hasher, timingSafeEqual } from "../storage/hash";
+import {
+  base64ToUint8Array,
+  isAllowedModelUrl,
+  isValidGgufMagic,
+  isValidModelRelease,
+  resolveDownloadUrl,
+  resolveSafeSystemPrompt,
+} from "./routerGrammar";
+
+export { resolveDownloadUrl } from "./routerGrammar";
 
 export type NativeModelSyncStage =
   | "idle"
@@ -35,8 +45,11 @@ export interface NativeModelProgress {
 export interface CachedNativeModelManifest {
   baseModelId: string;
   baseModelUrl: string;
+  baseModelSha256?: string;
+  baseModelFilename?: string;
   baseModelPath: string;
   adapterVersion: number;
+  adapterFilename?: string;
   adapterPath: string;
   adapterSha256: string;
   adapterSizeBytes: number;
@@ -51,6 +64,8 @@ const MODELS_SUBDIR = "lantern-models/";
 const BASE_MODEL_FILENAME = "base-model.gguf";
 const MANIFEST_FILENAME = "manifest.json";
 const SHA256_RE = /^[a-f0-9]{64}$/i;
+const MIN_FREE_DISK_BYTES_FOR_BASE = 160 * 1024 * 1024; // 160 MiB
+const HASH_CHUNK_BYTES = 256 * 1024; // 262,144 B
 
 function getFileSystem(): ExpoFileSystemModule | null {
   if (Platform.OS !== "android" && Platform.OS !== "ios") {
@@ -64,67 +79,34 @@ function getFileSystem(): ExpoFileSystemModule | null {
   }
 }
 
-function isAllowedModelUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === "https:") return true;
-    if (parsed.protocol === "http:") {
-      const host = parsed.hostname.toLowerCase();
-      return (
-        host === "localhost" ||
-        host === "127.0.0.1" ||
-        host === "10.0.2.2" ||
-        host === "[::1]" ||
-        host === "::1"
-      );
+function isSafeFilename(name: unknown): name is string {
+  return (
+    typeof name === "string" &&
+    name.length > 0 &&
+    !name.includes("/") &&
+    !name.includes("\\") &&
+    !name.includes("..")
+  );
+}
+
+function isContainedModelPath(modelsDir: string, candidate: string): boolean {
+  if (!candidate.startsWith(modelsDir)) return false;
+  return isSafeFilename(candidate.slice(modelsDir.length));
+}
+
+function parseContentLengthHeader(
+  headers?: Record<string, string>
+): number | null {
+  if (!headers) return null;
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === "content-length") {
+      const parsed = Number.parseInt(String(value).trim(), 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
     }
-    return false;
-  } catch {
-    return false;
   }
-}
-
-export function resolveDownloadUrl(rawUrl: string, syncServerUrl: string): string {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-  const base = syncServerUrl.trim().replace(/\/+$/, "");
-  if (!base) return "";
-  const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-  return `${base}${path}`;
-}
-
-function base64ToUint8Array(b64: string): Uint8Array {
-  const clean = b64.replace(/[^A-Za-z0-9+/=]/g, "");
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const lookup = new Uint8Array(128);
-  for (let i = 0; i < chars.length; i++) {
-    lookup[chars.charCodeAt(i)] = i;
-  }
-
-  let pad = 0;
-  if (clean.endsWith("==")) pad = 2;
-  else if (clean.endsWith("=")) pad = 1;
-
-  const byteLen = ((clean.length * 3) >> 2) - pad;
-  const out = new Uint8Array(byteLen);
-  let outIdx = 0;
-
-  for (let i = 0; i < clean.length; i += 4) {
-    const a = lookup[clean.charCodeAt(i)];
-    const b = lookup[clean.charCodeAt(i + 1)];
-    const c = lookup[clean.charCodeAt(i + 2)];
-    const d = lookup[clean.charCodeAt(i + 3)];
-    const triple = (a << 18) | (b << 12) | (c << 6) | d;
-
-    if (outIdx < byteLen) out[outIdx++] = (triple >> 16) & 0xff;
-    if (outIdx < byteLen) out[outIdx++] = (triple >> 8) & 0xff;
-    if (outIdx < byteLen) out[outIdx++] = triple & 0xff;
-  }
-  return out;
+  return null;
 }
 
 async function ensureModelsDir(fs: ExpoFileSystemModule): Promise<string> {
@@ -146,9 +128,104 @@ async function fileExistsWithMinBytes(
 ): Promise<boolean> {
   try {
     const info = await fs.getInfoAsync(uri);
-    return Boolean(info.exists && !info.isDirectory && (info.size ?? 0) >= minBytes);
+    return Boolean(
+      info.exists && !info.isDirectory && (info.size ?? 0) >= minBytes
+    );
   } catch {
     return false;
+  }
+}
+
+async function verifyGgufHeader(
+  fs: ExpoFileSystemModule,
+  fileUri: string
+): Promise<boolean> {
+  try {
+    const headB64 = await fs.readAsStringAsync(fileUri, {
+      encoding: fs.EncodingType.Base64,
+      position: 0,
+      length: 4,
+    });
+    const headBytes = base64ToUint8Array(headB64);
+    return isValidGgufMagic(headBytes);
+  } catch {
+    return false;
+  }
+}
+
+async function computeFileSha256Chunked(
+  fs: ExpoFileSystemModule,
+  fileUri: string,
+  fileSize: number
+): Promise<string> {
+  const hasher = new Sha256Hasher();
+  let position = 0;
+
+  while (position < fileSize) {
+    const length = Math.min(HASH_CHUNK_BYTES, fileSize - position);
+    const chunkB64 = await fs.readAsStringAsync(fileUri, {
+      encoding: fs.EncodingType.Base64,
+      position,
+      length,
+    });
+    const chunkBytes = base64ToUint8Array(chunkB64);
+    if (chunkBytes.length === 0) {
+      break;
+    }
+    hasher.update(chunkBytes);
+    position += chunkBytes.length;
+
+    if (position < fileSize) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+  }
+
+  if (position !== fileSize) {
+    throw new Error(
+      `Unexpected EOF while verifying file (read ${position} of ${fileSize} bytes).`
+    );
+  }
+
+  return hasher.digestHex();
+}
+
+async function cleanupStaleTempFiles(
+  fs: ExpoFileSystemModule,
+  modelsDir: string
+): Promise<void> {
+  try {
+    const entries = await fs.readDirectoryAsync(modelsDir);
+    for (const name of entries) {
+      if (name.endsWith(".tmp")) {
+        await fs.deleteAsync(`${modelsDir}${name}`, { idempotent: true });
+      }
+    }
+  } catch {
+    // Non-fatal cleanup error
+  }
+}
+
+async function ensureFreeDiskSpaceForBase(
+  fs: ExpoFileSystemModule
+): Promise<void> {
+  if (typeof fs.getFreeDiskStorageAsync !== "function") {
+    return;
+  }
+  let freeBytes: number;
+  try {
+    freeBytes = await fs.getFreeDiskStorageAsync();
+  } catch {
+    return;
+  }
+  if (
+    typeof freeBytes === "number" &&
+    Number.isFinite(freeBytes) &&
+    freeBytes < MIN_FREE_DISK_BYTES_FOR_BASE
+  ) {
+    const freeMb = Math.max(0, Math.floor(freeBytes / (1024 * 1024)));
+    throw new Error(
+      `Not enough free storage to download the offline AI model (~112 MB needed, ${freeMb} MB free). Free up space and try again.`
+    );
   }
 }
 
@@ -156,13 +233,16 @@ async function downloadWithProgress(
   fs: ExpoFileSystemModule,
   url: string,
   destUri: string,
-  onFraction: (fraction: number) => void
+  onFraction: (fraction: number) => void,
+  verifyTmpFile?: (tmpUri: string) => Promise<void>
 ): Promise<void> {
   const tmpUri = `${destUri}.tmp`;
   await fs.deleteAsync(tmpUri, { idempotent: true });
 
+  let expectedBytesFromProgress: number | null = null;
   const task = fs.createDownloadResumable(url, tmpUri, {}, (data) => {
     if (data.totalBytesExpectedToWrite > 0) {
+      expectedBytesFromProgress = data.totalBytesExpectedToWrite;
       const frac = Math.max(
         0,
         Math.min(1, data.totalBytesWritten / data.totalBytesExpectedToWrite)
@@ -171,45 +251,105 @@ async function downloadWithProgress(
     }
   });
 
-  const result = await task.downloadAsync();
+  let result: import("expo-file-system").FileSystemDownloadResult | undefined;
+  try {
+    result = await task.downloadAsync();
+  } catch (err) {
+    await fs.deleteAsync(tmpUri, { idempotent: true });
+    throw err;
+  }
+
   if (!result || result.status < 200 || result.status >= 300) {
     await fs.deleteAsync(tmpUri, { idempotent: true });
     throw new Error(
-      `Model download failed (HTTP ${result?.status ?? "network error"})`
+      `Model download failed (HTTP ${result?.status ?? "network error"}).`
     );
+  }
+
+  const tmpInfo = await fs.getInfoAsync(tmpUri);
+  if (!tmpInfo.exists || tmpInfo.isDirectory || tmpInfo.size < 4) {
+    await fs.deleteAsync(tmpUri, { idempotent: true });
+    throw new Error("Downloaded model file is incomplete or empty.");
+  }
+
+  const expectedBytes =
+    parseContentLengthHeader(result.headers) ?? expectedBytesFromProgress;
+  if (
+    expectedBytes !== null &&
+    expectedBytes > 0 &&
+    tmpInfo.size !== expectedBytes
+  ) {
+    await fs.deleteAsync(tmpUri, { idempotent: true });
+    throw new Error(
+      `Model download was truncated (${tmpInfo.size} of ${expectedBytes} bytes received).`
+    );
+  }
+
+  const validMagic = await verifyGgufHeader(fs, tmpUri);
+  if (!validMagic) {
+    await fs.deleteAsync(tmpUri, { idempotent: true });
+    throw new Error(
+      "Downloaded file is not a valid GGUF model (check Wi-Fi captive portal or server URL)."
+    );
+  }
+
+  // Verify size & SHA-256 on the temporary file BEFORE replacing any working offline artifact
+  if (verifyTmpFile) {
+    try {
+      await verifyTmpFile(tmpUri);
+    } catch (err) {
+      await fs.deleteAsync(tmpUri, { idempotent: true });
+      throw err;
+    }
   }
 
   await fs.deleteAsync(destUri, { idempotent: true });
   await fs.moveAsync({ from: tmpUri, to: destUri });
 }
 
-async function verifyAdapterFile(
+async function verifyModelFile(
   fs: ExpoFileSystemModule,
   fileUri: string,
+  label: string,
   expectedSha256: string,
-  expectedSizeBytes: number
+  expectedSizeBytes?: number,
+  requireSha256 = false
 ): Promise<void> {
   const info = await fs.getInfoAsync(fileUri);
   if (!info.exists || info.isDirectory) {
-    throw new Error("Downloaded LoRA adapter file is missing.");
+    throw new Error(`Downloaded ${label} file is missing.`);
   }
-  if (expectedSizeBytes > 0 && info.size !== expectedSizeBytes) {
+  if (
+    expectedSizeBytes !== undefined &&
+    expectedSizeBytes > 0 &&
+    info.size !== expectedSizeBytes
+  ) {
     await fs.deleteAsync(fileUri, { idempotent: true });
     throw new Error(
-      `LoRA adapter size mismatch (got ${info.size}, expected ${expectedSizeBytes}).`
+      `${label} size mismatch (got ${info.size}, expected ${expectedSizeBytes}).`
     );
   }
 
-  // Verify SHA-256 digest when server provides a canonical 64-hex hash
-  if (SHA256_RE.test(expectedSha256.trim())) {
-    const b64 = await fs.readAsStringAsync(fileUri, {
-      encoding: fs.EncodingType.Base64,
-    });
-    const actualSha = sha256BytesHex(base64ToUint8Array(b64));
-    if (actualSha.toLowerCase() !== expectedSha256.trim().toLowerCase()) {
+  const validMagic = await verifyGgufHeader(fs, fileUri);
+  if (!validMagic) {
+    await fs.deleteAsync(fileUri, { idempotent: true });
+    throw new Error(`${label} failed GGUF header verification.`);
+  }
+
+  // Verify SHA-256 digest via streaming 256 KB chunks; fail closed when requireSha256 is true.
+  const trimmedExpected = (expectedSha256 || "").trim().toLowerCase();
+  if (!SHA256_RE.test(trimmedExpected)) {
+    if (requireSha256) {
       await fs.deleteAsync(fileUri, { idempotent: true });
-      throw new Error("LoRA adapter SHA-256 verification failed.");
+      throw new Error(`${label} release is missing a valid SHA-256 digest.`);
     }
+    return;
+  }
+
+  const actualSha = await computeFileSha256Chunked(fs, fileUri, info.size);
+  if (!timingSafeEqual(actualSha.toLowerCase(), trimmedExpected)) {
+    await fs.deleteAsync(fileUri, { idempotent: true });
+    throw new Error(`${label} SHA-256 verification failed.`);
   }
 }
 
@@ -235,14 +375,28 @@ async function cleanupOldAdapters(
 }
 
 /**
+ * Deletes the cached on-device model directory (`lantern-models/`) cleanly
+ * so users can recover from corrupted weights or free ~112 MB of storage.
+ */
+export async function clearCachedNativeModel(): Promise<void> {
+  const fs = getFileSystem();
+  if (!fs || !fs.documentDirectory) return;
+  const modelsDir = `${fs.documentDirectory}${MODELS_SUBDIR}`;
+  await fs.deleteAsync(modelsDir, { idempotent: true });
+}
+
+/**
  * Reads cached on-device model manifest (100% offline, works in Airplane Mode).
- * Returns null if the base model or LoRA adapter is missing from storage.
+ * Reconstructs file paths from relative filenames against `documentDirectory`
+ * when present so iOS/Android container relocations never break cold boots.
+ * Returns null if the base model or LoRA adapter is missing or invalid.
  */
 export async function loadCachedNativeModelManifest(): Promise<CachedNativeModelManifest | null> {
   const fs = getFileSystem();
   if (!fs || !fs.documentDirectory) return null;
 
-  const manifestUri = `${fs.documentDirectory}${MODELS_SUBDIR}${MANIFEST_FILENAME}`;
+  const modelsDir = `${fs.documentDirectory}${MODELS_SUBDIR}`;
+  const manifestUri = `${modelsDir}${MANIFEST_FILENAME}`;
   try {
     const info = await fs.getInfoAsync(manifestUri);
     if (!info.exists) return null;
@@ -250,32 +404,57 @@ export async function loadCachedNativeModelManifest(): Promise<CachedNativeModel
       encoding: fs.EncodingType.UTF8,
     });
     const parsed = JSON.parse(raw) as Partial<CachedNativeModelManifest>;
+
+    const baseModelFilename = isSafeFilename(parsed.baseModelFilename)
+      ? parsed.baseModelFilename
+      : undefined;
+    const adapterFilename = isSafeFilename(parsed.adapterFilename)
+      ? parsed.adapterFilename
+      : undefined;
+
+    const baseModelPath = baseModelFilename
+      ? `${modelsDir}${baseModelFilename}`
+      : parsed.baseModelPath;
+    const adapterPath = adapterFilename
+      ? `${modelsDir}${adapterFilename}`
+      : parsed.adapterPath;
+
     if (
-      !parsed.baseModelPath ||
-      !parsed.adapterPath ||
-      typeof parsed.adapterVersion !== "number"
+      !baseModelPath ||
+      !adapterPath ||
+      !isContainedModelPath(modelsDir, baseModelPath) ||
+      !isContainedModelPath(modelsDir, adapterPath) ||
+      typeof parsed.adapterVersion !== "number" ||
+      !Number.isSafeInteger(parsed.adapterVersion) ||
+      parsed.adapterVersion < 1
     ) {
       return null;
     }
 
-    const [hasBase, hasAdapter] = await Promise.all([
-      fileExistsWithMinBytes(fs, parsed.baseModelPath, 1_000_000),
-      fileExistsWithMinBytes(fs, parsed.adapterPath, 10_000),
-    ]);
-    if (!hasBase || !hasAdapter) {
+    const [hasBase, hasAdapter, baseMagicOk, adapterMagicOk] =
+      await Promise.all([
+        fileExistsWithMinBytes(fs, baseModelPath, 1_000_000),
+        fileExistsWithMinBytes(fs, adapterPath, 10_000),
+        verifyGgufHeader(fs, baseModelPath),
+        verifyGgufHeader(fs, adapterPath),
+      ]);
+    if (!hasBase || !hasAdapter || !baseMagicOk || !adapterMagicOk) {
       return null;
     }
 
     return {
       baseModelId: parsed.baseModelId || "HuggingFaceTB/SmolLM2-135M-Instruct",
       baseModelUrl: parsed.baseModelUrl || "",
-      baseModelPath: parsed.baseModelPath,
+      baseModelSha256: parsed.baseModelSha256 || "",
+      baseModelFilename,
+      baseModelPath,
       adapterVersion: parsed.adapterVersion,
-      adapterPath: parsed.adapterPath,
+      adapterFilename,
+      adapterPath,
       adapterSha256: parsed.adapterSha256 || "",
       adapterSizeBytes: parsed.adapterSizeBytes || 0,
       evalScore: parsed.evalScore || 0,
-      systemPrompt: parsed.systemPrompt || LANTERN_ROUTER_SYSTEM_PROMPT,
+      systemPrompt: resolveSafeSystemPrompt(parsed.systemPrompt),
       updatedAt: parsed.updatedAt || "",
     };
   } catch {
@@ -292,51 +471,105 @@ export async function ensureNativeModelSynced(
   syncServerUrl: string,
   onProgress?: (p: NativeModelProgress) => void
 ): Promise<CachedNativeModelManifest> {
-  const fs = getFileSystem();
-  if (!fs) {
-    throw new Error("On-device file downloads are only supported on Android/iOS.");
+  if (!isValidModelRelease(release, syncServerUrl)) {
+    throw new Error(
+      "No valid published on-device AI release is available from the sync server yet."
+    );
   }
 
-  const modelsDir = await ensureModelsDir(fs);
-  const existing = await loadCachedNativeModelManifest();
+  const fs = getFileSystem();
+  if (!fs) {
+    throw new Error(
+      "On-device file downloads are only supported on Android/iOS."
+    );
+  }
 
   const baseUrl = resolveDownloadUrl(release.base_model_gguf_url, syncServerUrl);
-  const adapterUrl = resolveDownloadUrl(release.adapter_download_url, syncServerUrl);
+  const adapterUrl = resolveDownloadUrl(
+    release.adapter_download_url,
+    syncServerUrl
+  );
 
   if (!isAllowedModelUrl(baseUrl) || !isAllowedModelUrl(adapterUrl)) {
     throw new Error("Model download URLs must use HTTPS.");
   }
 
-  const baseModelPath = `${modelsDir}${BASE_MODEL_FILENAME}`;
+  const modelsDir = await ensureModelsDir(fs);
+  await cleanupStaleTempFiles(fs, modelsDir);
+  const existing = await loadCachedNativeModelManifest();
+
+  const baseModelFilename = BASE_MODEL_FILENAME;
+  const baseModelPath = `${modelsDir}${baseModelFilename}`;
   const adapterFilename = `adapter-v${release.adapter_version}.gguf`;
   const adapterPath = `${modelsDir}${adapterFilename}`;
 
-  // 1. Download quantized base model ONCE (~105 MB) if missing or base URL changed
+  const releaseBaseSha = (release.base_model_sha256 || "").trim();
+  const hasCanonicalBaseSha = SHA256_RE.test(releaseBaseSha);
+  const existingBaseSha = (existing?.baseModelSha256 || "").trim();
+  const baseShaMatches =
+    !hasCanonicalBaseSha ||
+    !SHA256_RE.test(existingBaseSha) ||
+    existingBaseSha.toLowerCase() === releaseBaseSha.toLowerCase();
+
+  // 1. Download quantized base model ONCE (~105 MB) if missing, corrupted, or changed
   const baseAlreadyReady =
     (await fileExistsWithMinBytes(fs, baseModelPath, 10_000_000)) &&
-    (!existing || !existing.baseModelUrl || existing.baseModelUrl === baseUrl);
+    (await verifyGgufHeader(fs, baseModelPath)) &&
+    (!existing || !existing.baseModelUrl || existing.baseModelUrl === baseUrl) &&
+    baseShaMatches;
 
   if (!baseAlreadyReady) {
+    await ensureFreeDiskSpaceForBase(fs);
+
     onProgress?.({
       stage: "downloading_base",
       progress: 0,
       message: "Downloading base model (once, ~105 MB)… 0%",
     });
-    await downloadWithProgress(fs, baseUrl, baseModelPath, (fraction) => {
-      onProgress?.({
-        stage: "downloading_base",
-        progress: fraction,
-        message: `Downloading base model (once)… ${Math.round(fraction * 100)}%`,
-      });
-    });
+    await downloadWithProgress(
+      fs,
+      baseUrl,
+      baseModelPath,
+      (fraction) => {
+        onProgress?.({
+          stage: "downloading_base",
+          progress: fraction,
+          message: `Downloading base model (once)… ${Math.round(
+            fraction * 100
+          )}%`,
+        });
+      },
+      async (tmpUri) => {
+        if (hasCanonicalBaseSha) {
+          onProgress?.({
+            stage: "verifying",
+            message: "Verifying base model SHA-256…",
+          });
+        }
+        await verifyModelFile(
+          fs,
+          tmpUri,
+          "Base model",
+          release.base_model_sha256,
+          undefined,
+          false
+        );
+      }
+    );
   }
 
   // 2. Download LoRA adapter (~7.4 MB) if missing or new version / checksum
+  const normalizedAdapterSha = (release.adapter_sha256 || "").trim().toLowerCase();
+  if (!SHA256_RE.test(normalizedAdapterSha)) {
+    throw new Error("LoRA adapter release is missing a valid SHA-256 digest.");
+  }
+
   const adapterAlreadyReady =
     existing &&
     existing.adapterVersion === release.adapter_version &&
-    existing.adapterSha256 === release.adapter_sha256 &&
-    (await fileExistsWithMinBytes(fs, adapterPath, 10_000));
+    existing.adapterSha256.trim().toLowerCase() === normalizedAdapterSha &&
+    (await fileExistsWithMinBytes(fs, adapterPath, 10_000)) &&
+    (await verifyGgufHeader(fs, adapterPath));
 
   if (!adapterAlreadyReady) {
     const mbLabel =
@@ -348,38 +581,49 @@ export async function ensureNativeModelSynced(
       progress: 0,
       message: `Downloading LoRA v${release.adapter_version}${mbLabel}… 0%`,
     });
-    await downloadWithProgress(fs, adapterUrl, adapterPath, (fraction) => {
-      onProgress?.({
-        stage: "downloading_adapter",
-        progress: fraction,
-        message: `Downloading LoRA v${release.adapter_version}${mbLabel}… ${Math.round(
-          fraction * 100
-        )}%`,
-      });
-    });
-
-    onProgress?.({
-      stage: "verifying",
-      message: `Verifying LoRA v${release.adapter_version} SHA-256…`,
-    });
-    await verifyAdapterFile(
+    await downloadWithProgress(
       fs,
+      adapterUrl,
       adapterPath,
-      release.adapter_sha256,
-      release.adapter_size_bytes
+      (fraction) => {
+        onProgress?.({
+          stage: "downloading_adapter",
+          progress: fraction,
+          message: `Downloading LoRA v${
+            release.adapter_version
+          }${mbLabel}… ${Math.round(fraction * 100)}%`,
+        });
+      },
+      async (tmpUri) => {
+        onProgress?.({
+          stage: "verifying",
+          message: `Verifying LoRA v${release.adapter_version} SHA-256…`,
+        });
+        await verifyModelFile(
+          fs,
+          tmpUri,
+          "LoRA adapter",
+          normalizedAdapterSha,
+          release.adapter_size_bytes,
+          true
+        );
+      }
     );
   }
 
   const manifest: CachedNativeModelManifest = {
     baseModelId: release.base_model_id || "HuggingFaceTB/SmolLM2-135M-Instruct",
     baseModelUrl: baseUrl,
+    baseModelSha256: releaseBaseSha,
+    baseModelFilename,
     baseModelPath,
     adapterVersion: release.adapter_version,
+    adapterFilename,
     adapterPath,
-    adapterSha256: release.adapter_sha256,
+    adapterSha256: (release.adapter_sha256 || "").trim(),
     adapterSizeBytes: release.adapter_size_bytes,
     evalScore: release.eval_score ?? 0,
-    systemPrompt: release.system_prompt || LANTERN_ROUTER_SYSTEM_PROMPT,
+    systemPrompt: resolveSafeSystemPrompt(release.system_prompt),
     updatedAt: new Date().toISOString(),
   };
 

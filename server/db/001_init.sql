@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.triage_telemetry (
     selected_card_id String,
     adapter_version UInt32,
     latency_ms UInt32,
-    created_at DateTime64(3, 'UTC')
+    created_at DateTime64(3, 'UTC'),
+    CONSTRAINT chk_query_sha256 CHECK match(query_sha256, '^[0-9a-f]{64}$')
 )
 ENGINE = MergeTree()
 ORDER BY (created_at, adapter_version);

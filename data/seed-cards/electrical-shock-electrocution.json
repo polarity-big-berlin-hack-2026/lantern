@@ -50,9 +50,14 @@
             "style": "danger"
           },
           {
-            "label": "Victim is already clear of all electricity",
+            "label": "Confirmed victim is clear & all power is OFF",
             "next_node_id": "check_victim_response",
             "style": "primary"
+          },
+          {
+            "label": "Power source unknown or unsure if still live",
+            "next_node_id": "high_voltage_standback",
+            "style": "danger"
           }
         ]
       },
@@ -69,11 +74,24 @@
             "style": "danger"
           },
           {
+            "label": "Power still live \u2014 stay back & wait for utility",
+            "next_node_id": "wait_for_utility_safe",
+            "style": "danger"
+          },
+          {
             "label": "Utility confirmed power is off \u2014 check victim",
             "next_node_id": "check_victim_response",
             "style": "primary"
           }
         ]
+      },
+      "wait_for_utility_safe": {
+        "id": "wait_for_utility_safe",
+        "type": "terminal",
+        "headline": "Hold Perimeter Until Utility Cuts Power",
+        "instruction": "Do NOT approach the victim or touch any conductive surface. Keep bystanders at least 10 m (35 ft) back and stay on 911 / 112 until utility crews confirm the line is dead.",
+        "call_emergency_prompt": true,
+        "options": []
       },
       "vehicle_fire_exit": {
         "id": "vehicle_fire_exit",

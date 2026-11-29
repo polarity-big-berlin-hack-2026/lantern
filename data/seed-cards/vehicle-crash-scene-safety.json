@@ -41,7 +41,7 @@
         "call_emergency_prompt": true,
         "options": [
           {
-            "label": "Scene is safe to approach",
+            "label": "Confirmed safe: no fire, fuel leak, wires, or traffic risk",
             "next_node_id": "stabilize_vehicles",
             "style": "primary"
           },
@@ -49,8 +49,21 @@
             "label": "Vehicle is on fire or heavy fuel leak",
             "next_node_id": "fire_extraction",
             "style": "danger"
+          },
+          {
+            "label": "Downed power line, unsafe traffic, or scene safety unsure",
+            "next_node_id": "stay_back_hazard",
+            "style": "danger"
           }
         ]
+      },
+      "stay_back_hazard": {
+        "id": "stay_back_hazard",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Do NOT approach the vehicle. Stay at least 10 m (35 ft) from downed wires and out of traffic lanes, keep bystanders behind a barrier, and report exact hazards to 911 / 112.",
+        "call_emergency_prompt": true,
+        "options": []
       },
       "fire_extraction": {
         "id": "fire_extraction",

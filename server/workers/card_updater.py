@@ -42,14 +42,14 @@ def apply_tavily_updates(
     store: Any,
     dry_run: bool = False,
 ) -> list[dict[str, Any]]:
-    """Attach newly discovered authoritative sources to matching cards and bump card version."""
+    """Attach newly discovered authoritative HTTPS sources to matching cards and bump versions."""
     _, current_cards = store.list_cards(since_version=0)
     updated: list[dict[str, Any]] = []
     now_iso = datetime.now(timezone.utc).isoformat()
 
     for finding in findings:
-        url = finding.get("url", "").strip()
-        if not url:
+        url = str(finding.get("url", "")).strip()
+        if not url or not url.startswith("https://"):
             continue
         card = match_finding_to_card(finding, current_cards)
         if card is None:
@@ -73,6 +73,11 @@ def apply_tavily_updates(
         _validate_card(new_card)
         if not dry_run:
             store.upsert_card(new_card)
+        # Keep in-batch card list fresh so multiple findings for the same card accumulate cleanly
+        for idx, existing in enumerate(current_cards):
+            if existing.get("card_id") == new_card["card_id"]:
+                current_cards[idx] = new_card
+                break
         updated.append(
             {
                 "card_id": new_card["card_id"],

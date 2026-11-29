@@ -24,9 +24,9 @@ FastAPI backend + continuous background update worker for **Lantern**. Supports 
    - `pipeline.py` — Runs all 4 stages on a loop (`python -m workers.pipeline --loop`) or on demand via `POST /api/pipeline/run`.
 
 3. **Security (Deny-by-Default, Zero Keys in Repo)**
-   - Admin endpoints (`POST /api/tavily/scan`, `POST /api/pipeline/run`, `GET /api/pipeline/runs`, `POST /api/models/publish`) strictly require `X-Admin-Key` matching `ADMIN_API_KEY` (no unauthenticated bypass).
-   - Client write endpoints (`POST /api/devices/register`, `POST /api/telemetry`) require `X-Client-Key` matching `CLIENT_API_KEY`, enforce payload size/batch limits, and cap in-memory buffers.
-   - Production deployments **must terminate TLS (HTTPS)** (e.g. Google Cloud Run) and set `BUNDLE_SIGNING_SECRET` so mobile clients verify `X-Lantern-Signature` before accepting emergency card or adapter updates.
+   - Admin endpoints (`DELETE /api/cards/{card_id}`, `POST /api/tavily/scan`, `POST /api/pipeline/run`, `GET /api/pipeline/runs`, `POST /api/models/publish`) strictly require `X-Admin-Key` matching `ADMIN_API_KEY` (minimum 16 chars; fail-closed `503` when unconfigured; no unauthenticated bypass).
+   - Client write endpoints (`POST /api/devices/register`, `POST /api/telemetry`) require `X-Client-Key` matching `CLIENT_API_KEY`, enforce request body size (`256 KiB`), JSON nesting depth (`16`), and batch/memory limits.
+   - Production container (`server/Dockerfile`) defaults `REQUIRE_HTTPS=true` (rejecting non-HTTPS API calls with `426 Upgrade Required`; `/health` exempted for probes), emits `Strict-Transport-Security` + CSP + security headers on every response (including `404`/`405`/`422`/`429`/`500`/`OPTIONS`), and signs `/api/sync`, `/api/cards`, `/api/models/latest`, and `/api/models/{version}/adapter` with `X-Lantern-Signature` (plus `X-Lantern-SHA256` on adapter binaries) when `BUNDLE_SIGNING_SECRET` is configured.
 
 ## Local Quickstart
 

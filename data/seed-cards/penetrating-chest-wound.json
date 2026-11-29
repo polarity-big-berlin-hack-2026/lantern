@@ -23,18 +23,47 @@
     "active bleeding"
   ],
   "do_not": [
+    "Do not approach the victim until any attacker, weapon, traffic, or active scene hazard is confirmed gone and safe.",
     "NEVER pull out, twist, or remove an impaled object\u2014it may be plugging a major blood vessel.",
     "Do not pack gauze deep into the chest or abdominal cavity.",
     "Do not tape all 4 sides of a makeshift airtight dressing over a chest wound\u2014trapped air can collapse the lung."
   ],
   "decision_tree": {
-    "root_node_id": "scene_and_call",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene & Threat Are Clear",
+        "instruction": "Call 911 / 112 now. Do NOT approach until any attacker, weapon, gunfire, traffic, or active hazard is completely gone and the scene is confirmed safe.",
+        "warning": "Never approach a victim while a violent threat or active hazard is still present.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Confirmed scene is safe & threat is gone",
+            "next_node_id": "scene_and_call",
+            "style": "primary"
+          },
+          {
+            "label": "Active threat/hazard present or scene safety unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Move to safety and do NOT enter the hazard zone. Stay on the line with 911 / 112 and report any active attacker, weapon, or scene hazard immediately.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "scene_and_call": {
         "id": "scene_and_call",
-        "type": "action",
-        "headline": "Confirm Safety & Call 911 / 112 Now",
-        "instruction": "Confirm the threat is gone, then call 911 / 112 on speakerphone and report a penetrating chest/torso wound. Keep them calm and still.",
+        "type": "question",
+        "headline": "Check Wound Type & Keep Victim Still",
+        "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and report a penetrating chest/torso wound. Keep them calm and still. Is an object stuck in the body?",
         "call_emergency_prompt": true,
         "options": [
           {

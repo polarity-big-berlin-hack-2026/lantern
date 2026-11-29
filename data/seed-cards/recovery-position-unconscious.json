@@ -52,16 +52,22 @@
       "check_spinal_risk": {
         "id": "check_spinal_risk",
         "type": "question",
-        "headline": "Check for Possible Spinal Injury",
-        "instruction": "Was there a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back?",
+        "headline": "Check for Possible Head, Neck, or Spinal Injury",
+        "instruction": "Was there a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back? If unsure, keep the spine still.",
+        "warning": "Never roll the person if any head, neck, or back/spinal injury is possible or if unsure, unless vomit or fluid threatens their airway.",
         "options": [
           {
-            "label": "No spinal injury suspected",
+            "label": "Confirmed NO head, neck, or back/spinal injury",
             "next_node_id": "position_limbs",
             "style": "primary"
           },
           {
-            "label": "Possible head, neck, or back injury",
+            "label": "Possible head, neck, or back/spinal injury",
+            "next_node_id": "spinal_airway_care",
+            "style": "danger"
+          },
+          {
+            "label": "Unsure / cannot rule out head, neck, or spine injury",
             "next_node_id": "spinal_airway_care",
             "style": "danger"
           }

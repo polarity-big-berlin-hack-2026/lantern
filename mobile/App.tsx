@@ -17,6 +17,7 @@ import {
   DEFAULT_LOCAL_PROFILE,
   LanternOfflineBackend,
   LocalLlamaHttpModelAdapter,
+  NoModelAdapter,
   type EmergencyPlanCard,
   type LocalUserProfile,
   type ModelRelease,
@@ -27,15 +28,21 @@ import {
   LlamaRnModelAdapter,
 } from "./src/engine/llamaRnAdapter";
 import {
+  clearCachedNativeModel,
   ensureNativeModelSynced,
   loadCachedNativeModelManifest,
   type NativeModelProgress,
 } from "./src/engine/nativeModelManager";
+import { isValidModelRelease } from "./src/engine/routerGrammar";
 import {
   initLanternSqlite,
   SqliteCardPersistence,
   SqliteKeyValueStorage,
 } from "./src/storage/sqliteAdapter";
+import {
+  createDefaultSttAdapter,
+  type SttCapabilities,
+} from "./src/speech/sttAdapter";
 import {
   createDefaultTtsAdapter,
   type TtsStatusUpdate,
@@ -53,6 +60,12 @@ type TabKey = "help" | "profile";
 type HelpView = "home" | "tree" | "browse";
 
 const BUNDLED_CARDS = seedCardsData as unknown as EmergencyPlanCard[];
+
+function formatShortModelLabel(modelId?: string): string {
+  const leaf = (modelId || "").split("/").pop()?.trim() || "";
+  if (!leaf) return "SmolLM2-135M";
+  return leaf.replace(/-Instruct$/i, "");
+}
 
 function LanternShell() {
   const [backend, setBackend] = useState<LanternOfflineBackend | null>(null);
@@ -75,6 +88,10 @@ function LanternShell() {
   const [modelTick, setModelTick] = useState(0);
   const [nativeModelProgress, setNativeModelProgress] =
     useState<NativeModelProgress | null>(null);
+  const [sttCapabilities, setSttCapabilities] =
+    useState<SttCapabilities | null>(null);
+  const [isDownloadingOfflineVoice, setIsDownloadingOfflineVoice] =
+    useState(false);
   const [isOffline, setIsOffline] = useState<boolean>(() => {
     if (
       Platform.OS === "web" &&
@@ -87,6 +104,43 @@ function LanternShell() {
   });
   const nativeAdapterRef = useRef<LlamaRnModelAdapter | null>(null);
   const nativeSyncInFlightRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  const stt = useMemo(() => createDefaultSttAdapter(), []);
+  const tts = useMemo(() => createDefaultTtsAdapter(), []);
+  const [ttsStatus, setTtsStatus] = useState<TtsStatusUpdate>({
+    stage: tts.isReady() ? "ready" : "idle",
+    label: tts.name,
+  });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    stt
+      .getCapabilities()
+      .then((caps) => {
+        if (mounted) setSttCapabilities(caps);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+      stt.dispose?.();
+    };
+  }, [stt]);
+
+  // Preload Gradium Phonon 31M offline voice engine in the background
+  useEffect(() => {
+    tts.warmup?.((status) => setTtsStatus(status));
+    return () => {
+      tts.dispose?.();
+    };
+  }, [tts]);
 
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
@@ -107,14 +161,18 @@ function LanternShell() {
       syncServerUrl: string
     ) => {
       if (Platform.OS !== "android" && Platform.OS !== "ios") return;
+      if (!isValidModelRelease(release, syncServerUrl)) return;
       if (nativeSyncInFlightRef.current) return;
 
-      // Skip if the requested adapter version is already loaded in native llama.rn
+      // Skip if the requested adapter version and digest are already loaded in native llama.rn
       const existing = nativeAdapterRef.current;
       if (
         existing &&
         existing.isReady() &&
-        existing.adapterVersion >= release.adapter_version
+        existing.adapterVersion >= release.adapter_version &&
+        (!release.adapter_sha256 ||
+          existing.adapterSha256.toLowerCase() ===
+            release.adapter_sha256.trim().toLowerCase())
       ) {
         return;
       }
@@ -146,13 +204,14 @@ function LanternShell() {
           nativeAdapterRef.current ?? new LlamaRnModelAdapter();
         nativeAdapterRef.current = adapter;
 
-        const shortBase =
-          manifest.baseModelId.split("/").pop() || "SmolLM2-135M";
+        const shortBase = formatShortModelLabel(manifest.baseModelId);
         const loadRes = await adapter.load({
           baseModelPath: manifest.baseModelPath,
           adapterPath: manifest.adapterPath,
           adapterVersion: manifest.adapterVersion,
+          adapterSha256: manifest.adapterSha256,
           systemPrompt: manifest.systemPrompt,
+          cardIds: instance.cards.listCards().map((c) => c.card_id),
           name: `${shortBase} · On-Device`,
         });
 
@@ -243,13 +302,14 @@ function LanternShell() {
             });
             const adapter = new LlamaRnModelAdapter();
             nativeAdapterRef.current = adapter;
-            const shortBase =
-              cached.baseModelId.split("/").pop() || "SmolLM2-135M";
+            const shortBase = formatShortModelLabel(cached.baseModelId);
             const loadRes = await adapter.load({
               baseModelPath: cached.baseModelPath,
               adapterPath: cached.adapterPath,
               adapterVersion: cached.adapterVersion,
+              adapterSha256: cached.adapterSha256,
               systemPrompt: cached.systemPrompt,
+              cardIds: instance.cards.listCards().map((c) => c.card_id),
               name: `${shortBase} · On-Device`,
             });
             if (mounted && loadRes.ok) {
@@ -259,7 +319,22 @@ function LanternShell() {
                 stage: "ready",
                 message: `On-device AI ready · LoRA v${cached.adapterVersion} (Airplane-Mode ready)`,
               });
+            } else if (mounted) {
+              setNativeModelProgress({
+                stage: loadRes.unavailableNativeBinary
+                  ? "unavailable"
+                  : "error",
+                message:
+                  loadRes.error ||
+                  "Cached offline AI failed to load — tap Retry or Remove cached AI.",
+              });
             }
+          } else if (mounted) {
+            setNativeModelProgress({
+              stage: "idle",
+              message:
+                "Tap Download offline AI while online (~112 MB, Airplane-Mode ready).",
+            });
           }
         } else {
           setNativeModelProgress({
@@ -287,6 +362,9 @@ function LanternShell() {
             setSyncStatusMessage(result.message);
             if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
               setCatalogTick((t) => t + 1);
+              nativeAdapterRef.current?.setAllowedCardIds(
+                instance.cards.listCards().map((c) => c.card_id)
+              );
             }
             if (
               result.ok &&
@@ -317,7 +395,51 @@ function LanternShell() {
   const canGoBack =
     callModalVisible || tab === "profile" || helpView !== "home";
 
+  const openEmergencyModal = useCallback(() => {
+    stt.abort();
+    setCallModalVisible(true);
+  }, [stt]);
+
+  const handleSwitchTab = useCallback(
+    (nextTab: TabKey) => {
+      if (nextTab === tab) return;
+      stt.abort();
+      setTab(nextTab);
+    },
+    [stt, tab]
+  );
+
+  const handleBeforeStartVoice = useCallback(() => {
+    tts.stop();
+  }, [tts]);
+
+  const handleDownloadOfflineVoice = useCallback(async () => {
+    if (isDownloadingOfflineVoice || !stt.prepareOfflineModel) return;
+    setIsDownloadingOfflineVoice(true);
+    try {
+      await stt.prepareOfflineModel("en-US");
+      const refreshed = await stt.getCapabilities();
+      if (mountedRef.current) {
+        setSttCapabilities(refreshed);
+      }
+    } catch {
+      try {
+        const refreshed = await stt.getCapabilities();
+        if (mountedRef.current) {
+          setSttCapabilities(refreshed);
+        }
+      } catch {
+        // Ignore capability probe error
+      }
+    } finally {
+      if (mountedRef.current) {
+        setIsDownloadingOfflineVoice(false);
+      }
+    }
+  }, [isDownloadingOfflineVoice, stt]);
+
   const handleHardwareBack = useCallback(() => {
+    stt.abort();
     if (callModalVisible) {
       setCallModalVisible(false);
       return true;
@@ -333,7 +455,7 @@ function LanternShell() {
       return true;
     }
     return false;
-  }, [callModalVisible, tab, helpView]);
+  }, [stt, callModalVisible, tab, helpView]);
 
   // Android hardware back button handling
   useEffect(() => {
@@ -346,19 +468,6 @@ function LanternShell() {
   }, [handleHardwareBack]);
 
   const theme = useMemo(() => getTheme(profile.theme), [profile.theme]);
-  const tts = useMemo(() => createDefaultTtsAdapter(), []);
-  const [ttsStatus, setTtsStatus] = useState<TtsStatusUpdate>({
-    stage: tts.isReady() ? "ready" : "idle",
-    label: tts.name,
-  });
-
-  // Preload Gradium Phonon 31M offline voice engine in the background
-  useEffect(() => {
-    tts.warmup?.((status) => setTtsStatus(status));
-    return () => {
-      tts.dispose?.();
-    };
-  }, [tts]);
 
   const handleUpdateProfile = async (patch: Partial<LocalUserProfile>) => {
     setProfile((prev) => ({ ...prev, ...patch }));
@@ -394,7 +503,7 @@ function LanternShell() {
         setPendingTelemetry(backend.profile.getPendingTelemetry().length);
       } else {
         setLastRouteSummary(`fallback · ${res.latencyMs}ms`);
-        setFallbackQuery(text);
+        setFallbackQuery("");
         setHelpView("browse");
       }
     } finally {
@@ -403,6 +512,7 @@ function LanternShell() {
   };
 
   const handleOpenCard = (card: EmergencyPlanCard) => {
+    stt.abort();
     setMatchedCards([card]);
     setActiveCard(card);
     setActiveQuery("");
@@ -427,6 +537,9 @@ function LanternShell() {
       setSyncStatusMessage(result.message);
       if (result.cardsUpdated > 0 || result.cardsDeleted > 0) {
         setCatalogTick((t) => t + 1);
+        nativeAdapterRef.current?.setAllowedCardIds(
+          backend.cards.listCards().map((c) => c.card_id)
+        );
       }
       if (
         result.ok &&
@@ -445,6 +558,28 @@ function LanternShell() {
     }
   };
 
+  const handleClearNativeModel = useCallback(async () => {
+    if (!backend || nativeSyncInFlightRef.current) return;
+    try {
+      await nativeAdapterRef.current?.release();
+    } catch {
+      // Ignore native release errors during cleanup
+    }
+    nativeAdapterRef.current = null;
+    try {
+      await clearCachedNativeModel();
+    } catch {
+      // Ignore filesystem cleanup errors
+    }
+    backend.setModelAdapter(new NoModelAdapter());
+    setModelTick((t) => t + 1);
+    setNativeModelProgress({
+      stage: "idle",
+      message:
+        "Cached offline AI removed — tap Download offline AI while online to reinstall.",
+    });
+  }, [backend]);
+
   // Recomputed whenever the local Knowledge Pack updates via sync (called before early return)
   const quickCards = useMemo(
     () => (backend ? backend.getQuickSituations(4) : []),
@@ -459,10 +594,11 @@ function LanternShell() {
     if (!backend) return "Offline search";
     const adapter = backend.getModelAdapter();
     if (adapter.isReady()) {
-      return `${adapter.name} (v${adapter.adapterVersion})`;
+      const shortName = adapter.name.replace(/-Instruct\b/gi, "");
+      return `${shortName} (v${adapter.adapterVersion})`;
     }
-    if (profile.backendModelId) {
-      return `Offline search · ${profile.backendModelId.split("/").pop()} v${profile.backendAdapterVersion} available`;
+    if (profile.backendModelId && profile.backendAdapterVersion > 0) {
+      return `Offline search · LoRA v${profile.backendAdapterVersion} available`;
     }
     return "Offline search";
   }, [backend, modelTick, profile.backendModelId, profile.backendAdapterVersion]);
@@ -498,7 +634,7 @@ function LanternShell() {
           theme={theme}
           emergencyNumber={profile.emergencyNumber}
           onChangeTheme={handleChangeTheme}
-          onPressEmergency={() => setCallModalVisible(true)}
+          onPressEmergency={openEmergencyModal}
         />
 
         {/* Main Content Area */}
@@ -516,6 +652,16 @@ function LanternShell() {
               routerName={routerDisplayName}
               nativeModelProgress={nativeModelProgress}
               voiceEngineName={ttsStatus.label}
+              voiceInputLabel={sttCapabilities?.label ?? "Checking…"}
+              canDownloadOfflineVoice={Boolean(
+                sttCapabilities?.onDeviceSupported &&
+                  !sttCapabilities?.offlineModelInstalled &&
+                  stt.prepareOfflineModel
+              )}
+              isDownloadingOfflineVoice={isDownloadingOfflineVoice}
+              onDownloadOfflineVoice={handleDownloadOfflineVoice}
+              onRetryModelSync={handleSyncNow}
+              onClearNativeModel={handleClearNativeModel}
               lastRouteSummary={lastRouteSummary}
               isSyncing={isSyncing}
               syncStatusMessage={syncStatusMessage}
@@ -538,7 +684,7 @@ function LanternShell() {
                 setActiveQuery("");
                 setHelpView("home");
               }}
-              onPressEmergency={() => setCallModalVisible(true)}
+              onPressEmergency={openEmergencyModal}
               onSwitchCard={(c) => setActiveCard(c)}
             />
           ) : helpView === "browse" ? (
@@ -552,7 +698,7 @@ function LanternShell() {
                 setHelpView("home");
               }}
               onSelectCard={handleOpenCard}
-              onPressEmergency={() => setCallModalVisible(true)}
+              onPressEmergency={openEmergencyModal}
             />
           ) : (
             <HelpHomeScreen
@@ -566,6 +712,9 @@ function LanternShell() {
                 setFallbackQuery("");
                 setHelpView("browse");
               }}
+              stt={stt}
+              sttCapabilities={sttCapabilities}
+              onBeforeStartVoice={handleBeforeStartVoice}
             />
           )}
         </View>
@@ -578,7 +727,7 @@ function LanternShell() {
           ]}
         >
           <Pressable
-            onPress={() => setTab("help")}
+            onPress={() => handleSwitchTab("help")}
             style={styles.tabItem}
           >
             <Ionicons
@@ -597,7 +746,7 @@ function LanternShell() {
           </Pressable>
 
           <Pressable
-            onPress={() => setTab("profile")}
+            onPress={() => handleSwitchTab("profile")}
             style={styles.tabItem}
           >
             <Ionicons

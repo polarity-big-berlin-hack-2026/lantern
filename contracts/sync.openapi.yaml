@@ -24,13 +24,17 @@ paths:
     get:
       summary: Incremental sync for cards and fine-tuned LoRA adapter metadata
       description: >
-        Phone sends its currently cached cards_version and adapter_version.
-        Server returns only cards newer than cards_version plus the latest
-        LoRA adapter release if newer than adapter_version.
+        Phone sends its last acknowledged repository-wide monotonic sync_revision
+        cursor (`cards_version`) and `adapter_version`. Server returns every card
+        updated or soft-deleted after that global sync_revision (so independent
+        per-card version updates are never omitted), plus the latest LoRA adapter
+        release if newer than `adapter_version`. Responses are signed with
+        HMAC-SHA256 (`X-Lantern-Signature`) when `BUNDLE_SIGNING_SECRET` is set.
       parameters:
         - name: cards_version
           in: query
           required: false
+          description: Last acknowledged repository-wide monotonic sync_revision cursor.
           schema: { type: integer, default: 0, minimum: 0 }
         - name: adapter_version
           in: query
@@ -39,6 +43,10 @@ paths:
       responses:
         "200":
           description: Delta sync payload
+          headers:
+            X-Lantern-Signature:
+              description: Optional `sha256=<hex>` HMAC-SHA256 over the raw response body.
+              schema: { type: string }
           content:
             application/json:
               schema:
@@ -46,23 +54,27 @@ paths:
 
   /api/cards:
     get:
-      summary: List latest versions of all emergency cards
+      summary: List latest versions of all active emergency cards
       responses:
         "200":
-          description: Full catalog of active emergency cards
+          description: Full catalog of active (non-deleted) emergency cards
+          headers:
+            X-Lantern-Signature:
+              description: Optional `sha256=<hex>` HMAC-SHA256 over the raw response body.
+              schema: { type: string }
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  latest_version: { type: integer }
+                  latest_version: { type: integer, description: Latest global monotonic sync_revision }
                   cards:
                     type: array
                     items: { type: object }
 
   /api/cards/{card_id}:
     get:
-      summary: Fetch a single card by canonical card_id
+      summary: Fetch a single active card by canonical card_id
       parameters:
         - name: card_id
           in: path
@@ -71,8 +83,41 @@ paths:
       responses:
         "200":
           description: Card JSON matching contracts/card.schema.json
+          headers:
+            X-Lantern-Signature:
+              description: Optional `sha256=<hex>` HMAC-SHA256 over the raw response body.
+              schema: { type: string }
         "404":
-          description: Card not found
+          description: Card not found or soft-deleted
+    delete:
+      summary: Soft-delete a card and emit a sync tombstone (Admin)
+      description: >
+        Marks the card as `is_deleted = true` and advances the global monotonic
+        `sync_revision` so phones receive `card_id` in `deleted_card_ids` on their
+        next `/api/sync` call.
+      security:
+        - AdminApiKey: []
+      parameters:
+        - name: card_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Card soft-deleted and tombstone recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [card_id, deleted, sync_revision]
+                properties:
+                  card_id: { type: string }
+                  deleted: { type: boolean }
+                  sync_revision: { type: integer }
+        "401":
+          description: Missing or invalid X-Admin-Key
+        "404":
+          description: Card not found or already deleted
 
   /api/models/latest:
     get:
@@ -80,6 +125,10 @@ paths:
       responses:
         "200":
           description: Active model release metadata
+          headers:
+            X-Lantern-Signature:
+              description: Optional `sha256=<hex>` HMAC-SHA256 over the raw response body.
+              schema: { type: string }
           content:
             application/json:
               schema:
@@ -96,6 +145,13 @@ paths:
       responses:
         "200":
           description: Binary GGUF LoRA adapter file
+          headers:
+            X-Lantern-SHA256:
+              description: Lowercase 64-hex SHA-256 digest of the adapter bytes.
+              schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+            X-Lantern-Signature:
+              description: Optional `sha256=<hex>` HMAC-SHA256 over the adapter bytes.
+              schema: { type: string }
           content:
             application/octet-stream:
               schema:
@@ -209,16 +265,17 @@ paths:
                   maxItems: 100
                   items:
                     type: object
+                    additionalProperties: false
                     required: [query_sha256, predicted_card_ids, selected_card_id, adapter_version, created_at]
                     properties:
                       query_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
                       predicted_card_ids:
                         type: array
                         maxItems: 5
-                        items: { type: string }
-                      selected_card_id: { type: string }
-                      adapter_version: { type: integer }
-                      latency_ms: { type: integer }
+                        items: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 80 }
+                      selected_card_id: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 80 }
+                      adapter_version: { type: integer, minimum: 0 }
+                      latency_ms: { type: integer, minimum: 0, maximum: 600000 }
                       created_at: { type: string, format: date-time }
       responses:
         "202":

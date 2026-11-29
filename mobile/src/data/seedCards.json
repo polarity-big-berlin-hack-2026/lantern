@@ -1207,18 +1207,46 @@
       "blister"
     ],
     "do_not": [
+      "Do not enter an active fire, explosion risk, or live electrical hazard to reach a burn victim.",
       "NEVER apply ice, ice water, butter, oil, toothpaste, or creams onto a fresh burn.",
       "Do not peel off clothing, melted fabric, or skin that is stuck to the burn.",
       "Do not pop burn blisters—intact skin protects against serious infection."
     ],
     "decision_tree": {
-      "root_node_id": "stop_burning",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene Safety Before Approaching",
+          "instruction": "Check for active structural fire, explosion risk, gas leak, or live electrical sources before approaching the victim.",
+          "warning": "Do not enter an active fire or touch live electrical sources to rescue someone.",
+          "options": [
+            {
+              "label": "Confirmed scene is safe & fire/power hazard clear",
+              "next_node_id": "stop_burning",
+              "style": "primary"
+            },
+            {
+              "label": "Active fire, live power, or scene safety unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Evacuate Clear & Call Emergency Services",
+          "instruction": "Move to a safe distance, keep bystanders back, and call 911 / 112 immediately. Report active fire, smoke, gas, or electrical hazards so fire crews respond.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "stop_burning": {
           "id": "stop_burning",
           "type": "action",
           "headline": "Stop the Burning & Remove Loose Items",
-          "instruction": "Remove from heat (stop-drop-roll or smother flames). Quickly remove rings, watches, and loose clothing before swelling — never pull stuck fabric.",
+          "instruction": "Once the scene is confirmed safe, remove from heat (stop-drop-roll or smother flames). Quickly remove rings, watches, and loose clothing before swelling — never pull stuck fabric.",
           "options": [
             {
               "label": "Check burn size & airway risk",
@@ -1495,7 +1523,8 @@
           "id": "protect_yourself_check_type",
           "type": "question",
           "headline": "Protect Yourself & Identify Chemical Form",
-          "instruction": "Wear gloves or a barrier. Call 911 / 112 if burn is >7 cm (3 in), on face/eyes/hands/feet/groin, or affects breathing. What type of exposure?",
+          "instruction": "Confirm the area is safe from toxic fumes/spills and put on gloves or a barrier before touching the person. Call 911 / 112 if burn is >7 cm (3 in), on face/eyes/hands/feet/groin, or affects breathing. What type of exposure?",
+          "warning": "Never touch the chemical with bare hands or enter toxic vapor clouds without protective gear.",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -1512,8 +1541,21 @@
               "label": "Chemical splashed into EYES",
               "next_node_id": "eye_flush_urgent",
               "style": "danger"
+            },
+            {
+              "label": "Active toxic fumes/spill or unsafe to approach",
+              "next_node_id": "stay_back_hazmat",
+              "style": "danger"
             }
           ]
+        },
+        "stay_back_hazmat": {
+          "id": "stay_back_hazmat",
+          "type": "terminal",
+          "headline": "Evacuate Upwind & Call Hazmat / 911",
+          "instruction": "Do NOT enter toxic fumes or touch spilled unknown chemicals without protective gear. Move upwind to fresh air, keep bystanders away, and call 911 / 112 with the chemical name or placard.",
+          "call_emergency_prompt": true,
+          "options": []
         },
         "brush_dry_chemical": {
           "id": "brush_dry_chemical",
@@ -1956,12 +1998,12 @@
           "warning": "If downed power lines or active fire are present, do not approach.",
           "options": [
             {
-              "label": "Scene is safe",
+              "label": "Confirmed scene is safe & hazards clear",
               "next_node_id": "check_response",
               "style": "primary"
             },
             {
-              "label": "Scene is unsafe",
+              "label": "Active hazard present or scene safety unsure",
               "next_node_id": "stay_back_call",
               "style": "danger"
             }
@@ -2128,13 +2170,40 @@
       "Do not touch the child while an AED is analyzing or delivering a shock."
     ],
     "decision_tree": {
-      "root_node_id": "check_age_response",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene Safety First",
+          "instruction": "Check for traffic, fire, downed wires, water hazards, or violence before approaching. Approach only when the scene is confirmed safe.",
+          "warning": "If downed power lines, active fire, or immediate hazards are present, do not approach.",
+          "options": [
+            {
+              "label": "Confirmed scene is safe & hazards clear",
+              "next_node_id": "check_age_response",
+              "style": "primary"
+            },
+            {
+              "label": "Active hazard present or scene safety unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Safe & Call Emergency Services",
+          "instruction": "Move to a safe distance and call 911 / 112 now. Report the exact hazard so rescuers bring proper gear.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "check_age_response": {
           "id": "check_age_response",
           "type": "question",
           "headline": "Check Response & Breathing",
-          "instruction": "Check scene safety, then tap the foot (infant) or shoulder (child) and shout. Watch the chest 5–10 sec—occasional gasping is NOT normal breathing.",
+          "instruction": "Once the scene is confirmed safe, tap the foot (infant) or shoulder (child) and shout. Watch the chest 5–10 sec—occasional gasping is NOT normal breathing.",
           "warning": "If you are alone with no phone, give 2 minutes of CPR before leaving to call 911 / 112.",
           "options": [
             {
@@ -2302,17 +2371,31 @@
       "nodes": {
         "scene_safety_call": {
           "id": "scene_safety_call",
-          "type": "action",
-          "headline": "Secure Scene & Call 911 / 112 Now",
-          "instruction": "Check for debris, traffic, fuel leaks, or machinery; shut off power/ignition if safe. Call 911 / 112 for technical rescue and report the EXACT time pinned.",
+          "type": "question",
+          "headline": "Confirm Scene Safety & Call 911 / 112",
+          "instruction": "Call 911 / 112 for technical rescue and report the EXACT time pinned. Before approaching, confirm unstable debris, traffic, fuel leaks, fire, and machinery power are isolated and safe.",
+          "warning": "Never crawl under unstable debris, vehicles, or live machinery without power shutoff and stabilization.",
           "call_emergency_prompt": true,
           "options": [
             {
-              "label": "Scene safe & EMS notified",
+              "label": "Confirmed scene is safe & hazards isolated",
               "next_node_id": "check_duration",
               "style": "primary"
+            },
+            {
+              "label": "Active hazard (collapse/fire/live power) or unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
             }
           ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Technical Rescue",
+          "instruction": "Do NOT enter an unstable collapse, fire, or live-machinery zone. Keep bystanders back, stay on 911 / 112, and report the exact entrapment hazard and time pinned.",
+          "call_emergency_prompt": true,
+          "options": []
         },
         "check_duration": {
           "id": "check_duration",
@@ -2600,7 +2683,8 @@
           "id": "victim_location",
           "type": "question",
           "headline": "Call 911 / 112 — Is the Person Still in Water?",
-          "instruction": "Shout for help—have someone call 911 / 112 and grab an AED now. Is the victim still in the water or safely out?",
+          "instruction": "Shout for help—have someone call 911 / 112 and grab an AED now. Do NOT jump into deep or moving water. Is the victim still in the water or safely out?",
+          "warning": "Never jump into deep, cold, or moving water without rescue training and flotation.",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -2617,7 +2701,7 @@
         },
         "reach_throw_row": {
           "id": "reach_throw_row",
-          "type": "action",
+          "type": "question",
           "headline": "Reach or Throw — Don't Go",
           "instruction": "Stay low and REACH with a pole, paddle, or towel, or THROW anything buoyant (ring, cooler, rope). Enter water ONLY if trained with flotation held between you and them.",
           "warning": "Never swim directly up to a struggling person without flotation between you.",
@@ -2626,8 +2710,21 @@
               "label": "Victim is safely out of the water",
               "next_node_id": "check_breathing",
               "style": "primary"
+            },
+            {
+              "label": "Too far or swift/unsafe water — stay on shore",
+              "next_node_id": "stay_on_shore_rescue",
+              "style": "danger"
             }
           ]
+        },
+        "stay_on_shore_rescue": {
+          "id": "stay_on_shore_rescue",
+          "type": "terminal",
+          "headline": "Stay on Shore & Guide Water Rescue",
+          "instruction": "Do NOT enter dangerous water. Keep your eyes fixed on the victim's exact location, throw any buoyant item if within range, and direct 911 / water rescue crews straight to the spot.",
+          "call_emergency_prompt": true,
+          "options": []
         },
         "check_breathing": {
           "id": "check_breathing",
@@ -2666,7 +2763,7 @@
           "id": "recovery_and_warm",
           "type": "terminal",
           "headline": "Recovery Position & Prevent Hypothermia",
-          "instruction": "Roll onto their side so fluids drain, remove wet clothes if possible, and wrap in dry blankets. Watch breathing closely—start rescue breaths and CPR if it stops.",
+          "instruction": "Roll onto their side so fluids drain (protecting head and neck inline if a diving injury is possible), remove wet clothes if possible, and wrap in dry blankets. Watch breathing closely—start rescue breaths and CPR if it stops.",
           "call_emergency_prompt": true,
           "options": []
         },
@@ -2911,9 +3008,14 @@
               "style": "danger"
             },
             {
-              "label": "Victim is already clear of all electricity",
+              "label": "Confirmed victim is clear & all power is OFF",
               "next_node_id": "check_victim_response",
               "style": "primary"
+            },
+            {
+              "label": "Power source unknown or unsure if still live",
+              "next_node_id": "high_voltage_standback",
+              "style": "danger"
             }
           ]
         },
@@ -2930,11 +3032,24 @@
               "style": "danger"
             },
             {
+              "label": "Power still live — stay back & wait for utility",
+              "next_node_id": "wait_for_utility_safe",
+              "style": "danger"
+            },
+            {
               "label": "Utility confirmed power is off — check victim",
               "next_node_id": "check_victim_response",
               "style": "primary"
             }
           ]
+        },
+        "wait_for_utility_safe": {
+          "id": "wait_for_utility_safe",
+          "type": "terminal",
+          "headline": "Hold Perimeter Until Utility Cuts Power",
+          "instruction": "Do NOT approach the victim or touch any conductive surface. Keep bystanders at least 10 m (35 ft) back and stay on 911 / 112 until utility crews confirm the line is dead.",
+          "call_emergency_prompt": true,
+          "options": []
         },
         "vehicle_fire_exit": {
           "id": "vehicle_fire_exit",
@@ -3339,6 +3454,7 @@
     ],
     "do_not": [
       "Do not pull the person upright or let them stand up right away — standing too soon can trigger another faint.",
+      "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
       "Do not splash cold water on their face, slap them, or use smelling salts.",
       "Do not give food or water until they are completely awake and alert."
     ],
@@ -3367,7 +3483,59 @@
           "id": "lay_flat_check_injury",
           "type": "action",
           "headline": "Keep Lying Flat & Check for Fall Injuries",
-          "instruction": "Keep them flat at least 10 min and raise legs 30 cm (12 in) if no head, neck, or leg injury. Loosen tight clothes, get fresh air, and check for fall injuries.",
+          "instruction": "Keep them flat on their back, loosen tight neck/waist clothes, get fresh air, and check carefully for fall injuries before deciding whether to elevate legs.",
+          "options": [
+            {
+              "label": "Check safety before elevating legs",
+              "next_node_id": "check_elevation_safety",
+              "style": "primary"
+            }
+          ]
+        },
+        "check_elevation_safety": {
+          "id": "check_elevation_safety",
+          "type": "question",
+          "headline": "Check Injuries & Breathing Before Raising Legs",
+          "instruction": "Confirm NO suspected head, neck, back/spinal, pelvic/hip, or leg injury from the fall AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
+          "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is labored.",
+          "options": [
+            {
+              "label": "No head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
+              "next_node_id": "elevate_legs_syncope",
+              "style": "primary"
+            },
+            {
+              "label": "Suspected head/neck/spine/pelvic/hip/leg injury or breathing issue",
+              "next_node_id": "keep_flat_syncope",
+              "style": "danger"
+            },
+            {
+              "label": "Unsure / cannot rule out fall injury",
+              "next_node_id": "keep_flat_syncope",
+              "style": "danger"
+            }
+          ]
+        },
+        "elevate_legs_syncope": {
+          "id": "elevate_legs_syncope",
+          "type": "action",
+          "headline": "Keep Flat & Elevate Legs Slightly (10 Min)",
+          "instruction": "Only after confirming no head, neck, back/spinal, pelvic/hip, or leg injury and comfortable breathing: raise legs ~30 cm (12 in) while resting flat for at least 10 minutes.",
+          "warning": "Lower legs immediately if pain, breathing difficulty, or any injury sign appears.",
+          "timer_seconds": 600,
+          "options": [
+            {
+              "label": "Check for emergency red flags",
+              "next_node_id": "check_red_flags_syncope",
+              "style": "primary"
+            }
+          ]
+        },
+        "keep_flat_syncope": {
+          "id": "keep_flat_syncope",
+          "type": "action",
+          "headline": "Keep Still & Flat (Do NOT Raise Legs)",
+          "instruction": "Do NOT raise legs. Keep them flat and still for at least 10 minutes (protecting head and neck if fall injury is possible) while screening for emergency red flags.",
           "timer_seconds": 600,
           "options": [
             {
@@ -3384,7 +3552,7 @@
           "instruction": "Check for: chest pain, breathing trouble, irregular heartbeat, exercise faint, head impact, pregnancy, diabetes, first faint over age 50, or repeated faints.",
           "options": [
             {
-              "label": "Yes — one or more red flags present",
+              "label": "Yes or unsure — one or more red flags possible",
               "next_node_id": "call_ems_syncope",
               "style": "danger"
             },
@@ -3638,14 +3806,15 @@
           "type": "question",
           "headline": "Check for Emergency Fracture Signs",
           "instruction": "Check for: bone through skin, suspected pelvis/hip/thigh/back fracture, heavy bleeding, pale/blue/cold fingers or toes below injury, or shock.",
+          "warning": "Never move or splint a suspected spine, pelvis, hip, thigh, or open fracture; if unsure, call 911 / 112.",
           "options": [
             {
-              "label": "YES — severe sign present",
+              "label": "YES or unsure — severe sign may be present",
               "next_node_id": "call_ems_severe",
               "style": "danger"
             },
             {
-              "label": "NO — isolated limb, warm skin",
+              "label": "NO open bone, spine/pelvis/hip/thigh, bleeding, shock, or cold limb",
               "next_node_id": "immobilize_limb",
               "style": "primary"
             }
@@ -4391,9 +4560,10 @@
           "type": "question",
           "headline": "Check Aspirin or Prescribed Nitroglycerin",
           "instruction": "Ask dispatcher or person: Safe to chew aspirin (adult, awake, no allergy, no ulcer/bleeding)? Or do they carry their own prescribed nitroglycerin?",
+          "warning": "Never give aspirin if allergic, under 18, actively bleeding, stomach ulcer, or unsure.",
           "options": [
             {
-              "label": "Safe to give adult aspirin",
+              "label": "Adult, awake, NO allergy/bleeding/ulcer — give aspirin",
               "next_node_id": "give_aspirin",
               "style": "primary"
             },
@@ -5348,18 +5518,47 @@
       "active bleeding"
     ],
     "do_not": [
+      "Do not approach the victim until any attacker, weapon, traffic, or active scene hazard is confirmed gone and safe.",
       "NEVER pull out, twist, or remove an impaled object—it may be plugging a major blood vessel.",
       "Do not pack gauze deep into the chest or abdominal cavity.",
       "Do not tape all 4 sides of a makeshift airtight dressing over a chest wound—trapped air can collapse the lung."
     ],
     "decision_tree": {
-      "root_node_id": "scene_and_call",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene & Threat Are Clear",
+          "instruction": "Call 911 / 112 now. Do NOT approach until any attacker, weapon, gunfire, traffic, or active hazard is completely gone and the scene is confirmed safe.",
+          "warning": "Never approach a victim while a violent threat or active hazard is still present.",
+          "call_emergency_prompt": true,
+          "options": [
+            {
+              "label": "Confirmed scene is safe & threat is gone",
+              "next_node_id": "scene_and_call",
+              "style": "primary"
+            },
+            {
+              "label": "Active threat/hazard present or scene safety unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Emergency Responders",
+          "instruction": "Move to safety and do NOT enter the hazard zone. Stay on the line with 911 / 112 and report any active attacker, weapon, or scene hazard immediately.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "scene_and_call": {
           "id": "scene_and_call",
-          "type": "action",
-          "headline": "Confirm Safety & Call 911 / 112 Now",
-          "instruction": "Confirm the threat is gone, then call 911 / 112 on speakerphone and report a penetrating chest/torso wound. Keep them calm and still.",
+          "type": "question",
+          "headline": "Check Wound Type & Keep Victim Still",
+          "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and report a penetrating chest/torso wound. Keep them calm and still. Is an object stuck in the body?",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -5651,16 +5850,22 @@
         "check_spinal_risk": {
           "id": "check_spinal_risk",
           "type": "question",
-          "headline": "Check for Possible Spinal Injury",
-          "instruction": "Was there a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back?",
+          "headline": "Check for Possible Head, Neck, or Spinal Injury",
+          "instruction": "Was there a major fall, vehicle crash, diving accident, or direct blow to the head, neck, or back? If unsure, keep the spine still.",
+          "warning": "Never roll the person if any head, neck, or back/spinal injury is possible or if unsure, unless vomit or fluid threatens their airway.",
           "options": [
             {
-              "label": "No spinal injury suspected",
+              "label": "Confirmed NO head, neck, or back/spinal injury",
               "next_node_id": "position_limbs",
               "style": "primary"
             },
             {
-              "label": "Possible head, neck, or back injury",
+              "label": "Possible head, neck, or back/spinal injury",
+              "next_node_id": "spinal_airway_care",
+              "style": "danger"
+            },
+            {
+              "label": "Unsure / cannot rule out head, neck, or spine injury",
               "next_node_id": "spinal_airway_care",
               "style": "danger"
             }
@@ -5903,18 +6108,47 @@
       "spurting blood"
     ],
     "do_not": [
+      "Do not approach the victim until traffic, violence, machinery, broken glass, or electrical hazards are safe.",
       "Do not remove an impaled object — pack around it instead.",
       "Do not loosen a properly placed tourniquet once applied.",
       "Do not use thin string or wire as a tourniquet."
     ],
     "decision_tree": {
-      "root_node_id": "locate_bleeding",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene Safety & Call 911 / 112",
+          "instruction": "Call 911 / 112 now. Before approaching or touching the victim, confirm traffic, violence, machinery, broken glass, fire, or live wires are clear and safe.",
+          "warning": "Do not enter an unsafe scene (active attacker, live traffic, machinery, or downed wires) to give aid.",
+          "call_emergency_prompt": true,
+          "options": [
+            {
+              "label": "Confirmed scene is safe & hazards clear",
+              "next_node_id": "locate_bleeding",
+              "style": "primary"
+            },
+            {
+              "label": "Active hazard present or scene safety unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Emergency Responders",
+          "instruction": "Do NOT enter the hazard zone. Keep bystanders back, stay on the line with 911 / 112, and report the exact hazard and location so responders bring proper gear.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "locate_bleeding": {
           "id": "locate_bleeding",
           "type": "question",
           "headline": "Expose Wound & Check Severity",
-          "instruction": "Call 911 / 112 and expose the wound. Is blood spurting, pooling fast, soaking clothes, or from an amputated limb?",
+          "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and expose the wound. Is blood spurting, pooling fast, soaking clothes, or from an amputated limb?",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -6162,24 +6396,53 @@
       "bleeding"
     ],
     "do_not": [
+      "Do not approach a trauma victim until traffic, machinery, fire, wires, and scene hazards are safe.",
       "Do not give the person anything to eat or drink, even if they ask for water.",
       "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
       "Do not use hot water bottles or direct heat sources that pull blood away from vital organs.",
       "Do not leave the person alone — circulatory shock can deteriorate rapidly into cardiac arrest."
     ],
     "decision_tree": {
-      "root_node_id": "call_and_treat_cause",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene Safety & Call 911 / 112",
+          "instruction": "Call 911 / 112 immediately. Before approaching the person, check for traffic, fire, downed wires, machinery, or violence — approach only when hazards are clear.",
+          "warning": "Do not enter active traffic, fire, live electrical zones, or violence to reach a victim.",
+          "call_emergency_prompt": true,
+          "options": [
+            {
+              "label": "Confirmed scene is safe & hazards clear",
+              "next_node_id": "call_and_treat_cause",
+              "style": "primary"
+            },
+            {
+              "label": "Active hazard present or scene safety unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Emergency Responders",
+          "instruction": "Do NOT enter the hazard zone. Keep bystanders back, stay on the line with 911 / 112, and report the exact hazard and location so crews bring rescue gear.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "call_and_treat_cause": {
           "id": "call_and_treat_cause",
           "type": "action",
-          "headline": "Call 911 / 112 & Control Visible Bleeding",
-          "instruction": "Call 911 / 112 immediately and press firmly on any heavy external bleeding. Check if they are responsive and breathing normally.",
+          "headline": "Control Visible Bleeding & Check Response",
+          "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and press firmly on any heavy external bleeding. Check if they are awake and breathing normally.",
           "call_emergency_prompt": true,
           "options": [
             {
               "label": "Awake and breathing normally",
-              "next_node_id": "check_position_safety",
+              "next_node_id": "check_head_spine_safety",
               "style": "primary"
             },
             {
@@ -6189,20 +6452,68 @@
             }
           ]
         },
-        "check_position_safety": {
-          "id": "check_position_safety",
+        "check_head_spine_safety": {
+          "id": "check_head_spine_safety",
           "type": "question",
-          "headline": "Check Head, Spine, Pelvis, Legs & Breathing",
-          "instruction": "Confirm NO suspected head, neck, back/spine, pelvic/hip, or leg injury AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
-          "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is difficult.",
+          "headline": "Any Suspected Head, Neck, or Back/Spine Injury?",
+          "instruction": "Before considering leg elevation, check for any head blow, neck/back pain, fall, crash, or suspected spinal injury. If you are unsure, do NOT elevate the legs.",
+          "warning": "Never elevate legs if any head, neck, or back/spinal injury is possible or if unsure.",
           "options": [
             {
-              "label": "Confirmed NO head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
+              "label": "Confirmed NO head, neck, or back/spinal injury",
+              "next_node_id": "check_pelvic_leg_safety",
+              "style": "primary"
+            },
+            {
+              "label": "Yes — suspected head, neck, or back/spinal injury",
+              "next_node_id": "keep_still_position",
+              "style": "danger"
+            },
+            {
+              "label": "Unsure / cannot rule out head or spine injury",
+              "next_node_id": "keep_still_position",
+              "style": "danger"
+            }
+          ]
+        },
+        "check_pelvic_leg_safety": {
+          "id": "check_pelvic_leg_safety",
+          "type": "question",
+          "headline": "Any Suspected Pelvic, Hip, or Leg Injury?",
+          "instruction": "Check for pelvic, hip, groin, thigh, knee, or lower-leg pain, deformity, or injury. If you are unsure, do NOT elevate the legs.",
+          "warning": "Never elevate legs if any pelvic/hip or leg injury is possible or if unsure.",
+          "options": [
+            {
+              "label": "Confirmed NO pelvic/hip or leg injury",
+              "next_node_id": "check_breathing_safety",
+              "style": "primary"
+            },
+            {
+              "label": "Yes — suspected pelvic, hip, or leg injury",
+              "next_node_id": "keep_still_position",
+              "style": "danger"
+            },
+            {
+              "label": "Unsure / cannot rule out pelvic or leg injury",
+              "next_node_id": "keep_still_position",
+              "style": "danger"
+            }
+          ]
+        },
+        "check_breathing_safety": {
+          "id": "check_breathing_safety",
+          "type": "question",
+          "headline": "Confirm Comfortable Breathing & No Excluded Injury",
+          "instruction": "Confirm breathing is comfortable (not labored) AND NO head, neck, back/spinal, pelvic/hip, or leg injury is suspected. If unsure about any condition, do NOT elevate legs.",
+          "warning": "Never elevate legs if breathing is labored, if unsure, or if any head, neck, back/spinal, pelvic/hip, or leg injury is possible.",
+          "options": [
+            {
+              "label": "No head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
               "next_node_id": "lay_flat_elevate",
               "style": "primary"
             },
             {
-              "label": "Suspected head/neck/spine/pelvic/hip/leg injury, unsure, or hard to breathe",
+              "label": "Labored breathing, any injury risk, or unsure",
               "next_node_id": "keep_still_position",
               "style": "danger"
             }
@@ -6320,6 +6631,7 @@
           "type": "action",
           "headline": "Move Safely Away & Call Emergency Services",
           "instruction": "Move calmly out of striking range and call 911 / 112 so antivenom can be prepared. Note the snake's look or snap a zoomed photo ONLY from afar.",
+          "warning": "Never approach, catch, handle, or try to kill the snake—even a dead snake can reflexively bite.",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -6424,18 +6736,47 @@
       "numbness"
     ],
     "do_not": [
+      "Do not approach a crash or fall victim until traffic, falling debris, fire, and live wires are confirmed safe.",
       "Do not move, lift, or sit the person up unless they face immediate life-threatening danger like fire.",
       "Do not try to straighten a twisted neck or remove a motorcycle/sports helmet unless needed for airway access.",
       "Do not ask the person to nod or shake their head to answer questions."
     ],
     "decision_tree": {
-      "root_node_id": "check_scene_and_call",
+      "root_node_id": "scene_safety",
       "nodes": {
+        "scene_safety": {
+          "id": "scene_safety",
+          "type": "question",
+          "headline": "Confirm Scene Safety & Call 911 / 112",
+          "instruction": "Call 911 / 112 now. Before approaching, confirm traffic, falling debris, water, fire, and downed power lines are completely clear and safe.",
+          "warning": "Do not enter active traffic lanes, unstable debris, or live wire zones to reach the victim.",
+          "call_emergency_prompt": true,
+          "options": [
+            {
+              "label": "Confirmed scene is safe to approach",
+              "next_node_id": "check_scene_and_call",
+              "style": "primary"
+            },
+            {
+              "label": "Active hazard (traffic/fire/wires/debris) or unsure",
+              "next_node_id": "stay_back_call",
+              "style": "danger"
+            }
+          ]
+        },
+        "stay_back_call": {
+          "id": "stay_back_call",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Emergency Responders",
+          "instruction": "Do NOT enter the hazard zone. Warn bystanders to keep clear and stay on the line with 911 / 112 reporting the exact hazard and location.",
+          "call_emergency_prompt": true,
+          "options": []
+        },
         "check_scene_and_call": {
           "id": "check_scene_and_call",
-          "type": "action",
-          "headline": "Call 911 / 112 & Keep Person Still",
-          "instruction": "Check scene safety and call 911 / 112 on speaker. Tell them calmly: 'Keep your head and neck still—answer with your voice only.'",
+          "type": "question",
+          "headline": "Keep Person Still & Check Response",
+          "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speaker. Tell them calmly: 'Keep your head and neck still—answer with your voice only.' Are they awake and breathing?",
           "call_emergency_prompt": true,
           "options": [
             {
@@ -6899,7 +7240,7 @@
           "call_emergency_prompt": true,
           "options": [
             {
-              "label": "Scene is safe to approach",
+              "label": "Confirmed safe: no fire, fuel leak, wires, or traffic risk",
               "next_node_id": "stabilize_vehicles",
               "style": "primary"
             },
@@ -6907,8 +7248,21 @@
               "label": "Vehicle is on fire or heavy fuel leak",
               "next_node_id": "fire_extraction",
               "style": "danger"
+            },
+            {
+              "label": "Downed power line, unsafe traffic, or scene safety unsure",
+              "next_node_id": "stay_back_hazard",
+              "style": "danger"
             }
           ]
+        },
+        "stay_back_hazard": {
+          "id": "stay_back_hazard",
+          "type": "terminal",
+          "headline": "Stay Clear & Direct Emergency Responders",
+          "instruction": "Do NOT approach the vehicle. Stay at least 10 m (35 ft) from downed wires and out of traffic lanes, keep bystanders behind a barrier, and report exact hazards to 911 / 112.",
+          "call_emergency_prompt": true,
+          "options": []
         },
         "fire_extraction": {
           "id": "fire_extraction",

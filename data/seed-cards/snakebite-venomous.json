@@ -35,6 +35,7 @@
         "type": "action",
         "headline": "Move Safely Away & Call Emergency Services",
         "instruction": "Move calmly out of striking range and call 911 / 112 so antivenom can be prepared. Note the snake's look or snap a zoomed photo ONLY from afar.",
+        "warning": "Never approach, catch, handle, or try to kill the snake\u2014even a dead snake can reflexively bite.",
         "call_emergency_prompt": true,
         "options": [
           {

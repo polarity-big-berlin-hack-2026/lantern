@@ -14,6 +14,7 @@ from fastapi import HTTPException, Security
 from fastapi.security import APIKeyHeader
 
 MIN_API_KEY_LENGTH = 16
+MAX_API_KEY_LENGTH = 512
 
 ADMIN_KEY_SCHEME = APIKeyHeader(name="X-Admin-Key", auto_error=False)
 CLIENT_KEY_SCHEME = APIKeyHeader(name="X-Client-Key", auto_error=False)
@@ -33,8 +34,10 @@ def _verify_key(provided: str | None, env_var: str, header_name: str) -> None:
             headers={"WWW-Authenticate": "ApiKey"},
         )
     candidate = provided.strip()
-    if not candidate or not hmac.compare_digest(
-        candidate.encode("utf-8"), expected.encode("utf-8")
+    if (
+        not candidate
+        or len(candidate) > MAX_API_KEY_LENGTH
+        or not hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8"))
     ):
         raise HTTPException(
             status_code=401,
@@ -57,6 +60,11 @@ def require_client_key(
     """Strictly require a strong X-Client-Key on mobile write endpoints."""
     _verify_key(x_client_key, "CLIENT_API_KEY", "X-Client-Key")
     return "client"
+
+
+def compute_sha256_hex(payload_bytes: bytes) -> str:
+    """Return lowercase 64-hex SHA-256 digest of payload_bytes."""
+    return hashlib.sha256(payload_bytes).hexdigest()
 
 
 def compute_bundle_signature(payload_bytes: bytes) -> str | None:

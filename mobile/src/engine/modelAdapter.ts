@@ -71,6 +71,27 @@ export interface LocalLlamaHttpOptions {
   timeoutMs?: number;
 }
 
+function isAllowedLocalLlmUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.username || parsed.password) return false;
+    if (parsed.protocol === "https:") return true;
+    if (parsed.protocol === "http:") {
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "10.0.2.2" ||
+        host === "[::1]" ||
+        host === "::1"
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Local OpenAI-compatible adapter for llama.cpp's `llama-server` running
  * `SmolLM2-135M-Instruct-Q4_K_M.gguf` + `--lora adapter-v1.gguf` 100% offline.
@@ -83,7 +104,8 @@ export class LocalLlamaHttpModelAdapter implements ModelAdapter {
   private readonly timeoutMs: number;
 
   constructor(options: LocalLlamaHttpOptions) {
-    this.baseUrl = options.baseUrl.trim().replace(/\/+$/, "");
+    const normalized = options.baseUrl.trim().replace(/\/+$/, "");
+    this.baseUrl = isAllowedLocalLlmUrl(normalized) ? normalized : "";
     this.name = options.name ?? "SmolLM2-135M + Distil LoRA";
     this.adapterVersion = options.adapterVersion ?? 1;
     this.systemPrompt = options.systemPrompt ?? LANTERN_ROUTER_SYSTEM_PROMPT;

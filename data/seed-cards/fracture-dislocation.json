@@ -35,14 +35,15 @@
         "type": "question",
         "headline": "Check for Emergency Fracture Signs",
         "instruction": "Check for: bone through skin, suspected pelvis/hip/thigh/back fracture, heavy bleeding, pale/blue/cold fingers or toes below injury, or shock.",
+        "warning": "Never move or splint a suspected spine, pelvis, hip, thigh, or open fracture; if unsure, call 911 / 112.",
         "options": [
           {
-            "label": "YES \u2014 severe sign present",
+            "label": "YES or unsure \u2014 severe sign may be present",
             "next_node_id": "call_ems_severe",
             "style": "danger"
           },
           {
-            "label": "NO \u2014 isolated limb, warm skin",
+            "label": "NO open bone, spine/pelvis/hip/thigh, bleeding, shock, or cold limb",
             "next_node_id": "immobilize_limb",
             "style": "primary"
           }

@@ -11,15 +11,15 @@ Lantern is opened by someone in a high-stress emergency — often in a dark room
 
 Every layout and visual decision follows five strict principles:
 
-1. **Calm Precision Over Alarm Chaos:** Inspired by Apple Health & iOS System UI. Clean typography, generous breathing room (`20px` horizontal margins, `14–22px` vertical rhythm), and hairline borders reduce cognitive load instead of flashing sirens.
+1. **Calm Precision Over Alarm Chaos:** Inspired by Apple Health & iOS System UI. Clean typography, generous breathing room (`20px` horizontal margins, `14–22px` vertical rhythm), and hairline borders reduce cognitive load instead of flashing sirens or stacking giant red banners.
 2. **True OLED Black Default + Daylight Light Mode:** Dark mode (`#000000` background) conserves OLED battery during power outages and avoids blinding users at night. Light mode (`#F2F2F7` background, `#FFFFFF` cards) maintains outdoor legibility in direct sunlight. Both modes are first-class and switchable from the persistent header pill.
 3. **Strict Semantic Color Discipline:** Monochrome neutral surfaces carry 90% of the interface. Saturated color is reserved strictly for meaning:
-   - **Red** = Immediate danger, `112 / 911 / 999` emergency dial, destructive/urgent tree branch, "Do Not" warnings.
-   - **Blue** = Primary interactive action (voice hero, send CTA, primary next step, active filter/tab, back navigation).
-   - **Amber** = Lantern brand mark and non-fatal caution callouts (`node.warning`).
-   - **Green** = Completed terminal state (`Action Complete · Keep Monitoring`).
-4. **One Question / One Action at a Time:** During an active emergency (`DecisionTreeScreen`), show **one focused card** with large stacked thumb buttons (`minHeight: 54`). Never dump multi-paragraph medical walls of text or multi-column forms on the user.
-5. **Zero Technical Friction:** No loading spinners blocking 112, no raw model JSON, no "LLM error" dialogs. Unknown or invalid routing silently transitions into `BrowseFallbackScreen` ("Pick what you need" + red `Emergency · Call 112`).
+   - **Red** = Emergency calling (`112 / 911 / 999` Header pill, per-step inline `Call 112` chip when `node.call_emergency_prompt === true`, quiet Browse footer call pill, modal Dial CTA), calm tinted `redSoft` destructive decision options (`opt.style === "danger"`), and `Do Not` warning icons. **Never** spam full-width solid-red alert bars across cards or browse views.
+   - **Blue** = Primary interactive action (voice hero, send CTA, primary next step, active category filter/tab, back navigation).
+   - **Amber** = Lantern brand mark and slim left-accent non-fatal caution callouts (`node.warning`).
+   - **Green** = Completed steps indicator and terminal completion badge (`Final Step`).
+4. **One Question / One Action at a Time:** During an active emergency (`DecisionTreeScreen`), pin top navigation above the scroll view, keep completed steps collapsed into a single expandable summary row by default, and show **one focused hairline-bordered step card** with large stacked thumb buttons (`minHeight: 52–54`). Never dump multi-paragraph medical walls of text or noisy repeated chrome on the user.
+5. **Zero Technical Friction:** No loading spinners blocking 112, no raw model JSON, no "LLM error" dialogs. Unknown or invalid routing silently transitions into `BrowseFallbackScreen` ("Pick what you need" Apple inset-grouped list with a quiet footer `Call 112` pill, while the persistent Header `112` pill stays 1 tap away).
 
 ---
 
@@ -30,19 +30,19 @@ Always consume colors from `LanternTheme` via `getTheme(profile.theme)`. **Never
 | Token | `DARK_THEME` (OLED Default) | `LIGHT_THEME` (Daylight) | Semantic Role |
 |---|---|---|---|
 | `bg` | `#000000` | `#F2F2F7` | Screen canvas (true OLED black / iOS grouped background) |
-| `surface` | `#1C1C1E` | `#FFFFFF` | Primary elevated card, input pill, bottom sheet, grouped section |
-| `surface2` | `#2C2C2E` | `#E5E5EA` | Secondary inset surface (timer box, disabled send button, cancel CTA, active light segment) |
-| `surface3` | `#3A3A3C` | `#D1D1D6` | Tertiary control fill (timer reset button, active dark segment) |
-| `border` | `rgba(255, 255, 255, 0.09)` | `rgba(0, 0, 0, 0.07)` | `1px` / hairline card borders and inset list dividers |
+| `surface` | `#1C1C1E` | `#FFFFFF` | Primary elevated card, step card, input pill, bottom sheet, inset-grouped list container |
+| `surface2` | `#2C2C2E` | `#E5E5EA` | Secondary inset surface (secondary option buttons, pressed list rows, timer box, disabled send button, cancel CTA, active light segment) |
+| `surface3` | `#3A3A3C` | `#D1D1D6` | Tertiary control fill (timer reset button, understated active dark pills/segments) |
+| `border` | `rgba(255, 255, 255, 0.09)` | `rgba(0, 0, 0, 0.07)` | `1px` hairline borders (step cards, quick cards, inset-grouped containers) and `StyleSheet.hairlineWidth` inset list dividers |
 | `text` | `#F5F5F7` | `#1C1C1E` | Primary headlines, titles, input text |
-| `text2` | `#98989F` | `#6E6E73` | Body instructions, subtitles, secondary metadata |
-| `text3` | `#636366` | `#8E8E93` | Section headers (`UPPERCASE`), placeholders, inactive tab icons, source footer |
-| `blue` | `#0A84FF` | `#007AFF` | Primary action fill, active tab, back chevron/text, active category/switcher pill |
-| `red` | `#FF453A` | `#FF3B30` | Solid SOS banner, Dial CTA, `danger` decision option, active emergency number preset |
-| `redSoft` | `rgba(255, 69, 58, 0.16)` | `rgba(255, 59, 48, 0.11)` | Tinted SOS header pill background & call-modal icon halo |
-| `amber` | `#FF9F0A` | `#FF9500` | Lantern flame brand icon & warning callout icon |
-| `amberSoft` | `rgba(255, 159, 10, 0.16)` | `rgba(255, 149, 0, 0.14)` | Caution callout (`node.warning`) surface fill |
-| `green` | `#30D158` | `#34C759` | Terminal completion badge text & check icon |
+| `text2` | `#98989F` | `#6E6E73` | Body instructions, subtitles, category labels, secondary metadata |
+| `text3` | `#636366` | `#8E8E93` | Section headers (`UPPERCASE`), step eyebrow, placeholders, chevrons, inactive tab icons, source footer |
+| `blue` | `#0A84FF` | `#007AFF` | Primary action fill, active tab, back chevron/text, active category filter pill |
+| `red` | `#FF453A` | `#FF3B30` | Header `112` pill & inline `Call 112` chip text/icon, tinted `danger` option text, `Do Not` icon, modal Dial CTA, active emergency number preset |
+| `redSoft` | `rgba(255, 69, 58, 0.16)` | `rgba(255, 59, 48, 0.11)` | Tinted Header `112` pill, per-step inline `Call 112` chip, calm `danger` option surface, quiet Browse footer call pill, call-modal icon halo |
+| `amber` | `#FF9F0A` | `#FF9500` | Lantern flame brand icon & warning callout accent bar/icon |
+| `amberSoft` | `rgba(255, 159, 10, 0.16)` | `rgba(255, 149, 0, 0.14)` | Caution callout (`node.warning`) left-accent surface fill |
+| `green` | `#30D158` | `#34C759` | Completed steps check icon & terminal completion badge text/icon |
 | `greenSoft` | `rgba(48, 209, 88, 0.15)` | `rgba(52, 199, 89, 0.14)` | Terminal completion badge pill background |
 | `tabBg` | `rgba(22, 22, 24, 0.94)` | `rgba(255, 255, 255, 0.95)` | Bottom 2-tab navigation bar surface |
 | `overlay` | `rgba(0, 0, 0, 0.65)` | `rgba(0, 0, 0, 0.45)` | Modal backdrop behind `EmergencyCallModal` |
@@ -55,45 +55,58 @@ Uses native platform system fonts (Roboto on Android, SF Pro on iOS).
 
 | Role | Size | Weight | Letter Spacing | Line Height | Usage |
 |---|---|---|---|---|---|
-| Hero Heading | `32px` | `700` | `-0.7` | `38px` | `HelpHomeScreen` ("How can I help?") |
-| Screen Title | `30px` / `26px` | `700` | `-0.6` / `-0.5` | — | `ProfileSyncScreen` (`30`), `BrowseFallbackScreen` (`26`) |
-| Step Headline | `25px` | `700` | `-0.5` | `30px` | Active decision-tree step headline |
+| Hero Heading | `30px` (`28px` compact) | `700` | `-0.6` | `36px` (`34px`) | `HelpHomeScreen` ("How can I help?") |
+| Screen Title | `28px` / `25px` | `700` | `-0.5` | `30px` | `ProfileSyncScreen` (`28`), `BrowseFallbackScreen` (`25`) |
+| Step Headline | `22px` | `700` | `-0.45` | `28px` | Active decision-tree step headline |
 | Countdown Timer | `28px` | `700` | `tabular-nums` | — | `DecisionTreeScreen` timer readout (`fontVariant: ["tabular-nums"]`) |
 | Modal Title | `20px` | `700` | `-0.3` | — | `EmergencyCallModal` title |
-| Step Instruction / CTA | `16px` | `400` / `600`–`700` | `0` | `24px` | Decision step body (`400`), option/dial button labels (`600`–`700`) |
+| Step Instruction / CTA | `15.5–16px` | `400` / `600`–`700` | `0` | `23–24px` | Decision step body (`400`), option/dial button labels (`600`–`700`) |
 | Brand Wordmark | `16px` | `600` | `-0.3` | — | Header "Lantern" wordmark |
-| Body / Input / Nav | `15px` | `400`–`600` | `0` | — | Text inputs, search bar, Back/Restart links, list card titles |
-| Quick Card Title / Warning | `14px` | `500`–`600` | `0` | `19–20px` | 2×2 Quick Situation titles, warning callout, Do Not header |
-| Pill / Meta / Subtext | `12–13px` | `500`–`700` | `0` | `17–19px` | SOS header pill (`13`/`700`), category pills (`13`/`600`), summaries (`12`) |
-| Section Eyebrow / Tab / Sources | `11px` | `600` | `0.6–0.8` | — | Uppercase labels (`QUICK SITUATIONS`, `MEDICAL ID`, `TIMER`), tab labels, source footer |
+| Body / Input / Nav / List Title | `15px` | `400`–`600` | `0` | `20px` | Text inputs, search bar, Back/Undo/Reset links, Browse list titles |
+| Quick Card Title / Warning | `13.5–14px` | `500`–`600` | `-0.15` / `0` | `19–20px` | 2×2 Quick Situation titles (`14`/`600`), warning callout, `Do Not` disclosure |
+| Pill / Meta / Subtext | `12–13px` | `500`–`700` | `0` | `16–18px` | Header `112` pill (`13`/`700`), inline `Call 112` chips (`13`/`600`), category pills (`13`), 1-line Browse summaries (`13`), Quick card category labels (`12`) |
+| Section Eyebrow / Tab / Sources | `11px` | `600` | `0.6–0.8` | — | Uppercase labels (`QUICK SITUATIONS`, `MEDICAL ID`, `STEP N`, `TIMER`), tab labels, single-line source footer |
 
 ---
 
 ## 4. Spacing, Shape & Touch Targets
 
 ### Spacing Rhythm
-- **Screen horizontal gutter:** `20px` everywhere (`paddingHorizontal: 20`).
-- **Vertical stack gaps:** `14px` on action/browse screens, `18–22px` between major sections, `10px` between stacked decision buttons or quick-grid cards.
-- **Card internal padding:** `20px` (step card, modal sheet), `14–16px` (quick cards, list rows, inset profile rows).
-- **Inset dividers:** `height: StyleSheet.hairlineWidth`, `marginLeft: 16`, color `theme.border` (Apple Health grouped-table style).
+- **Screen horizontal gutter:** `20px` (`paddingHorizontal: 20`) across Header, Home, Browse, and Step cards so controls align flush vertically.
+- **Vertical stack gaps:** `14px` on action/browse screens, `16–20px` between major sections, `10px` between stacked decision buttons or 2×2 quick-grid cards.
+- **Card internal padding:** `20px` (step card, modal sheet), `14px` (quick-situation cards, inset profile rows), `13px × 16px` (inset-grouped Browse list rows).
+- **Inset dividers:** `height: StyleSheet.hairlineWidth`, `marginLeft: 16`, color `theme.border` (Apple Health inset-grouped style used in both `BrowseFallbackScreen` and `ProfileSyncScreen`).
 
 ### Corner Radius Scale
 | Radius | Applied To |
 |---|---|
-| `999` (full pill) | Theme segmented toggle, header `112` pill, text input bar, category/multi-card switcher pills, terminal badge |
-| `56` (circle `112×112`) | Hero voice trigger button |
+| `999` (full pill) | Theme segmented toggle, Header `112` pill, per-step inline `Call 112` chip, quiet Browse footer `Call 112` pill, text input bar, category/multi-card switcher pills, terminal badge |
+| `56` (circle `112×112`) | Hero voice trigger button (`100×100` on compact-height viewports) |
 | `28` | Bottom-sheet confirmation modal (`EmergencyCallModal`) |
-| `24` | Focused decision-tree step card (`DecisionTreeScreen`) |
-| `20` | Inset-grouped settings cards (`ProfileSyncScreen`) |
-| `18` | Quick-situation cards, catalog list cards, decision option buttons, `Do Not` accordion, bottom SOS CTA |
-| `16` | SOS banner, modal action buttons, timer box, emergency number preset buttons |
-| `14` | Search bar, amber warning callout box |
-| `12` | Compact timer `Start`/`Pause` and reset buttons |
+| `22` | Focused decision-tree step card (`DecisionTreeScreen`) |
+| `18` | Quick-situation cards (`HelpHomeScreen`), Apple inset-grouped Browse list container (`BrowseFallbackScreen`), inset-grouped settings cards (`ProfileSyncScreen`), `Do Not` disclosure card |
+| `14–16` | Decision option buttons, modal action buttons, timer box, search bar, emergency number preset buttons |
+| `12` | Compact timer `Start`/`Pause` and reset buttons, left-accent amber warning callout |
+
+### Decluttered Card & Emergency 112 Rules
+- **Zero full-width red SOS banner spam:** `DecisionTreeScreen` **never** renders a full-width solid-red `Call 112 immediately` banner above the card, and `BrowseFallbackScreen` **never** renders a giant solid-red bottom `Emergency · Call 112` CTA bar.
+- **Always-reachable Header `112` pill + per-step inline chip:** The persistent `Header` top-right `112` pill (`theme.redSoft` + `theme.red`) stays 1 tap away on every screen. Inside `DecisionTreeScreen`, render a compact tinted inline `Call {emergencyNumber}` chip (`theme.redSoft` + `theme.red`, `borderRadius: 999`, `alignSelf: "flex-start"`) **only** on steps where `node.call_emergency_prompt === true` (via `isStepEmergencyCallRecommended(session)` — strictly per-step, not blanket-triggered by `card.call_emergency_immediately`).
+- **Refined Step Card surfaces & option hierarchy:**
+  - Active step cards use a crisp `1px` hairline `theme.border` (never a bright neon `theme.blue` outline).
+  - Decision option buttons use clear semantic hierarchy without alarm chaos: `primary` = solid `theme.blue` with `#FFFFFF` text; `danger` = calm Apple-style destructive tint (`theme.redSoft` surface + `theme.red` bold text); `secondary` = clean `theme.surface2` with `theme.text`.
+  - Caution callouts (`node.warning`) use a slim left-accent strip (`borderLeftWidth: 3`, `borderLeftColor: theme.amber`, `theme.amberSoft` background).
+- **Pinned navigation & collapsible completed steps:**
+  - `DecisionTreeScreen` pins its sub-navigation bar (`< Undo`/`< New`, compact Auto-voice icon toggle, `Reset`) above the `ScrollView`, omits noisy echoed query bubbles, scrolls cleanly to top on step transitions, and collapses completed steps into a single expandable summary row (`N previous step(s)`) by default so Step 3 is just as airy as Step 1.
+  - `Do Not (N)` stays a lightweight low-chrome collapsible disclosure card; `Sources` renders as a quiet single-line muted footer.
+- **Apple Health inset-grouped Browse list:**
+  - `BrowseFallbackScreen` pins its `< Back` + guide-count bar above the `ScrollView`, groups all matching cards inside a single `theme.surface` container (`borderRadius: 18`, `1px` `theme.border`, `overflow: "hidden"`) separated by `StyleSheet.hairlineWidth` inset dividers (`marginLeft: 16`), shows a scannable `15px` title + 1-line summary + subtle `chevron-forward`, provides a calm zero-result empty state (`Clear search` + subtle `Call 112` pill), and closes the list with a quiet centered footer (`Need urgent help?` + compact tinted `Call {emergencyNumber}` pill).
+- **Clean 2×2 Quick Situations on Home:**
+  - `HelpHomeScreen` displays each quick card's 2-line title paired with its concise 1-line category label (`CATEGORY_LABELS[card.category]`) instead of mid-word-truncated summaries, keeping the Home grid crisp and scannable in both themes.
 
 ### Accessibility & Panic-Ergonomic Targets
 - **Hero mic button:** `112×112` centered with soft drop shadow (`elevation: 8`) and press scale (`0.96`).
-- **Decision option buttons:** `minHeight: 54`, full width, centered text, `10px` gap so wet or trembling thumbs never mis-tap adjacent branches.
-- **Hit slop:** Compact text/icon controls (`All 50`, `Back`, `Restart`, clear search `×`) always include `hitSlop={8}` or `hitSlop={10}`.
+- **Decision option buttons:** `minHeight: 52–54`, full width, centered text, `10px` gap so wet or trembling thumbs never mis-tap adjacent branches.
+- **Hit slop:** Compact text/icon controls (`All 50`, `Back`, `Undo`, `Reset`, clear search `×`, quiet footer `Call 112` pill) always include `hitSlop={8}` or `hitSlop={10}`.
 
 ---
 
@@ -103,9 +116,9 @@ Uses native platform system fonts (Roboto on Android, SF Pro on iOS).
 App.tsx (SafeAreaProvider -> SafeAreaView + StatusBar)
 ├── Header.tsx                     # Persistent: [Moon|Sun pill]  [🔥 Lantern]  [📞 112]
 ├── Main Content Slot (tab === "help" | "profile")
-│   ├── HelpHomeScreen.tsx         # helpView === "home": Heading + Hero Mic + Input Pill + 2x2 Quick Situations
-│   ├── DecisionTreeScreen.tsx     # helpView === "tree": Nav Row + Multi-Card Pills + SOS Banner + Step Card + Options + Do Not + Sources
-│   ├── BrowseFallbackScreen.tsx   # helpView === "browse": Back + Search + Category Pills + Card List + Red Call 112 CTA
+│   ├── HelpHomeScreen.tsx         # helpView === "home": Heading + Hero Mic + Input Pill + 2x2 Quick Situations (title + category)
+│   ├── DecisionTreeScreen.tsx     # helpView === "tree": Pinned Nav + Optional Switcher + Collapsible History + Hairline Step Card (with per-step inline Call 112 chip) + Quiet Do Not + Single-line Sources
+│   ├── BrowseFallbackScreen.tsx   # helpView === "browse": Pinned Back + Search + Category Pills + Inset-Grouped Card List (or Empty State) + Quiet Footer Call 112 Pill
 │   └── ProfileSyncScreen.tsx      # tab === "profile": 112/911/999 Presets + Local Medical ID + Offline Knowledge Pack
 ├── Minimal 2-Tab Bottom Bar       # [Help (shield)] | [Profile (person)]
 └── EmergencyCallModal.tsx         # Global bottom-sheet confirmation -> Linking.openURL("tel:" + emergencyNumber)
@@ -114,7 +127,7 @@ App.tsx (SafeAreaProvider -> SafeAreaView + StatusBar)
 ### Interaction & Haptics Map (`expo-haptics`)
 - Send message / choose decision option: `Haptics.impactAsync(Light)`
 - Tap hero mic button: `Haptics.impactAsync(Medium)`
-- Tap quick situation / step back: `Haptics.selectionAsync()`
+- Tap quick situation / browse row / step back / voice toggle: `Haptics.selectionAsync()`
 - Countdown timer completes (`0:00`): `Haptics.notificationAsync(Success)`
 - Always catch `.catch(() => {})` on Haptics calls so simulators/web previews never throw.
 
@@ -126,7 +139,7 @@ Implemented in `mobile/App.tsx`:
 4. Else allow system back.
 
 ### Icons
-- Native app uses `@expo/vector-icons` (`Ionicons`) exclusively: `moon`, `sunny`, `flame`, `call`, `mic`, `radio`, `arrow-up`, `chevron-back`, `chevron-forward`, `chevron-up`, `chevron-down`, `checkmark-circle`, `warning`, `refresh`, `ban`, `search`, `close-circle`, `shield`/`shield-outline`, `person`/`person-outline`.
+- Native app uses `@expo/vector-icons` (`Ionicons`) exclusively: `moon`, `sunny`, `flame`, `call`, `mic`, `stop`, `volume-high`, `volume-mute`, `arrow-up`, `chevron-back`, `chevron-forward`, `chevron-up`, `chevron-down`, `checkmark-circle`, `warning`, `refresh`, `ban`, `search`, `close-circle`, `shield`/`shield-outline`, `person`/`person-outline`.
 
 ---
 
@@ -137,10 +150,11 @@ Implemented in `mobile/App.tsx`:
 - Test and verify visual legibility in **both** `DARK_THEME` and `LIGHT_THEME`.
 - Keep all emergency copy driven by `EmergencyPlanCard` objects from `OfflineCardStore` (matching `contracts/card.schema.json`).
 - Keep `DecisionTreeScreen` driven by the immutable state machine in `mobile/src/engine/decisionTree.ts`.
-- Keep `Header` (`112` pill) and `EmergencyCallModal` reachable in 1–2 taps from any new view.
+- Keep `Header` (`112` pill) and `EmergencyCallModal` reachable in 1–2 taps from any new view, and reserve in-card `Call 112` chips strictly for steps with `node.call_emergency_prompt === true`.
 - Support `node.timer_seconds`, `node.warning`, `node.call_emergency_prompt`, `card.do_not`, and `opt.style` (`primary` | `danger` | `secondary`) without altering contract field names.
 
 ### DO NOT
+- **Never** add full-width solid-red `Call 112` banners across cards or browse screens (use the persistent Header `112` pill, per-step tinted inline chips, and quiet tinted footer pills instead).
 - **Never** render raw unvalidated LLM output or free-form AI medical prose on screen.
 - **Never** add a 3rd or 4th bottom tab or heavy nested drawers that slow down panicked navigation.
 - **Never** add external CDN fonts, remote images, or network-dependent assets to `mobile/src/`.
@@ -157,10 +171,10 @@ Give this prompt to any AI coding or design agent asked to add or refine screens
 ```text
 You are building UI for Lantern, an offline-first React Native (Expo + TypeScript) emergency first-response mobile app.
 Follow mobile/DESIGN_LANGUAGE.md and mobile/src/ui/theme.ts strictly:
-- Visual language: Apple-clean, calm, zero-clutter panic-friendly UI supporting OLED Dark (#000000 bg, #1C1C1E surface) and Daylight Light (#F2F2F7 bg, #FFFFFF surface). Never hardcode theme colors; always use LanternTheme tokens.
-- Semantic color restraint: Red (#FF453A/#FF3B30) only for SOS/danger/112/Do Not; Blue (#0A84FF/#007AFF) for primary actions & active navigation; Amber (#FF9F0A/#FF9500) for brand flame & cautions; Green (#30D158/#34C759) for terminal completion.
-- Ergonomics: 20px screen horizontal padding, 54px+ min-height action buttons, Ionicons only, expo-haptics (with .catch(() => {})), tabular-nums for timers, and 2-tab navigation (Help | Profile).
-- Safety & Offline: Zero runtime network calls or remote CDNs. Never render free-form LLM medical text; render only validated EmergencyPlanCard decision trees from OfflineCardStore. Route unrecognized queries silently into BrowseFallbackScreen with an obvious Call 112 action.
+- Visual language: Apple-clean, calm, zero-clutter panic-friendly UI supporting OLED Dark (#000000 bg, #1C1C1E surface) and Daylight Light (#F2F2F7 bg, #FFFFFF surface). Never hardcode theme colors; always use LanternTheme tokens and hairline theme.border surfaces.
+- Semantic color restraint: Avoid giant full-width solid-red banners. Keep the persistent Header 112 pill always reachable, show a compact tinted inline Call 112 chip (theme.redSoft + theme.red) inside DecisionTreeScreen only when node.call_emergency_prompt === true, style danger options with tinted redSoft + red text, use Apple Health inset-grouped lists with a quiet footer Call 112 pill on Browse, Blue (#0A84FF/#007AFF) for primary actions & active navigation, Amber (#FF9F0A/#FF9500) for brand flame & slim left-accent cautions, and Green (#30D158/#34C759) for completed steps & terminal states.
+- Ergonomics: 20px screen horizontal padding, pinned top sub-navigation bars, collapsible completed-steps summary, 52–54px min-height action buttons, Ionicons only, expo-haptics (with .catch(() => {})), tabular-nums for timers, and 2-tab navigation (Help | Profile).
+- Safety & Offline: Zero runtime network calls or remote CDNs. Never render free-form LLM medical text; render only validated EmergencyPlanCard decision trees from OfflineCardStore. Route unrecognized queries silently into BrowseFallbackScreen.
 ```
 
 ### B. Canonical On-Device Router System Prompt (LLM Runtime)

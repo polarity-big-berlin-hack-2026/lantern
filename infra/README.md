@@ -6,6 +6,8 @@ Local development orchestration for ClickHouse and the FastAPI server.
 
 ```bash
 cp .env.example .env
+# Set a non-default CLICKHOUSE_USER and strong (>=16-char) CLICKHOUSE_PASSWORD,
+# ADMIN_API_KEY, and CLIENT_API_KEY in .env (e.g. `openssl rand -hex 32`)
 docker compose -f infra/docker-compose.yml up --build
 ```
 

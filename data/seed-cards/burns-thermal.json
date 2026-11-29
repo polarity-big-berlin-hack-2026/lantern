@@ -24,18 +24,46 @@
     "blister"
   ],
   "do_not": [
+    "Do not enter an active fire, explosion risk, or live electrical hazard to reach a burn victim.",
     "NEVER apply ice, ice water, butter, oil, toothpaste, or creams onto a fresh burn.",
     "Do not peel off clothing, melted fabric, or skin that is stuck to the burn.",
     "Do not pop burn blisters\u2014intact skin protects against serious infection."
   ],
   "decision_tree": {
-    "root_node_id": "stop_burning",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene Safety Before Approaching",
+        "instruction": "Check for active structural fire, explosion risk, gas leak, or live electrical sources before approaching the victim.",
+        "warning": "Do not enter an active fire or touch live electrical sources to rescue someone.",
+        "options": [
+          {
+            "label": "Confirmed scene is safe & fire/power hazard clear",
+            "next_node_id": "stop_burning",
+            "style": "primary"
+          },
+          {
+            "label": "Active fire, live power, or scene safety unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Evacuate Clear & Call Emergency Services",
+        "instruction": "Move to a safe distance, keep bystanders back, and call 911 / 112 immediately. Report active fire, smoke, gas, or electrical hazards so fire crews respond.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "stop_burning": {
         "id": "stop_burning",
         "type": "action",
         "headline": "Stop the Burning & Remove Loose Items",
-        "instruction": "Remove from heat (stop-drop-roll or smother flames). Quickly remove rings, watches, and loose clothing before swelling \u2014 never pull stuck fabric.",
+        "instruction": "Once the scene is confirmed safe, remove from heat (stop-drop-roll or smother flames). Quickly remove rings, watches, and loose clothing before swelling \u2014 never pull stuck fabric.",
         "options": [
           {
             "label": "Check burn size & airway risk",

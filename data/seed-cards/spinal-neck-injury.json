@@ -25,18 +25,47 @@
     "numbness"
   ],
   "do_not": [
+    "Do not approach a crash or fall victim until traffic, falling debris, fire, and live wires are confirmed safe.",
     "Do not move, lift, or sit the person up unless they face immediate life-threatening danger like fire.",
     "Do not try to straighten a twisted neck or remove a motorcycle/sports helmet unless needed for airway access.",
     "Do not ask the person to nod or shake their head to answer questions."
   ],
   "decision_tree": {
-    "root_node_id": "check_scene_and_call",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene Safety & Call 911 / 112",
+        "instruction": "Call 911 / 112 now. Before approaching, confirm traffic, falling debris, water, fire, and downed power lines are completely clear and safe.",
+        "warning": "Do not enter active traffic lanes, unstable debris, or live wire zones to reach the victim.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Confirmed scene is safe to approach",
+            "next_node_id": "check_scene_and_call",
+            "style": "primary"
+          },
+          {
+            "label": "Active hazard (traffic/fire/wires/debris) or unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Do NOT enter the hazard zone. Warn bystanders to keep clear and stay on the line with 911 / 112 reporting the exact hazard and location.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "check_scene_and_call": {
         "id": "check_scene_and_call",
-        "type": "action",
-        "headline": "Call 911 / 112 & Keep Person Still",
-        "instruction": "Check scene safety and call 911 / 112 on speaker. Tell them calmly: 'Keep your head and neck still\u2014answer with your voice only.'",
+        "type": "question",
+        "headline": "Keep Person Still & Check Response",
+        "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speaker. Tell them calmly: 'Keep your head and neck still\u2014answer with your voice only.' Are they awake and breathing?",
         "call_emergency_prompt": true,
         "options": [
           {

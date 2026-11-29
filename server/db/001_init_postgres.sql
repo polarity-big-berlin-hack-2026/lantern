@@ -1,7 +1,7 @@
 -- PostgreSQL schema for Lantern (Offline Emergency Assistant)
 -- Compatible with ClickHouse Managed Postgres (*.pg.clickhouse.cloud:5432) and standard PostgreSQL 15+.
 
-CREATE SEQUENCE IF NOT EXISTS cards_sync_revision_seq START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS cards_sync_revision_seq START WITH 2 INCREMENT BY 1;
 
 -- 1. Versioned emergency plan cards with globally monotonic sync_revision
 CREATE TABLE IF NOT EXISTS cards (
@@ -67,11 +67,11 @@ CREATE INDEX IF NOT EXISTS idx_knowledge_ingest_status ON knowledge_ingest (disc
 -- 5. Strictly anonymized offline triage telemetry (SHA-256 query hash only; NO raw health narratives)
 CREATE TABLE IF NOT EXISTS triage_telemetry (
     event_id BIGSERIAL PRIMARY KEY,
-    query_sha256 CHAR(64) NOT NULL,
+    query_sha256 CHAR(64) NOT NULL CHECK (query_sha256 ~ '^[0-9a-f]{64}$'),
     predicted_card_ids TEXT[] NOT NULL DEFAULT '{}',
-    selected_card_id TEXT NOT NULL,
-    adapter_version INTEGER NOT NULL DEFAULT 0,
-    latency_ms INTEGER NOT NULL DEFAULT 0,
+    selected_card_id TEXT NOT NULL CHECK (selected_card_id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+    adapter_version INTEGER NOT NULL DEFAULT 0 CHECK (adapter_version >= 0),
+    latency_ms INTEGER NOT NULL DEFAULT 0 CHECK (latency_ms >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

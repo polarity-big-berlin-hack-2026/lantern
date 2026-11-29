@@ -71,9 +71,10 @@
         "type": "question",
         "headline": "Check Aspirin or Prescribed Nitroglycerin",
         "instruction": "Ask dispatcher or person: Safe to chew aspirin (adult, awake, no allergy, no ulcer/bleeding)? Or do they carry their own prescribed nitroglycerin?",
+        "warning": "Never give aspirin if allergic, under 18, actively bleeding, stomach ulcer, or unsure.",
         "options": [
           {
-            "label": "Safe to give adult aspirin",
+            "label": "Adult, awake, NO allergy/bleeding/ulcer \u2014 give aspirin",
             "next_node_id": "give_aspirin",
             "style": "primary"
           },

@@ -23,6 +23,7 @@
   ],
   "do_not": [
     "Do not pull the person upright or let them stand up right away \u2014 standing too soon can trigger another faint.",
+    "Do not raise the legs if any head, neck, back/spinal, pelvic/hip, or leg injury is suspected, if unsure, or if breathing is labored.",
     "Do not splash cold water on their face, slap them, or use smelling salts.",
     "Do not give food or water until they are completely awake and alert."
   ],
@@ -51,7 +52,59 @@
         "id": "lay_flat_check_injury",
         "type": "action",
         "headline": "Keep Lying Flat & Check for Fall Injuries",
-        "instruction": "Keep them flat at least 10 min and raise legs 30 cm (12 in) if no head, neck, or leg injury. Loosen tight clothes, get fresh air, and check for fall injuries.",
+        "instruction": "Keep them flat on their back, loosen tight neck/waist clothes, get fresh air, and check carefully for fall injuries before deciding whether to elevate legs.",
+        "options": [
+          {
+            "label": "Check safety before elevating legs",
+            "next_node_id": "check_elevation_safety",
+            "style": "primary"
+          }
+        ]
+      },
+      "check_elevation_safety": {
+        "id": "check_elevation_safety",
+        "type": "question",
+        "headline": "Check Injuries & Breathing Before Raising Legs",
+        "instruction": "Confirm NO suspected head, neck, back/spinal, pelvic/hip, or leg injury from the fall AND comfortable breathing. If unsure about any of these, do NOT elevate the legs.",
+        "warning": "Never elevate legs if any head, neck, back/spinal, pelvic/hip, or leg injury is possible, if unsure, or if breathing is labored.",
+        "options": [
+          {
+            "label": "No head/neck/back/spine/pelvic/hip/leg injury & breathing OK",
+            "next_node_id": "elevate_legs_syncope",
+            "style": "primary"
+          },
+          {
+            "label": "Suspected head/neck/spine/pelvic/hip/leg injury or breathing issue",
+            "next_node_id": "keep_flat_syncope",
+            "style": "danger"
+          },
+          {
+            "label": "Unsure / cannot rule out fall injury",
+            "next_node_id": "keep_flat_syncope",
+            "style": "danger"
+          }
+        ]
+      },
+      "elevate_legs_syncope": {
+        "id": "elevate_legs_syncope",
+        "type": "action",
+        "headline": "Keep Flat & Elevate Legs Slightly (10 Min)",
+        "instruction": "Only after confirming no head, neck, back/spinal, pelvic/hip, or leg injury and comfortable breathing: raise legs ~30 cm (12 in) while resting flat for at least 10 minutes.",
+        "warning": "Lower legs immediately if pain, breathing difficulty, or any injury sign appears.",
+        "timer_seconds": 600,
+        "options": [
+          {
+            "label": "Check for emergency red flags",
+            "next_node_id": "check_red_flags_syncope",
+            "style": "primary"
+          }
+        ]
+      },
+      "keep_flat_syncope": {
+        "id": "keep_flat_syncope",
+        "type": "action",
+        "headline": "Keep Still & Flat (Do NOT Raise Legs)",
+        "instruction": "Do NOT raise legs. Keep them flat and still for at least 10 minutes (protecting head and neck if fall injury is possible) while screening for emergency red flags.",
         "timer_seconds": 600,
         "options": [
           {
@@ -68,7 +121,7 @@
         "instruction": "Check for: chest pain, breathing trouble, irregular heartbeat, exercise faint, head impact, pregnancy, diabetes, first faint over age 50, or repeated faints.",
         "options": [
           {
-            "label": "Yes \u2014 one or more red flags present",
+            "label": "Yes or unsure \u2014 one or more red flags possible",
             "next_node_id": "call_ems_syncope",
             "style": "danger"
           },

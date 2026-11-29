@@ -117,6 +117,14 @@ export function shouldPromptEmergencyCall(session: TreeSession): boolean {
   );
 }
 
+/**
+ * Strict per-step emergency call check for inline UI prompts.
+ * Avoids blanket card-level emergency banners on assessment or aftercare steps.
+ */
+export function isStepEmergencyCallRecommended(session: TreeSession): boolean {
+  return Boolean(getCurrentNode(session).call_emergency_prompt);
+}
+
 export function getStepNumber(session: TreeSession): number {
   return session.history.length;
 }

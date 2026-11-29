@@ -28,7 +28,9 @@ export function Header({
       >
         <Pressable
           onPress={() => onChangeTheme("dark")}
+          accessibilityRole="button"
           accessibilityLabel="Dark mode"
+          accessibilityState={{ selected: theme.mode === "dark" }}
           style={[
             styles.themeBtn,
             theme.mode === "dark" && { backgroundColor: theme.surface3 },
@@ -42,7 +44,9 @@ export function Header({
         </Pressable>
         <Pressable
           onPress={() => onChangeTheme("light")}
+          accessibilityRole="button"
           accessibilityLabel="Light mode"
+          accessibilityState={{ selected: theme.mode === "light" }}
           style={[
             styles.themeBtn,
             theme.mode === "light" && { backgroundColor: theme.surface2 },
@@ -62,12 +66,19 @@ export function Header({
         <Text style={[styles.brandText, { color: theme.text }]}>Lantern</Text>
       </View>
 
-      {/* Right: Emergency Call Pill */}
+      {/* Right: Understated Persistent Emergency Call Pill */}
       <Pressable
         onPress={onPressEmergency}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`Call emergency ${emergencyNumber}`}
         style={({ pressed }) => [
           styles.sosBtn,
-          { backgroundColor: theme.redSoft, opacity: pressed ? 0.75 : 1 },
+          {
+            backgroundColor: theme.redSoft,
+            borderColor: theme.redSoft,
+            opacity: pressed ? 0.72 : 1,
+          },
         ]}
       >
         <Ionicons name="call" size={13} color={theme.red} />
@@ -115,13 +126,17 @@ const styles = StyleSheet.create({
   sosBtn: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minWidth: 64,
+    height: 32,
+    paddingHorizontal: 11,
     borderRadius: 999,
+    borderWidth: 1,
   },
   sosText: {
     fontSize: 13,
     fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
 });

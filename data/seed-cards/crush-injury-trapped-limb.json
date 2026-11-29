@@ -34,17 +34,31 @@
     "nodes": {
       "scene_safety_call": {
         "id": "scene_safety_call",
-        "type": "action",
-        "headline": "Secure Scene & Call 911 / 112 Now",
-        "instruction": "Check for debris, traffic, fuel leaks, or machinery; shut off power/ignition if safe. Call 911 / 112 for technical rescue and report the EXACT time pinned.",
+        "type": "question",
+        "headline": "Confirm Scene Safety & Call 911 / 112",
+        "instruction": "Call 911 / 112 for technical rescue and report the EXACT time pinned. Before approaching, confirm unstable debris, traffic, fuel leaks, fire, and machinery power are isolated and safe.",
+        "warning": "Never crawl under unstable debris, vehicles, or live machinery without power shutoff and stabilization.",
         "call_emergency_prompt": true,
         "options": [
           {
-            "label": "Scene safe & EMS notified",
+            "label": "Confirmed scene is safe & hazards isolated",
             "next_node_id": "check_duration",
             "style": "primary"
+          },
+          {
+            "label": "Active hazard (collapse/fire/live power) or unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
           }
         ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Technical Rescue",
+        "instruction": "Do NOT enter an unstable collapse, fire, or live-machinery zone. Keep bystanders back, stay on 911 / 112, and report the exact entrapment hazard and time pinned.",
+        "call_emergency_prompt": true,
+        "options": []
       },
       "check_duration": {
         "id": "check_duration",

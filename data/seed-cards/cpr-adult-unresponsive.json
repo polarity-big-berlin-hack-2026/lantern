@@ -34,12 +34,12 @@
         "warning": "If downed power lines or active fire are present, do not approach.",
         "options": [
           {
-            "label": "Scene is safe",
+            "label": "Confirmed scene is safe & hazards clear",
             "next_node_id": "check_response",
             "style": "primary"
           },
           {
-            "label": "Scene is unsafe",
+            "label": "Active hazard present or scene safety unsure",
             "next_node_id": "stay_back_call",
             "style": "danger"
           }

@@ -22,18 +22,47 @@
     "spurting blood"
   ],
   "do_not": [
+    "Do not approach the victim until traffic, violence, machinery, broken glass, or electrical hazards are safe.",
     "Do not remove an impaled object \u2014 pack around it instead.",
     "Do not loosen a properly placed tourniquet once applied.",
     "Do not use thin string or wire as a tourniquet."
   ],
   "decision_tree": {
-    "root_node_id": "locate_bleeding",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene Safety & Call 911 / 112",
+        "instruction": "Call 911 / 112 now. Before approaching or touching the victim, confirm traffic, violence, machinery, broken glass, fire, or live wires are clear and safe.",
+        "warning": "Do not enter an unsafe scene (active attacker, live traffic, machinery, or downed wires) to give aid.",
+        "call_emergency_prompt": true,
+        "options": [
+          {
+            "label": "Confirmed scene is safe & hazards clear",
+            "next_node_id": "locate_bleeding",
+            "style": "primary"
+          },
+          {
+            "label": "Active hazard present or scene safety unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Do NOT enter the hazard zone. Keep bystanders back, stay on the line with 911 / 112, and report the exact hazard and location so responders bring proper gear.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "locate_bleeding": {
         "id": "locate_bleeding",
         "type": "question",
         "headline": "Expose Wound & Check Severity",
-        "instruction": "Call 911 / 112 and expose the wound. Is blood spurting, pooling fast, soaking clothes, or from an amputated limb?",
+        "instruction": "Once the scene is confirmed safe, keep 911 / 112 on speakerphone and expose the wound. Is blood spurting, pooling fast, soaking clothes, or from an amputated limb?",
         "call_emergency_prompt": true,
         "options": [
           {

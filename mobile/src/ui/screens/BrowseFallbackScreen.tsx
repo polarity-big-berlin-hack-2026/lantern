@@ -10,6 +10,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import type { EmergencyCategory, EmergencyPlanCard } from "../../types/contracts";
 import type { CategoryMeta, OfflineCardStore } from "../../storage/cardStore";
 import type { LanternTheme } from "../theme";
@@ -44,6 +45,7 @@ export function BrowseFallbackScreen({
   );
 
   const categories: CategoryMeta[] = useMemo(() => store.getCategories(), [store]);
+  const totalCount = useMemo(() => store.listCards().length, [store]);
 
   const cards: EmergencyPlanCard[] = useMemo(() => {
     const trimmed = query.trim();
@@ -67,44 +69,80 @@ export function BrowseFallbackScreen({
     return store.listByCategory(selectedCat);
   }, [store, query, selectedCat]);
 
+  const hasActiveFilter = query.trim().length > 0 || selectedCat !== "all";
+
+  const handleClearSearch = () => {
+    Haptics.selectionAsync().catch(() => {});
+    setQuery("");
+    setSelectedCat("all");
+  };
+
+  const handleSelectCard = (card: EmergencyPlanCard) => {
+    Haptics.selectionAsync().catch(() => {});
+    onSelectCard(card);
+  };
+
   return (
     <View style={styles.flex}>
+      {/* Pinned Top Sub-Navigation Bar */}
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          hitSlop={10}
+          style={({ pressed }) => [
+            styles.backRow,
+            { opacity: pressed ? 0.6 : 1 },
+          ]}
+        >
+          <Ionicons name="chevron-back" size={18} color={theme.blue} />
+          <Text style={[styles.backText, { color: theme.blue }]}>Back</Text>
+        </Pressable>
+
+        <Text style={[styles.countText, { color: theme.text3 }]}>
+          {cards.length} {cards.length === 1 ? "guide" : "guides"}
+        </Text>
+      </View>
+
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Pressable onPress={onBack} style={styles.backRow} hitSlop={10}>
-          <Ionicons name="chevron-back" size={18} color={theme.blue} />
-          <Text style={[styles.backText, { color: theme.blue }]}>Back</Text>
-        </Pressable>
+        {/* Screen Title & Search Bar */}
+        <View style={styles.paddedBlock}>
+          <Text style={[styles.heading, { color: theme.text }]}>
+            Pick what you need
+          </Text>
 
-        <Text style={[styles.heading, { color: theme.text }]}>
-          Pick what you need
-        </Text>
-
-        {/* Clean Apple Search Bar */}
-        <View
-          style={[
-            styles.searchBar,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
-        >
-          <Ionicons name="search" size={16} color={theme.text3} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search offline guides…"
-            placeholderTextColor={theme.text3}
-            returnKeyType="search"
-            style={[styles.searchInput, { color: theme.text }, WEB_INPUT_STYLE]}
-          />
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery("")} hitSlop={8}>
-              <Ionicons name="close-circle" size={17} color={theme.text3} />
-            </Pressable>
-          )}
+          <View
+            style={[
+              styles.searchBar,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Ionicons name="search" size={16} color={theme.text3} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search offline guides…"
+              placeholderTextColor={theme.text3}
+              returnKeyType="search"
+              style={[styles.searchInput, { color: theme.text }, WEB_INPUT_STYLE]}
+            />
+            {query.length > 0 && (
+              <Pressable
+                onPress={() => setQuery("")}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                hitSlop={8}
+              >
+                <Ionicons name="close-circle" size={17} color={theme.text3} />
+              </Pressable>
+            )}
+          </View>
         </View>
 
         {/* Horizontal Category Filter Pills */}
@@ -116,23 +154,29 @@ export function BrowseFallbackScreen({
         >
           <Pressable
             onPress={() => setSelectedCat("all")}
-            style={[
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedCat === "all" }}
+            style={({ pressed }) => [
               styles.catPill,
               {
                 backgroundColor:
                   selectedCat === "all" ? theme.blue : theme.surface,
                 borderColor:
                   selectedCat === "all" ? theme.blue : theme.border,
+                opacity: pressed ? 0.8 : 1,
               },
             ]}
           >
             <Text
               style={[
                 styles.catText,
-                { color: selectedCat === "all" ? "#FFFFFF" : theme.text },
+                {
+                  color: selectedCat === "all" ? "#FFFFFF" : theme.text,
+                  fontWeight: selectedCat === "all" ? "600" : "500",
+                },
               ]}
             >
-              All ({store.listCards().length})
+              All ({totalCount})
             </Text>
           </Pressable>
 
@@ -142,18 +186,24 @@ export function BrowseFallbackScreen({
               <Pressable
                 key={cat.id}
                 onPress={() => setSelectedCat(cat.id)}
-                style={[
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={({ pressed }) => [
                   styles.catPill,
                   {
                     backgroundColor: active ? theme.blue : theme.surface,
                     borderColor: active ? theme.blue : theme.border,
+                    opacity: pressed ? 0.8 : 1,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.catText,
-                    { color: active ? "#FFFFFF" : theme.text },
+                    {
+                      color: active ? "#FFFFFF" : theme.text,
+                      fontWeight: active ? "600" : "500",
+                    },
                   ]}
                 >
                   {cat.label}
@@ -163,50 +213,144 @@ export function BrowseFallbackScreen({
           })}
         </ScrollView>
 
-        {/* Clean Card List */}
-        <View style={styles.list}>
-          {cards.map((card) => (
-            <Pressable
-              key={card.card_id}
-              onPress={() => onSelectCard(card)}
-              style={({ pressed }) => [
-                styles.rowCard,
-                {
-                  backgroundColor: theme.surface,
-                  borderColor: theme.border,
-                  opacity: pressed ? 0.8 : 1,
-                },
+        {/* Apple Health Inset-Grouped List or Calm Empty State */}
+        <View style={styles.paddedBlock}>
+          {cards.length > 0 ? (
+            <View
+              style={[
+                styles.groupCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
               ]}
             >
-              <View style={styles.rowTextWrap}>
-                <Text style={[styles.rowTitle, { color: theme.text }]}>
-                  {card.title}
-                </Text>
-                <Text
-                  numberOfLines={2}
-                  style={[styles.rowSub, { color: theme.text2 }]}
-                >
-                  {card.summary}
-                </Text>
+              {cards.map((card, index) => (
+                <React.Fragment key={card.card_id}>
+                  {index > 0 && (
+                    <View
+                      style={[styles.divider, { backgroundColor: theme.border }]}
+                    />
+                  )}
+                  <Pressable
+                    onPress={() => handleSelectCard(card)}
+                    accessibilityRole="button"
+                    accessibilityLabel={card.title}
+                    style={({ pressed }) => [
+                      styles.listRow,
+                      pressed && { backgroundColor: theme.surface2 },
+                    ]}
+                  >
+                    <View style={styles.rowTextWrap}>
+                      <Text
+                        numberOfLines={2}
+                        style={[styles.rowTitle, { color: theme.text }]}
+                      >
+                        {card.title}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        style={[styles.rowSub, { color: theme.text2 }]}
+                      >
+                        {card.summary}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={16}
+                      color={theme.text3}
+                    />
+                  </Pressable>
+                </React.Fragment>
+              ))}
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.emptyCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <View
+                style={[
+                  styles.emptyIconWrap,
+                  { backgroundColor: theme.surface2 },
+                ]}
+              >
+                <Ionicons name="search" size={18} color={theme.text3} />
               </View>
-              <Ionicons name="chevron-forward" size={16} color={theme.text3} />
-            </Pressable>
-          ))}
-        </View>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                No matching guides
+              </Text>
+              <Text style={[styles.emptySub, { color: theme.text2 }]}>
+                Try a shorter keyword or browse all offline guides.
+              </Text>
+              <View style={styles.emptyActions}>
+                {hasActiveFilter && (
+                  <Pressable
+                    onPress={handleClearSearch}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    style={({ pressed }) => [
+                      styles.clearPill,
+                      {
+                        backgroundColor: theme.surface2,
+                        opacity: pressed ? 0.75 : 1,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.clearPillText, { color: theme.blue }]}>
+                      Clear search
+                    </Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  onPress={onPressEmergency}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call ${emergencyNumber}`}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.callPill,
+                    {
+                      backgroundColor: theme.redSoft,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  <Ionicons name="call" size={14} color={theme.red} />
+                  <Text style={[styles.callPillText, { color: theme.red }]}>
+                    Call {emergencyNumber}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
 
-        {/* Bottom Emergency 112 Action */}
-        <Pressable
-          onPress={onPressEmergency}
-          style={({ pressed }) => [
-            styles.sosBtn,
-            { backgroundColor: theme.red, opacity: pressed ? 0.85 : 1 },
-          ]}
-        >
-          <Ionicons name="call" size={18} color="#FFFFFF" />
-          <Text style={styles.sosText}>
-            Emergency · Call {emergencyNumber}
-          </Text>
-        </Pressable>
+          {/* Quiet Emergency Footer Action */}
+          {cards.length > 0 && (
+            <View style={styles.footerRow}>
+              <Text style={[styles.footerLabel, { color: theme.text2 }]}>
+                Need urgent help?
+              </Text>
+              <Pressable
+                onPress={onPressEmergency}
+                accessibilityRole="button"
+                accessibilityLabel={`Call ${emergencyNumber}`}
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.callPill,
+                  {
+                    backgroundColor: theme.redSoft,
+                    opacity: pressed ? 0.75 : 1,
+                  },
+                ]}
+              >
+                <Ionicons name="call" size={14} color={theme.red} />
+                <Text style={[styles.callPillText, { color: theme.red }]}>
+                  Call {emergencyNumber}
+                </Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -214,24 +358,38 @@ export function BrowseFallbackScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  container: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 24,
-    gap: 12,
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 2,
+    paddingBottom: 8,
   },
   backRow: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: 2,
   },
   backText: {
     fontSize: 15,
     fontWeight: "600",
   },
+  countText: {
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  container: {
+    paddingTop: 4,
+    paddingBottom: 28,
+    gap: 14,
+  },
+  paddedBlock: {
+    paddingHorizontal: 20,
+    gap: 14,
+  },
   heading: {
-    fontSize: 24,
+    fontSize: 25,
     fontWeight: "700",
     letterSpacing: -0.5,
     lineHeight: 30,
@@ -240,10 +398,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderRadius: 13,
+    borderRadius: 14,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
   },
   searchInput: {
     flex: 1,
@@ -255,59 +413,117 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   catRow: {
-    gap: 7,
+    paddingHorizontal: 20,
+    gap: 8,
     paddingVertical: 2,
   },
   catPill: {
     flexShrink: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
   },
   catText: {
     fontSize: 13,
-    fontWeight: "600",
   },
-  list: {
-    gap: 8,
+  groupCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: "hidden",
   },
-  rowCard: {
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 16,
+  },
+  listRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 10,
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 14,
+    gap: 12,
+    paddingHorizontal: 16,
     paddingVertical: 13,
   },
   rowTextWrap: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
+    gap: 2,
   },
   rowTitle: {
     fontSize: 15,
     fontWeight: "600",
+    lineHeight: 20,
   },
   rowSub: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 18,
   },
-  sosBtn: {
+  emptyCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 28,
+    alignItems: "center",
+    gap: 8,
+  },
+  emptyIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 2,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: -0.2,
+  },
+  emptySub: {
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    maxWidth: 260,
+  },
+  emptyActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 8,
+  },
+  clearPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  clearPillText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 16,
-    marginTop: 4,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
-  sosText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "700",
+  footerLabel: {
+    fontSize: 13,
+    fontWeight: "500",
+  },
+  callPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  callPillText: {
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

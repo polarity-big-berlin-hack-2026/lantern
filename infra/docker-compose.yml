@@ -23,6 +23,20 @@ services:
     environment:
       CLICKHOUSE_DB: emergency_assistant
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    # Fail closed if .env lacks a strong CLICKHOUSE_PASSWORD or non-default CLICKHOUSE_USER
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -z "$$CLICKHOUSE_PASSWORD" ] || [ "$${#CLICKHOUSE_PASSWORD}" -lt 16 ]; then
+          echo "ERROR: CLICKHOUSE_PASSWORD must be set in .env (minimum 16 characters)" >&2
+          exit 1
+        fi
+        if [ -z "$$CLICKHOUSE_USER" ] || [ "$$CLICKHOUSE_USER" = "default" ]; then
+          echo "ERROR: CLICKHOUSE_USER must be set to a non-default username in .env" >&2
+          exit 1
+        fi
+        exec /entrypoint.sh
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ../server/db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
@@ -54,8 +68,11 @@ services:
         required: true
     environment:
       PORT: "8080"
+      # Local loopback-only dev overrides (production server/Dockerfile defaults REQUIRE_HTTPS=true)
+      REQUIRE_HTTPS: "false"
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_SECURE: "false"
       CLICKHOUSE_DATABASE: emergency_assistant
 
   worker:
@@ -80,6 +97,7 @@ services:
     environment:
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_SECURE: "false"
       CLICKHOUSE_DATABASE: emergency_assistant
       PIPELINE_INTERVAL_SECONDS: "21600"
 

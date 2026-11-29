@@ -45,6 +45,8 @@ MAX_ADAPTER_BYTES = 50 * 1024 * 1024
 MAX_ADAPTER_BASE64_BYTES = (MAX_ADAPTER_BYTES * 4) // 3 + 16
 DB_STATEMENT_TIMEOUT_MS = 10_000
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_CARD_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+_MAX_INT32 = 2_147_483_647
 
 
 def utc_now_iso() -> str:
@@ -162,7 +164,10 @@ class LanternStore:
         if self._pg_connect_kwargs() is not None:
             return None
         host = os.getenv("CLICKHOUSE_HOST", "").strip()
-        if not host:
+        user = os.getenv("CLICKHOUSE_USER", "").strip()
+        password = os.getenv("CLICKHOUSE_PASSWORD", "").strip()
+        # Fail closed: never connect to ClickHouse with empty credentials or default password
+        if not host or not user or not password:
             return None
         try:
             import clickhouse_connect  # type: ignore
@@ -170,10 +175,10 @@ class LanternStore:
             return clickhouse_connect.get_client(
                 host=host,
                 port=int(os.getenv("CLICKHOUSE_PORT", "8123")),
-                username=os.getenv("CLICKHOUSE_USER", "default"),
-                password=os.getenv("CLICKHOUSE_PASSWORD", ""),
+                username=user,
+                password=password,
                 database=os.getenv("CLICKHOUSE_DATABASE", "emergency_assistant"),
-                secure=os.getenv("CLICKHOUSE_SECURE", "false").lower() == "true",
+                secure=os.getenv("CLICKHOUSE_SECURE", "true").lower() == "true",
                 connect_timeout=10,
                 send_receive_timeout=15,
                 settings={"max_execution_time": max(1, DB_STATEMENT_TIMEOUT_MS // 1000)},
@@ -863,21 +868,36 @@ class LanternStore:
             if not isinstance(q_hash, str) or not _SHA256_HEX_RE.fullmatch(q_hash):
                 continue
             selected_card_id = ev.get("selected_card_id")
-            if not isinstance(selected_card_id, str) or not selected_card_id.strip():
+            if (
+                not isinstance(selected_card_id, str)
+                or len(selected_card_id) > 80
+                or not _CARD_ID_RE.fullmatch(selected_card_id.strip())
+            ):
                 continue
             predicted_raw = ev.get("predicted_card_ids", [])
             predicted_ids = (
-                [str(cid)[:80] for cid in predicted_raw[:5]]
+                [
+                    cid.strip()
+                    for cid in predicted_raw[:5]
+                    if isinstance(cid, str)
+                    and len(cid.strip()) <= 80
+                    and _CARD_ID_RE.fullmatch(cid.strip())
+                ]
                 if isinstance(predicted_raw, list)
                 else []
             )
+            try:
+                adapter_ver = max(0, min(int(ev.get("adapter_version", 0)), _MAX_INT32))
+                latency_ms = max(0, min(int(ev.get("latency_ms", 0)), 600_000))
+            except (TypeError, ValueError):
+                continue
             sanitized.append(
                 {
                     "query_sha256": q_hash,
                     "predicted_card_ids": predicted_ids,
-                    "selected_card_id": selected_card_id.strip()[:80],
-                    "adapter_version": max(0, int(ev.get("adapter_version", 0))),
-                    "latency_ms": max(0, min(int(ev.get("latency_ms", 0)), 600_000)),
+                    "selected_card_id": selected_card_id.strip(),
+                    "adapter_version": adapter_ver,
+                    "latency_ms": latency_ms,
                     "created_at": str(ev.get("created_at") or utc_now_iso())[:64],
                 }
             )

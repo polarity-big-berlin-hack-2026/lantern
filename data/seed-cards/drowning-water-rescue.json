@@ -36,7 +36,8 @@
         "id": "victim_location",
         "type": "question",
         "headline": "Call 911 / 112 \u2014 Is the Person Still in Water?",
-        "instruction": "Shout for help\u2014have someone call 911 / 112 and grab an AED now. Is the victim still in the water or safely out?",
+        "instruction": "Shout for help\u2014have someone call 911 / 112 and grab an AED now. Do NOT jump into deep or moving water. Is the victim still in the water or safely out?",
+        "warning": "Never jump into deep, cold, or moving water without rescue training and flotation.",
         "call_emergency_prompt": true,
         "options": [
           {
@@ -53,7 +54,7 @@
       },
       "reach_throw_row": {
         "id": "reach_throw_row",
-        "type": "action",
+        "type": "question",
         "headline": "Reach or Throw \u2014 Don't Go",
         "instruction": "Stay low and REACH with a pole, paddle, or towel, or THROW anything buoyant (ring, cooler, rope). Enter water ONLY if trained with flotation held between you and them.",
         "warning": "Never swim directly up to a struggling person without flotation between you.",
@@ -62,8 +63,21 @@
             "label": "Victim is safely out of the water",
             "next_node_id": "check_breathing",
             "style": "primary"
+          },
+          {
+            "label": "Too far or swift/unsafe water \u2014 stay on shore",
+            "next_node_id": "stay_on_shore_rescue",
+            "style": "danger"
           }
         ]
+      },
+      "stay_on_shore_rescue": {
+        "id": "stay_on_shore_rescue",
+        "type": "terminal",
+        "headline": "Stay on Shore & Guide Water Rescue",
+        "instruction": "Do NOT enter dangerous water. Keep your eyes fixed on the victim's exact location, throw any buoyant item if within range, and direct 911 / water rescue crews straight to the spot.",
+        "call_emergency_prompt": true,
+        "options": []
       },
       "check_breathing": {
         "id": "check_breathing",
@@ -102,7 +116,7 @@
         "id": "recovery_and_warm",
         "type": "terminal",
         "headline": "Recovery Position & Prevent Hypothermia",
-        "instruction": "Roll onto their side so fluids drain, remove wet clothes if possible, and wrap in dry blankets. Watch breathing closely\u2014start rescue breaths and CPR if it stops.",
+        "instruction": "Roll onto their side so fluids drain (protecting head and neck inline if a diving injury is possible), remove wet clothes if possible, and wrap in dry blankets. Watch breathing closely\u2014start rescue breaths and CPR if it stops.",
         "call_emergency_prompt": true,
         "options": []
       },

@@ -10,11 +10,11 @@ import {
   getCurrentNode,
   getStepNumber,
   goBack,
+  isStepEmergencyCallRecommended,
   isTerminalNode,
   jumpToHistoryIndex,
   restartTree,
   selectOption,
-  shouldPromptEmergencyCall,
   type TreeSession,
 } from "../../engine/decisionTree";
 import type { LanternTheme } from "../theme";
@@ -47,12 +47,24 @@ function buildSpeechScript(node: DecisionNode): string {
   return parts.join(". ");
 }
 
+function formatSourcesSummary(sources: EmergencyPlanCard["sources"]): string {
+  const names: string[] = [];
+  for (const source of sources) {
+    const shortName = source.name.split(/\s+[\u2014\u2013|]\s+/)[0]?.trim();
+    if (shortName && !names.includes(shortName)) {
+      names.push(shortName);
+    }
+  }
+  if (names.length === 0) return "";
+  if (names.length <= 2) return names.join(" \u00B7 ");
+  return `${names.slice(0, 2).join(" \u00B7 ")} +${names.length - 2} more`;
+}
+
 export function DecisionTreeScreen({
   theme,
   tts,
   matchedCards,
   initialCard,
-  userQuery,
   emergencyNumber,
   autoSpeakSteps,
   onToggleAutoSpeak,
@@ -63,14 +75,17 @@ export function DecisionTreeScreen({
   const [session, setSession] = useState<TreeSession>(() =>
     createTreeSession(initialCard)
   );
+  const [showHistory, setShowHistory] = useState(false);
   const [showDoNot, setShowDoNot] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   const node = getCurrentNode(session);
   const terminal = isTerminalNode(session);
-  const showSos = shouldPromptEmergencyCall(session);
+  const showStepCallPill = isStepEmergencyCallRecommended(session);
   const stepNum = getStepNumber(session);
+  const completedCount = session.completedSteps.length;
+  const sourcesSummary = formatSourcesSummary(session.card.sources);
 
   const stopSpeech = useCallback(() => {
     tts.stop();
@@ -101,32 +116,19 @@ export function DecisionTreeScreen({
   useEffect(() => {
     stopSpeech();
     setSession(createTreeSession(initialCard));
+    setShowHistory(false);
     setShowDoNot(false);
   }, [initialCard.card_id, stopSpeech]);
 
-  // Auto-read step aloud when autoSpeakSteps is ON; always stop previous speech on node change
-  const hasCompletedTrail = session.completedSteps.length > 0;
+  // Auto-read step aloud when autoSpeakSteps is ON; reset scroll cleanly to top on every step change
   useEffect(() => {
     stopSpeech();
+    setShowHistory(false);
     if (autoSpeakSteps) {
       speakNode(node);
     }
-    const t = setTimeout(() => {
-      if (hasCompletedTrail) {
-        scrollRef.current?.scrollToEnd({ animated: true });
-      } else {
-        scrollRef.current?.scrollTo({ y: 0, animated: false });
-      }
-    }, 90);
-    return () => clearTimeout(t);
-  }, [
-    node.id,
-    session.card.card_id,
-    hasCompletedTrail,
-    autoSpeakSteps,
-    speakNode,
-    stopSpeech,
-  ]);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [node.id, session.card.card_id, autoSpeakSteps, speakNode, stopSpeech]);
 
   // Countdown timer for nodes with timer_seconds
   const [remainingSec, setRemainingSec] = useState<number>(
@@ -191,15 +193,19 @@ export function DecisionTreeScreen({
   };
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.flex}
-      contentContainerStyle={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Top Navigation Row */}
-      <View style={styles.navRow}>
-        <Pressable onPress={handleBack} style={styles.navBtn} hitSlop={10}>
+    <View style={styles.flex}>
+      {/* Pinned Sub-Navigation Bar (always accessible, never clipped by scroll) */}
+      <View style={[styles.navRow, { backgroundColor: theme.bg }]}>
+        <Pressable
+          onPress={handleBack}
+          style={({ pressed }) => [
+            styles.navBtn,
+            { opacity: pressed ? 0.6 : 1 },
+          ]}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={canGoBack(session) ? "Undo previous step" : "New emergency"}
+        >
           <Ionicons name="chevron-back" size={18} color={theme.blue} />
           <Text style={[styles.navText, { color: theme.blue }]}>
             {canGoBack(session) ? "Undo" : "New"}
@@ -207,444 +213,560 @@ export function DecisionTreeScreen({
         </Pressable>
 
         <View style={styles.navRightGroup}>
+          {canGoBack(session) && (
+            <Pressable
+              onPress={() => {
+                stopSpeech();
+                Haptics.selectionAsync().catch(() => {});
+                setShowHistory(false);
+                setShowDoNot(false);
+                setSession((s) => restartTree(s));
+              }}
+              hitSlop={10}
+              style={({ pressed }) => ({ opacity: pressed ? 0.55 : 1 })}
+              accessibilityRole="button"
+              accessibilityLabel="Restart steps"
+            >
+              <Text style={[styles.resetText, { color: theme.text2 }]}>
+                Reset
+              </Text>
+            </Pressable>
+          )}
+
           <Pressable
             onPress={handleToggleAutoVoice}
             hitSlop={8}
-            style={[
-              styles.voiceTogglePill,
+            accessibilityRole="switch"
+            accessibilityState={{ checked: autoSpeakSteps }}
+            accessibilityLabel={
+              autoSpeakSteps
+                ? "Auto-read steps enabled"
+                : "Auto-read steps disabled"
+            }
+            style={({ pressed }) => [
+              styles.autoVoiceBtn,
               {
-                backgroundColor: autoSpeakSteps ? theme.blue : theme.surface,
-                borderColor: autoSpeakSteps ? theme.blue : theme.border,
+                backgroundColor: autoSpeakSteps
+                  ? theme.surface2
+                  : "transparent",
+                opacity: pressed ? 0.65 : 1,
               },
             ]}
           >
             <Ionicons
               name={autoSpeakSteps ? "volume-high" : "volume-mute"}
-              size={14}
-              color={autoSpeakSteps ? "#FFFFFF" : theme.text2}
+              size={16}
+              color={autoSpeakSteps ? theme.blue : theme.text3}
             />
-            <Text
-              style={[
-                styles.voiceToggleText,
-                { color: autoSpeakSteps ? "#FFFFFF" : theme.text2 },
-              ]}
-            >
-              Auto voice
-            </Text>
           </Pressable>
-
-          {canGoBack(session) && (
-            <Pressable
-              onPress={() => {
-                stopSpeech();
-                setSession((s) => restartTree(s));
-              }}
-              hitSlop={10}
-            >
-              <Text style={[styles.navText, { color: theme.text2 }]}>
-                Reset
-              </Text>
-            </Pressable>
-          )}
         </View>
       </View>
 
-      {/* Compact User Query Bubble (Option B context) */}
-      {!!userQuery?.trim() && (
-        <View
-          style={[styles.queryBubble, { backgroundColor: theme.surface2 }]}
-        >
-          <Text
-            numberOfLines={2}
-            style={[styles.queryText, { color: theme.text2 }]}
-          >
-            “{userQuery.trim()}”
-          </Text>
-        </View>
-      )}
-
-      {/* Multi-Card Switcher Pills */}
-      {matchedCards.length > 1 && (
-        <ScrollView
-          horizontal
-          style={styles.switcherScroll}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.switcherRow}
-        >
-          {matchedCards.map((c) => {
-            const active = c.card_id === session.card.card_id;
-            return (
-              <Pressable
-                key={c.card_id}
-                onPress={() => onSwitchCard(c)}
-                style={[
-                  styles.switcherPill,
-                  {
-                    backgroundColor: active ? theme.blue : theme.surface,
-                    borderColor: active ? theme.blue : theme.border,
-                  },
-                ]}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.switcherText,
-                    { color: active ? "#FFFFFF" : theme.text },
-                  ]}
-                >
-                  {c.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      )}
-
-      {/* Emergency SOS Banner */}
-      {showSos && (
-        <Pressable
-          onPress={onPressEmergency}
-          style={({ pressed }) => [
-            styles.sosBanner,
-            { backgroundColor: theme.red, opacity: pressed ? 0.88 : 1 },
-          ]}
-        >
-          <View style={styles.sosBannerLeft}>
-            <Ionicons name="call" size={18} color="#FFFFFF" />
-            <Text style={styles.sosBannerText}>
-              Call {emergencyNumber} immediately
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
-        </Pressable>
-      )}
-
-      {/* Card Title Subtitle */}
-      <Text style={[styles.cardMeta, { color: theme.text2 }]}>
-        {session.card.title}
-      </Text>
-
-      {/* Option B: Collapsed Completed Steps Trail */}
-      {session.completedSteps.length > 0 && (
-        <View style={styles.trailStack}>
-          {session.completedSteps.map((step, idx) => {
-            const doneNode = session.card.decision_tree.nodes[step.nodeId];
-            if (!doneNode) return null;
-            return (
-              <Pressable
-                key={`${step.nodeId}-${idx}`}
-                onPress={() => {
-                  stopSpeech();
-                  Haptics.selectionAsync().catch(() => {});
-                  setSession((s) => jumpToHistoryIndex(s, idx));
-                }}
-                style={({ pressed }) => [
-                  styles.trailRow,
-                  {
-                    backgroundColor: theme.surface,
-                    borderColor: theme.border,
-                    opacity: pressed ? 0.55 : 0.78,
-                  },
-                ]}
-              >
-                <View style={styles.trailLeft}>
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={16}
-                    color={theme.green}
-                  />
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.trailHeadline, { color: theme.text }]}
-                  >
-                    {doneNode.headline}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.trailAnswerPill,
-                    { backgroundColor: theme.surface2 },
-                  ]}
-                >
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.trailAnswerText, { color: theme.text2 }]}
-                  >
-                    {step.chosenLabel}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
-
-      {/* Option B: Prominent Active Step Card with Built-In Text-to-Voice */}
-      <View
-        style={[
-          styles.stepCard,
-          {
-            backgroundColor: theme.surface,
-            borderColor: terminal ? theme.green : theme.blue,
-          },
-        ]}
+      <ScrollView
+        ref={scrollRef}
+        style={styles.flex}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.stepTopRow}>
-          <View style={styles.stepBadgeRow}>
-            {terminal ? (
-              <View
-                style={[
-                  styles.terminalBadge,
-                  { backgroundColor: theme.greenSoft },
-                ]}
-              >
-                <Ionicons
-                  name="checkmark-circle"
-                  size={13}
-                  color={theme.green}
-                />
-                <Text style={[styles.terminalText, { color: theme.green }]}>
-                  Final Step
-                </Text>
-              </View>
-            ) : (
-              <Text style={[styles.nowLabel, { color: theme.blue }]}>
-                NOW · STEP {stepNum}
-              </Text>
-            )}
-          </View>
-
-          {/* One-Tap Text-to-Voice Read Aloud Button */}
-          <Pressable
-            onPress={handleToggleSpeakNow}
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.speakBtn,
-              {
-                backgroundColor: isSpeaking ? theme.blue : theme.surface2,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
+        {/* Slim Multi-Card Switcher (only when multiple protocols matched) */}
+        {matchedCards.length > 1 && (
+          <ScrollView
+            horizontal
+            style={styles.switcherScroll}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.switcherRow}
           >
-            <Ionicons
-              name={isSpeaking ? "stop" : "volume-high"}
-              size={14}
-              color={isSpeaking ? "#FFFFFF" : theme.text}
-            />
-            <Text
-              style={[
-                styles.speakBtnText,
-                { color: isSpeaking ? "#FFFFFF" : theme.text },
-              ]}
-            >
-              {isSpeaking ? "Stop" : "Listen"}
-            </Text>
-          </Pressable>
-        </View>
-
-        <Text style={[styles.headline, { color: theme.text }]}>
-          {node.headline}
-        </Text>
-        <Text style={[styles.instruction, { color: theme.text2 }]}>
-          {node.instruction}
-        </Text>
-
-        {/* Optional Warning Callout */}
-        {!!node.warning && (
-          <View
-            style={[styles.warningBox, { backgroundColor: theme.amberSoft }]}
-          >
-            <Ionicons name="warning" size={16} color={theme.amber} />
-            <Text style={[styles.warningText, { color: theme.text }]}>
-              {node.warning}
-            </Text>
-          </View>
-        )}
-
-        {/* Optional Countdown Timer */}
-        {!!node.timer_seconds && (
-          <View
-            style={[styles.timerBox, { backgroundColor: theme.surface2 }]}
-          >
-            <View style={styles.timerMeta}>
-              <Text style={[styles.timerLabel, { color: theme.text2 }]}>
-                TIMER
-              </Text>
-              <Text style={[styles.timerValue, { color: theme.text }]}>
-                {formatSeconds(remainingSec)}
-              </Text>
-            </View>
-            <View style={styles.timerActions}>
-              <Pressable
-                onPress={() => {
-                  if (remainingSec === 0) setRemainingSec(node.timer_seconds!);
-                  setTimerRunning((r) => !r);
-                }}
-                style={[styles.timerBtn, { backgroundColor: theme.blue }]}
-              >
-                <Text style={styles.timerBtnText}>
-                  {timerRunning
-                    ? "Pause"
-                    : remainingSec === 0
-                    ? "Restart"
-                    : "Start"}
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={() => {
-                  setTimerRunning(false);
-                  setRemainingSec(node.timer_seconds!);
-                }}
-                style={[
-                  styles.timerResetBtn,
-                  { backgroundColor: theme.surface3 },
-                ]}
-              >
-                <Ionicons name="refresh" size={16} color={theme.text} />
-              </Pressable>
-            </View>
-          </View>
-        )}
-
-        {/* Large Thumb-Friendly Options Inside Active Card */}
-        {!terminal && node.options && node.options.length > 0 && (
-          <View style={styles.optionsStack}>
-            {node.options.map((opt) => {
-              const isDanger = opt.style === "danger";
-              const isPrimary = !opt.style || opt.style === "primary";
-              const bg = isDanger
-                ? theme.red
-                : isPrimary
-                ? theme.blue
-                : theme.surface2;
-              const fg = isDanger || isPrimary ? "#FFFFFF" : theme.text;
-
+            {matchedCards.map((c) => {
+              const active = c.card_id === session.card.card_id;
               return (
                 <Pressable
-                  key={`${opt.next_node_id}-${opt.label}`}
-                  onPress={() => handleOption(opt.next_node_id, opt.label)}
+                  key={c.card_id}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    onSwitchCard(c);
+                  }}
                   style={({ pressed }) => [
-                    styles.optionBtn,
+                    styles.switcherPill,
                     {
-                      backgroundColor: bg,
-                      borderColor: isDanger || isPrimary ? bg : theme.border,
-                      opacity: pressed ? 0.82 : 1,
+                      backgroundColor: active ? theme.surface2 : "transparent",
+                      borderColor: theme.border,
+                      opacity: pressed ? 0.72 : 1,
                     },
                   ]}
                 >
-                  <Text style={[styles.optionText, { color: fg }]}>
-                    {opt.label}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.switcherText,
+                      {
+                        color: active ? theme.blue : theme.text2,
+                        fontWeight: active ? "600" : "500",
+                      },
+                    ]}
+                  >
+                    {c.title}
                   </Text>
                 </Pressable>
               );
             })}
+          </ScrollView>
+        )}
+
+        {/* Calm Card Title */}
+        <Text
+          numberOfLines={2}
+          style={[styles.cardTitle, { color: theme.text2 }]}
+        >
+          {session.card.title}
+        </Text>
+
+        {/* Collapsible Completed Steps Summary (collapsed by default) */}
+        {completedCount > 0 && (
+          <View
+            style={[
+              styles.historyCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setShowHistory((v) => !v);
+              }}
+              style={({ pressed }) => [
+                styles.historyHeader,
+                { opacity: pressed ? 0.7 : 1 },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showHistory }}
+            >
+              <View style={styles.historyHeaderLeft}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={16}
+                  color={theme.green}
+                />
+                <Text style={[styles.historyHeaderText, { color: theme.text2 }]}>
+                  {completedCount === 1
+                    ? "1 previous step"
+                    : `${completedCount} previous steps`}
+                </Text>
+              </View>
+              <Ionicons
+                name={showHistory ? "chevron-up" : "chevron-down"}
+                size={15}
+                color={theme.text3}
+              />
+            </Pressable>
+
+            {showHistory && (
+              <View
+                style={[styles.historyList, { borderTopColor: theme.border }]}
+              >
+                {session.completedSteps.map((step, idx) => {
+                  const doneNode =
+                    session.card.decision_tree.nodes[step.nodeId];
+                  if (!doneNode) return null;
+                  return (
+                    <React.Fragment key={`${step.nodeId}-${idx}`}>
+                      {idx > 0 && (
+                        <View
+                          style={[
+                            styles.insetDivider,
+                            { backgroundColor: theme.border },
+                          ]}
+                        />
+                      )}
+                      <Pressable
+                        onPress={() => {
+                          stopSpeech();
+                          Haptics.selectionAsync().catch(() => {});
+                          setShowHistory(false);
+                          setSession((s) => jumpToHistoryIndex(s, idx));
+                        }}
+                        style={({ pressed }) => [
+                          styles.historyRow,
+                          { opacity: pressed ? 0.6 : 1 },
+                        ]}
+                      >
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={14}
+                          color={theme.green}
+                          style={styles.historyRowIcon}
+                        />
+                        <View style={styles.historyRowBody}>
+                          <Text
+                            style={[
+                              styles.historyRowHeadline,
+                              { color: theme.text },
+                            ]}
+                          >
+                            {`Step ${idx + 1} \u00B7 ${doneNode.headline}`}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.historyRowChoice,
+                              { color: theme.text2 },
+                            ]}
+                          >
+                            {step.chosenLabel}
+                          </Text>
+                        </View>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={14}
+                          color={theme.text3}
+                          style={styles.historyRowChevron}
+                        />
+                      </Pressable>
+                    </React.Fragment>
+                  );
+                })}
+              </View>
+            )}
           </View>
         )}
 
-        {/* Terminal Actions */}
-        {terminal && (
-          <View style={styles.optionsStack}>
-            <Pressable
-              onPress={() => {
-                stopSpeech();
-                setSession((s) => restartTree(s));
-              }}
-              style={({ pressed }) => [
-                styles.optionBtn,
-                {
-                  backgroundColor: theme.surface2,
-                  borderColor: theme.border,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.optionText, { color: theme.text }]}>
-                Review Steps Again
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                stopSpeech();
-                onExit();
-              }}
-              style={({ pressed }) => [
-                styles.optionBtn,
-                {
-                  backgroundColor: theme.blue,
-                  borderColor: theme.blue,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.optionText, { color: "#FFFFFF" }]}>
-                Done · Back to Help
-              </Text>
-            </Pressable>
-          </View>
-        )}
-      </View>
-
-      {/* Collapsible "Do Not" Safety Warnings */}
-      {session.card.do_not && session.card.do_not.length > 0 && (
+        {/* Calm, Spacious Active Step Card */}
         <View
           style={[
-            styles.doNotCard,
-            { backgroundColor: theme.surface, borderColor: theme.border },
+            styles.stepCard,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+            },
           ]}
         >
-          <Pressable
-            onPress={() => setShowDoNot((v) => !v)}
-            style={styles.doNotHeader}
-          >
-            <View style={styles.doNotHeaderLeft}>
-              <Ionicons name="ban" size={16} color={theme.red} />
-              <Text style={[styles.doNotTitle, { color: theme.text }]}>
-                Do Not ({session.card.do_not.length})
-              </Text>
-            </View>
-            <Ionicons
-              name={showDoNot ? "chevron-up" : "chevron-down"}
-              size={16}
-              color={theme.text3}
-            />
-          </Pressable>
-          {showDoNot && (
-            <View style={[styles.doNotBody, { borderTopColor: theme.border }]}>
-              {session.card.do_not.map((item, idx) => (
-                <Text
-                  key={idx}
-                  style={[styles.doNotItem, { color: theme.text2 }]}
+          <View style={styles.stepTopRow}>
+            <View style={styles.stepBadgeRow}>
+              {terminal ? (
+                <View
+                  style={[
+                    styles.terminalBadge,
+                    { backgroundColor: theme.greenSoft },
+                  ]}
                 >
-                  • {item}
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={13}
+                    color={theme.green}
+                  />
+                  <Text style={[styles.terminalText, { color: theme.green }]}>
+                    Final Step
+                  </Text>
+                </View>
+              ) : (
+                <Text style={[styles.stepEyebrow, { color: theme.text3 }]}>
+                  STEP {stepNum}
                 </Text>
-              ))}
+              )}
+            </View>
+
+            {/* Quiet Minimal Read-Aloud Chip */}
+            <Pressable
+              onPress={handleToggleSpeakNow}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isSpeaking ? "Stop reading step aloud" : "Listen to this step"
+              }
+              style={({ pressed }) => [
+                styles.speakBtn,
+                {
+                  backgroundColor: isSpeaking ? theme.blue : theme.surface2,
+                  opacity: pressed ? 0.78 : 1,
+                },
+              ]}
+            >
+              <Ionicons
+                name={isSpeaking ? "stop" : "volume-high"}
+                size={13}
+                color={isSpeaking ? "#FFFFFF" : theme.text2}
+              />
+              <Text
+                style={[
+                  styles.speakBtnText,
+                  { color: isSpeaking ? "#FFFFFF" : theme.text2 },
+                ]}
+              >
+                {isSpeaking ? "Stop" : "Listen"}
+              </Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.copyGroup}>
+            <Text style={[styles.headline, { color: theme.text }]}>
+              {node.headline}
+            </Text>
+            <Text style={[styles.instruction, { color: theme.text2 }]}>
+              {node.instruction}
+            </Text>
+          </View>
+
+          {/* Compact Inline Emergency Call Pill - ONLY when this step explicitly prompts calling */}
+          {showStepCallPill && (
+            <Pressable
+              onPress={onPressEmergency}
+              accessibilityRole="button"
+              accessibilityLabel={`Call emergency ${emergencyNumber}`}
+              style={({ pressed }) => [
+                styles.inlineCallPill,
+                {
+                  backgroundColor: theme.redSoft,
+                  borderColor: theme.redSoft,
+                  opacity: pressed ? 0.76 : 1,
+                },
+              ]}
+            >
+              <Ionicons name="call" size={14} color={theme.red} />
+              <Text style={[styles.inlineCallText, { color: theme.red }]}>
+                Call {emergencyNumber}
+              </Text>
+            </Pressable>
+          )}
+
+          {/* Sleek Left-Accent Caution Strip */}
+          {!!node.warning && (
+            <View
+              style={[styles.warningBox, { backgroundColor: theme.amberSoft }]}
+            >
+              <View
+                style={[styles.warningAccent, { backgroundColor: theme.amber }]}
+              />
+              <View style={styles.warningContent}>
+                <Ionicons
+                  name="warning"
+                  size={15}
+                  color={theme.amber}
+                  style={styles.warningIcon}
+                />
+                <Text style={[styles.warningText, { color: theme.text }]}>
+                  {node.warning}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* Countdown Timer */}
+          {!!node.timer_seconds && (
+            <View
+              style={[styles.timerBox, { backgroundColor: theme.surface2 }]}
+            >
+              <View style={styles.timerMeta}>
+                <Text style={[styles.timerLabel, { color: theme.text3 }]}>
+                  TIMER
+                </Text>
+                <Text style={[styles.timerValue, { color: theme.text }]}>
+                  {formatSeconds(remainingSec)}
+                </Text>
+              </View>
+              <View style={styles.timerActions}>
+                <Pressable
+                  onPress={() => {
+                    if (remainingSec === 0) setRemainingSec(node.timer_seconds!);
+                    setTimerRunning((r) => !r);
+                  }}
+                  style={({ pressed }) => [
+                    styles.timerBtn,
+                    {
+                      backgroundColor: theme.blue,
+                      opacity: pressed ? 0.84 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={styles.timerBtnText}>
+                    {timerRunning
+                      ? "Pause"
+                      : remainingSec === 0
+                      ? "Restart"
+                      : "Start"}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    setTimerRunning(false);
+                    setRemainingSec(node.timer_seconds!);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset timer"
+                  style={({ pressed }) => [
+                    styles.timerResetBtn,
+                    {
+                      backgroundColor: theme.surface3,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  <Ionicons name="refresh" size={16} color={theme.text} />
+                </Pressable>
+              </View>
+            </View>
+          )}
+
+          {/* Panic-Ergonomic Decision Options */}
+          {!terminal && node.options && node.options.length > 0 && (
+            <View style={styles.optionsStack}>
+              {node.options.map((opt) => {
+                const isDanger = opt.style === "danger";
+                const isPrimary = !opt.style || opt.style === "primary";
+
+                return (
+                  <Pressable
+                    key={`${opt.next_node_id}-${opt.label}`}
+                    onPress={() => handleOption(opt.next_node_id, opt.label)}
+                    style={({ pressed }) => [
+                      styles.optionBtn,
+                      isPrimary && { backgroundColor: theme.blue },
+                      isDanger && {
+                        backgroundColor: theme.redSoft,
+                        borderWidth: 1,
+                        borderColor: theme.redSoft,
+                      },
+                      !isPrimary &&
+                        !isDanger && { backgroundColor: theme.surface2 },
+                      { opacity: pressed ? 0.8 : 1 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionText,
+                        {
+                          color: isPrimary
+                            ? "#FFFFFF"
+                            : isDanger
+                            ? theme.red
+                            : theme.text,
+                          fontWeight: isDanger ? "700" : "600",
+                        },
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Terminal Actions */}
+          {terminal && (
+            <View style={styles.optionsStack}>
+              <Pressable
+                onPress={() => {
+                  stopSpeech();
+                  Haptics.selectionAsync().catch(() => {});
+                  setShowHistory(false);
+                  setShowDoNot(false);
+                  setSession((s) => restartTree(s));
+                }}
+                style={({ pressed }) => [
+                  styles.optionBtn,
+                  {
+                    backgroundColor: theme.surface2,
+                    opacity: pressed ? 0.78 : 1,
+                  },
+                ]}
+              >
+                <Text style={[styles.optionText, { color: theme.text }]}>
+                  Review Steps Again
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  stopSpeech();
+                  Haptics.selectionAsync().catch(() => {});
+                  onExit();
+                }}
+                style={({ pressed }) => [
+                  styles.optionBtn,
+                  {
+                    backgroundColor: theme.blue,
+                    opacity: pressed ? 0.84 : 1,
+                  },
+                ]}
+              >
+                <Text style={[styles.optionText, { color: "#FFFFFF" }]}>
+                  {"Done \u00B7 Back to Help"}
+                </Text>
+              </Pressable>
             </View>
           )}
         </View>
-      )}
 
-      {/* Subtle Authoritative Sources Footer */}
-      {session.card.sources.length > 0 && (
-        <Text style={[styles.sources, { color: theme.text3 }]}>
-          Source: {session.card.sources.map((s) => s.name).join(" · ")}
-        </Text>
-      )}
-    </ScrollView>
+        {/* Low-Chrome Collapsible "Do Not" Disclosure */}
+        {session.card.do_not && session.card.do_not.length > 0 && (
+          <View
+            style={[
+              styles.doNotCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setShowDoNot((v) => !v);
+              }}
+              style={({ pressed }) => [
+                styles.doNotHeader,
+                { opacity: pressed ? 0.7 : 1 },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showDoNot }}
+            >
+              <View style={styles.doNotHeaderLeft}>
+                <Ionicons name="ban" size={14} color={theme.red} />
+                <Text style={[styles.doNotTitle, { color: theme.text2 }]}>
+                  Do Not ({session.card.do_not.length})
+                </Text>
+              </View>
+              <Ionicons
+                name={showDoNot ? "chevron-up" : "chevron-down"}
+                size={15}
+                color={theme.text3}
+              />
+            </Pressable>
+            {showDoNot && (
+              <View
+                style={[styles.doNotBody, { borderTopColor: theme.border }]}
+              >
+                {session.card.do_not.map((item, idx) => (
+                  <Text
+                    key={idx}
+                    style={[styles.doNotItem, { color: theme.text2 }]}
+                  >
+                    {`\u2022 ${item}`}
+                  </Text>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* Concise Single-Line Sources Footer */}
+        {!!sourcesSummary && (
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[styles.sources, { color: theme.text3 }]}
+          >
+            Source: {sourcesSummary}
+          </Text>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  container: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 24,
-    gap: 10,
-  },
   navRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 2,
+    paddingBottom: 10,
     gap: 8,
   },
   navBtn: {
@@ -653,45 +775,39 @@ const styles = StyleSheet.create({
     gap: 2,
     flexShrink: 0,
   },
-  navRightGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flexShrink: 1,
-  },
   navText: {
     fontSize: 15,
     fontWeight: "600",
   },
-  voiceTogglePill: {
+  navRightGroup: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
+    gap: 10,
     flexShrink: 0,
   },
-  voiceToggleText: {
-    fontSize: 12,
-    fontWeight: "600",
+  resetText: {
+    fontSize: 14,
+    fontWeight: "500",
   },
-  queryBubble: {
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  autoVoiceBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  queryText: {
-    fontSize: 13,
-    lineHeight: 18,
+  container: {
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 28,
+    gap: 12,
   },
   switcherScroll: {
     flexGrow: 0,
   },
   switcherRow: {
     gap: 8,
-    paddingVertical: 2,
+    paddingVertical: 1,
   },
   switcherPill: {
     flexShrink: 0,
@@ -702,78 +818,77 @@ const styles = StyleSheet.create({
     maxWidth: 220,
   },
   switcherText: {
-    fontSize: 12,
+    fontSize: 12.5,
+  },
+  cardTitle: {
+    fontSize: 14,
     fontWeight: "600",
-  },
-  sosBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-  },
-  sosBannerLeft: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  sosBannerText: {
-    flexShrink: 1,
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  cardMeta: {
-    fontSize: 13,
-    fontWeight: "500",
+    letterSpacing: -0.15,
     paddingHorizontal: 2,
   },
-  trailStack: {
-    gap: 6,
+  historyCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: "hidden",
   },
-  trailRow: {
+  historyHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 14,
-    borderWidth: 1,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
-  trailLeft: {
+  historyHeaderLeft: {
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-  trailHeadline: {
+  historyHeaderText: {
+    fontSize: 13.5,
+    fontWeight: "500",
+  },
+  historyList: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  insetDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 36,
+  },
+  historyRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  historyRowIcon: {
+    marginTop: 3,
+  },
+  historyRowBody: {
     flex: 1,
     minWidth: 0,
-    fontSize: 13,
-    fontWeight: "600",
+    gap: 2,
   },
-  trailAnswerPill: {
-    flexShrink: 0,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    maxWidth: 128,
-  },
-  trailAnswerText: {
-    fontSize: 11,
+  historyRowHeadline: {
+    fontSize: 13.5,
     fontWeight: "600",
+    lineHeight: 19,
+  },
+  historyRowChoice: {
+    fontSize: 12.5,
+    lineHeight: 17,
+  },
+  historyRowChevron: {
+    marginTop: 3,
   },
   stepCard: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    padding: 16,
-    gap: 10,
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 20,
+    gap: 14,
   },
   stepTopRow: {
     flexDirection: "row",
@@ -787,10 +902,10 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
   },
-  nowLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.7,
+  stepEyebrow: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    letterSpacing: 0.8,
   },
   terminalBadge: {
     flexDirection: "row",
@@ -801,7 +916,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   terminalText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: "700",
   },
   speakBtn: {
@@ -809,7 +924,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
   },
@@ -817,27 +932,60 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
+  copyGroup: {
+    gap: 8,
+  },
   headline: {
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: "700",
-    letterSpacing: -0.4,
-    lineHeight: 26,
+    letterSpacing: -0.45,
+    lineHeight: 28,
   },
   instruction: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 15.5,
+    lineHeight: 23,
+  },
+  inlineCallPill: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minHeight: 36,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  inlineCallText: {
+    fontSize: 13.5,
+    fontWeight: "700",
+    letterSpacing: -0.1,
   },
   warningBox: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 9,
-    padding: 11,
     borderRadius: 12,
+    overflow: "hidden",
+  },
+  warningAccent: {
+    width: 3,
+    alignSelf: "stretch",
+  },
+  warningContent: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  warningIcon: {
+    marginTop: 2,
   },
   warningText: {
     flex: 1,
     minWidth: 0,
-    fontSize: 14,
+    fontSize: 13.5,
     lineHeight: 19,
     fontWeight: "500",
   },
@@ -846,9 +994,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    padding: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     borderRadius: 14,
-    marginTop: 2,
   },
   timerMeta: {
     flexShrink: 1,
@@ -888,15 +1036,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   optionsStack: {
-    gap: 8,
+    gap: 10,
     marginTop: 4,
   },
   optionBtn: {
-    minHeight: 48,
+    minHeight: 52,
     borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -917,8 +1064,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
   },
   doNotHeaderLeft: {
     flex: 1,
@@ -929,21 +1076,21 @@ const styles = StyleSheet.create({
   },
   doNotTitle: {
     flexShrink: 1,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13.5,
+    fontWeight: "500",
   },
   doNotBody: {
-    borderTopWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 7,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
   },
   doNotItem: {
-    fontSize: 13,
+    fontSize: 13.5,
     lineHeight: 19,
   },
   sources: {
-    fontSize: 11,
+    fontSize: 11.5,
     textAlign: "center",
     paddingHorizontal: 8,
     paddingTop: 4,

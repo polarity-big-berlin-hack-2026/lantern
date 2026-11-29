@@ -1,5 +1,7 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,6 +16,12 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import type { EmergencyPlanCard } from "../../types/contracts";
+import { CATEGORY_LABELS } from "../../storage/cardStore";
+import type {
+  SttAdapter,
+  SttCapabilities,
+  SttState,
+} from "../../speech/sttAdapter";
 import type { LanternTheme } from "../theme";
 
 interface HelpHomeScreenProps {
@@ -24,6 +32,9 @@ interface HelpHomeScreenProps {
   onSubmitMessage: (text: string) => void;
   onSelectCard: (card: EmergencyPlanCard) => void;
   onBrowseAll: () => void;
+  stt?: SttAdapter;
+  sttCapabilities?: SttCapabilities | null;
+  onBeforeStartVoice?: () => void;
 }
 
 const WEB_INPUT_STYLE: TextStyle | undefined =
@@ -39,31 +50,194 @@ export function HelpHomeScreen({
   onSubmitMessage,
   onSelectCard,
   onBrowseAll,
+  stt,
+  sttCapabilities,
+  onBeforeStartVoice,
 }: HelpHomeScreenProps) {
   const [text, setText] = useState("");
-  const [voiceActive, setVoiceActive] = useState(false);
+  const [sttState, setSttState] = useState<SttState>("idle");
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const [voiceHint, setVoiceHint] = useState("");
+
   const inputRef = useRef<TextInput>(null);
+  const mountedRef = useRef(true);
+  const submittedRef = useRef(false);
+  const sttStateRef = useRef<SttState>("idle");
+  const liveTranscriptRef = useRef("");
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+
   const { height } = useWindowDimensions();
 
   // Adapt vertical breathing room gracefully for shorter laptop simulator viewports (~640–760px)
   const isCompactHeight = height < 780;
   const isVeryCompactHeight = height < 710;
+  const isVoiceActive = sttState !== "idle";
+
+  const abortVoice = useCallback(() => {
+    if (stt && sttStateRef.current !== "idle") {
+      stt.abort();
+    }
+    sttStateRef.current = "idle";
+    liveTranscriptRef.current = "";
+    submittedRef.current = false;
+    setSttState("idle");
+    setLiveTranscript("");
+  }, [stt]);
+
+  // Abort active STT cleanly if the screen unmounts
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (stt && sttStateRef.current !== "idle") {
+        stt.abort();
+      }
+    };
+  }, [stt]);
+
+  // Calm blue pulsing halo while voice input is active (never red)
+  useEffect(() => {
+    if (!isVoiceActive) {
+      pulseAnim.stopAnimation();
+      pulseAnim.setValue(0);
+      return;
+    }
+    pulseAnim.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(pulseAnim, {
+        toValue: 1,
+        duration: 1500,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: Platform.OS !== "web",
+      })
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulseAnim.setValue(0);
+    };
+  }, [isVoiceActive, pulseAnim]);
+
+  const haloScale = pulseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.22],
+  });
+  const haloOpacity = pulseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.24, 0],
+  });
 
   const handleSend = (overrideText?: string) => {
     const raw = typeof overrideText === "string" ? overrideText : text;
     const trimmed = raw.trim();
     if (!trimmed || isRouting) return;
+    abortVoice();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setVoiceHint("");
     onSubmitMessage(trimmed);
     setText("");
   };
 
   const handleVoiceTap = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    setVoiceActive((prev) => !prev);
-    // Focus keyboard input with Android's built-in offline voice dictation key ready
-    setTimeout(() => inputRef.current?.focus(), 120);
+    if (isRouting) return;
+
+    // Already listening or starting: stop to finalize spoken words, or abort cleanly if silent
+    if (sttStateRef.current === "starting" || sttStateRef.current === "listening") {
+      if (liveTranscriptRef.current.trim()) {
+        stt?.stop();
+      } else {
+        abortVoice();
+      }
+      return;
+    }
+
+    if (sttStateRef.current === "finalizing") {
+      return;
+    }
+
+    // Fallback cleanly to keyboard dictation / typing when STT is unavailable
+    if (!stt || sttCapabilities?.available === false) {
+      setVoiceHint("Use your keyboard mic or type below");
+      setTimeout(() => inputRef.current?.focus(), 120);
+      return;
+    }
+
+    onBeforeStartVoice?.();
+    submittedRef.current = false;
+    liveTranscriptRef.current = "";
+    setVoiceHint("");
+    setLiveTranscript("");
+    sttStateRef.current = "starting";
+    setSttState("starting");
+
+    void stt.start({
+      onStateChange: (nextState) => {
+        if (!mountedRef.current) return;
+        sttStateRef.current = nextState;
+        setSttState(nextState);
+        if (nextState === "idle") {
+          liveTranscriptRef.current = "";
+          setLiveTranscript("");
+        }
+      },
+      onPartialResult: (partial) => {
+        if (!mountedRef.current) return;
+        liveTranscriptRef.current = partial;
+        setLiveTranscript(partial);
+        setText(partial);
+      },
+      onFinalResult: (finalText) => {
+        if (!mountedRef.current) return;
+        const cleaned = finalText.trim();
+        liveTranscriptRef.current = "";
+        setLiveTranscript("");
+        if (!cleaned || submittedRef.current) return;
+        submittedRef.current = true;
+        Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success
+        ).catch(() => {});
+        setVoiceHint("");
+        setText("");
+        onSubmitMessage(cleaned);
+      },
+      onError: (code, hint) => {
+        if (!mountedRef.current) return;
+        sttStateRef.current = "idle";
+        liveTranscriptRef.current = "";
+        setSttState("idle");
+        setLiveTranscript("");
+        setVoiceHint(hint);
+        if (
+          code === "permission_denied" ||
+          code === "offline_unavailable" ||
+          code === "unsupported"
+        ) {
+          setTimeout(() => inputRef.current?.focus(), 120);
+        }
+      },
+    });
   };
+
+  const handleBrowseAllPress = () => {
+    abortVoice();
+    onBrowseAll();
+  };
+
+  const handleSelectCardPress = (card: EmergencyPlanCard) => {
+    abortVoice();
+    Haptics.selectionAsync().catch(() => {});
+    onSelectCard(card);
+  };
+
+  const idleHintText = voiceHint
+    ? voiceHint
+    : sttCapabilities?.engine === "expo-speech-on-device"
+      ? "Tap to speak · Offline"
+      : "Tap to speak";
+
+  const activeHintText =
+    sttState === "finalizing" ? "Finishing…" : "Listening… tap to finish";
 
   return (
     <KeyboardAvoidingView
@@ -100,34 +274,91 @@ export function HelpHomeScreen({
             isVeryCompactHeight && styles.heroWrapVeryCompact,
           ]}
         >
-          <Pressable
-            onPress={handleVoiceTap}
-            style={({ pressed }) => [
-              styles.micCircle,
-              isCompactHeight && styles.micCircleCompact,
-              {
-                backgroundColor: voiceActive ? theme.red : theme.blue,
-                transform: [{ scale: pressed ? 0.96 : 1 }],
-              },
+          <View
+            style={[
+              styles.micSlot,
+              isCompactHeight && styles.micSlotCompact,
             ]}
           >
-            <Ionicons
-              name={voiceActive ? "radio" : "mic"}
-              size={isCompactHeight ? 36 : 40}
-              color="#FFFFFF"
-            />
-          </Pressable>
+            {isVoiceActive ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.micHalo,
+                  isCompactHeight && styles.micHaloCompact,
+                  {
+                    backgroundColor: theme.blue,
+                    opacity: haloOpacity,
+                    transform: [{ scale: haloScale }],
+                  },
+                ]}
+              />
+            ) : null}
+            <Pressable
+              onPress={handleVoiceTap}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isVoiceActive
+                  ? "Stop listening and submit spoken emergency"
+                  : "Tap to speak your emergency"
+              }
+              accessibilityState={{
+                busy: sttState === "starting" || sttState === "finalizing",
+              }}
+              style={({ pressed }) => [
+                styles.micCircle,
+                isCompactHeight && styles.micCircleCompact,
+                {
+                  backgroundColor: theme.blue,
+                  transform: [{ scale: pressed ? 0.96 : 1 }],
+                },
+              ]}
+            >
+              <Ionicons
+                name={isVoiceActive ? "stop" : "mic"}
+                size={
+                  isVoiceActive
+                    ? isCompactHeight
+                      ? 28
+                      : 30
+                    : isCompactHeight
+                      ? 36
+                      : 40
+                }
+                color="#FFFFFF"
+              />
+            </Pressable>
+          </View>
+
           <Text
             style={[
               styles.micHint,
               isCompactHeight && styles.micHintCompact,
-              { color: theme.text2 },
+              { color: isVoiceActive ? theme.blue : theme.text2 },
             ]}
           >
-            {voiceActive
-              ? "Use your keyboard mic or type below"
-              : "Tap to speak"}
+            {isVoiceActive ? activeHintText : idleHintText}
           </Text>
+
+          {isVoiceActive && liveTranscript ? (
+            <View
+              style={[
+                styles.transcriptPill,
+                isCompactHeight && styles.transcriptPillCompact,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Text
+                numberOfLines={2}
+                style={[styles.transcriptText, { color: theme.text }]}
+              >
+                {`“${liveTranscript}”`}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {/* Bottom Section: Single-line Input Pill + DB-Driven Quick Situations */}
@@ -146,7 +377,10 @@ export function HelpHomeScreen({
             <TextInput
               ref={inputRef}
               value={text}
-              onChangeText={setText}
+              onChangeText={(next) => {
+                if (voiceHint) setVoiceHint("");
+                setText(next);
+              }}
               onSubmitEditing={(e) => handleSend(e.nativeEvent?.text)}
               placeholder="Describe your situation…"
               placeholderTextColor={theme.text3}
@@ -180,7 +414,7 @@ export function HelpHomeScreen({
               <Text style={[styles.sectionLabel, { color: theme.text3 }]}>
                 QUICK SITUATIONS
               </Text>
-              <Pressable onPress={onBrowseAll} hitSlop={8}>
+              <Pressable onPress={handleBrowseAllPress} hitSlop={8}>
                 <Text style={[styles.allLink, { color: theme.blue }]}>
                   All {totalCardCount}
                 </Text>
@@ -191,17 +425,15 @@ export function HelpHomeScreen({
               {quickCards.map((card) => (
                 <Pressable
                   key={card.card_id}
-                  onPress={() => {
-                    Haptics.selectionAsync().catch(() => {});
-                    onSelectCard(card);
-                  }}
+                  onPress={() => handleSelectCardPress(card)}
+                  accessibilityRole="button"
+                  accessibilityLabel={card.title}
                   style={({ pressed }) => [
                     styles.quickCard,
                     isCompactHeight && styles.quickCardCompact,
                     {
-                      backgroundColor: theme.surface,
+                      backgroundColor: pressed ? theme.surface2 : theme.surface,
                       borderColor: theme.border,
-                      opacity: pressed ? 0.78 : 1,
                     },
                   ]}
                 >
@@ -213,9 +445,10 @@ export function HelpHomeScreen({
                   </Text>
                   <Text
                     numberOfLines={1}
+                    ellipsizeMode="tail"
                     style={[styles.quickSub, { color: theme.text2 }]}
                   >
-                    {card.summary}
+                    {CATEGORY_LABELS[card.category] ?? card.summary}
                   </Text>
                 </Pressable>
               ))}
@@ -232,7 +465,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     justifyContent: "space-between",
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 20,
   },
@@ -264,6 +497,27 @@ const styles = StyleSheet.create({
   heroWrapVeryCompact: {
     paddingVertical: 8,
   },
+  micSlot: {
+    width: 112,
+    height: 112,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  micSlotCompact: {
+    width: 100,
+    height: 100,
+  },
+  micHalo: {
+    position: "absolute",
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+  },
+  micHaloCompact: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+  },
   micCircle: {
     width: 112,
     height: 112,
@@ -289,6 +543,25 @@ const styles = StyleSheet.create({
   },
   micHintCompact: {
     marginTop: 10,
+  },
+  transcriptPill: {
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    maxWidth: "94%",
+  },
+  transcriptPillCompact: {
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  transcriptText: {
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 19,
+    textAlign: "center",
   },
   bottomStack: {
     gap: 16,
@@ -321,7 +594,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   quickSection: {
-    gap: 9,
+    gap: 10,
   },
   quickHeader: {
     flexDirection: "row",
@@ -346,24 +619,30 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   quickCard: {
-    flexBasis: "47.5%",
+    flexBasis: "47%",
     flexGrow: 1,
     minWidth: 0,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    padding: 13,
-    gap: 3,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    justifyContent: "space-between",
+    gap: 8,
   },
   quickCardCompact: {
-    padding: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 6,
   },
   quickTitle: {
     fontSize: 14,
     fontWeight: "600",
-    lineHeight: 19,
+    lineHeight: 20,
+    letterSpacing: -0.15,
   },
   quickSub: {
     fontSize: 12,
+    fontWeight: "500",
     lineHeight: 16,
   },
 });

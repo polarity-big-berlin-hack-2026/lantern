@@ -142,7 +142,8 @@ def main() -> int:
                     )
                     VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s::jsonb, FALSE, NOW())
                     ON CONFLICT (card_id) DO UPDATE SET
-                        version = EXCLUDED.version,
+                        version = GREATEST(cards.version, EXCLUDED.version),
+                        sync_revision = nextval('cards_sync_revision_seq'),
                         title = EXCLUDED.title,
                         category = EXCLUDED.category,
                         severity = EXCLUDED.severity,
@@ -152,6 +153,8 @@ def main() -> int:
                         card_json = EXCLUDED.card_json,
                         is_deleted = FALSE,
                         updated_at = NOW()
+                    WHERE cards.card_json IS DISTINCT FROM EXCLUDED.card_json
+                       OR cards.is_deleted = TRUE
                     """,
                     (
                         c["card_id"],

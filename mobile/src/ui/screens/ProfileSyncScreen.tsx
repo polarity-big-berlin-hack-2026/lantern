@@ -26,6 +26,12 @@ interface ProfileSyncScreenProps {
   routerName: string;
   nativeModelProgress: NativeModelProgress | null;
   voiceEngineName: string;
+  voiceInputLabel: string;
+  canDownloadOfflineVoice?: boolean;
+  isDownloadingOfflineVoice?: boolean;
+  onDownloadOfflineVoice?: () => void;
+  onRetryModelSync?: () => void;
+  onClearNativeModel?: () => void;
   lastRouteSummary: string;
   isSyncing: boolean;
   syncStatusMessage: string;
@@ -49,12 +55,31 @@ export function ProfileSyncScreen({
   routerName,
   nativeModelProgress,
   voiceEngineName,
+  voiceInputLabel,
+  canDownloadOfflineVoice = false,
+  isDownloadingOfflineVoice = false,
+  onDownloadOfflineVoice,
+  onRetryModelSync,
+  onClearNativeModel,
   lastRouteSummary,
   isSyncing,
   syncStatusMessage,
   onUpdateProfile,
   onSyncNow,
 }: ProfileSyncScreenProps) {
+  const showRetryModelAction = Boolean(
+    nativeModelProgress &&
+      (nativeModelProgress.stage === "idle" ||
+        nativeModelProgress.stage === "error") &&
+      onRetryModelSync
+  );
+  const showClearModelAction = Boolean(
+    nativeModelProgress &&
+      (nativeModelProgress.stage === "ready" ||
+        nativeModelProgress.stage === "error") &&
+      onClearNativeModel
+  );
+
   return (
     <ScrollView
       style={styles.flex}
@@ -292,6 +317,62 @@ export function ProfileSyncScreen({
                     />
                   </View>
                 )}
+                {(showRetryModelAction || showClearModelAction) && (
+                  <View style={styles.modelActionsRow}>
+                    {showRetryModelAction && onRetryModelSync && (
+                      <Pressable
+                        onPress={onRetryModelSync}
+                        disabled={isSyncing}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          nativeModelProgress.stage === "error"
+                            ? "Retry download"
+                            : "Download offline AI"
+                        }
+                        style={({ pressed }) => [
+                          styles.modelPrimaryPill,
+                          {
+                            backgroundColor: theme.blue,
+                            opacity: pressed || isSyncing ? 0.65 : 1,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.modelPrimaryPillText}>
+                          {nativeModelProgress.stage === "error"
+                            ? "Retry download"
+                            : "Download offline AI"}
+                        </Text>
+                      </Pressable>
+                    )}
+                    {showClearModelAction && onClearNativeModel && (
+                      <Pressable
+                        onPress={onClearNativeModel}
+                        disabled={isSyncing}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        accessibilityLabel="Remove cached AI"
+                        style={({ pressed }) => [
+                          styles.modelSecondaryPill,
+                          {
+                            backgroundColor: theme.surface2,
+                            borderColor: theme.border,
+                            opacity: pressed || isSyncing ? 0.65 : 1,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.modelSecondaryPillText,
+                            { color: theme.text2 },
+                          ]}
+                        >
+                          Remove cached AI
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
               </View>
             </>
           )}
@@ -308,6 +389,45 @@ export function ProfileSyncScreen({
               {voiceEngineName}
             </Text>
           </View>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={styles.infoRow}>
+            <Text numberOfLines={1} style={[styles.infoLabel, { color: theme.text }]}>
+              Voice input
+            </Text>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[styles.infoValue, { color: theme.text2 }]}
+            >
+              {voiceInputLabel}
+            </Text>
+          </View>
+          {canDownloadOfflineVoice && onDownloadOfflineVoice && (
+            <>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              <Pressable
+                onPress={onDownloadOfflineVoice}
+                disabled={isDownloadingOfflineVoice}
+                accessibilityRole="button"
+                accessibilityLabel="Download Offline Voice Pack (en-US)"
+                style={({ pressed }) => [
+                  styles.infoRow,
+                  { opacity: pressed || isDownloadingOfflineVoice ? 0.65 : 1 },
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[styles.voiceActionText, { color: theme.blue }]}
+                >
+                  Download Offline Voice Pack (en-US)
+                </Text>
+                {isDownloadingOfflineVoice && (
+                  <ActivityIndicator size="small" color={theme.blue} />
+                )}
+              </Pressable>
+            </>
+          )}
           {!!lastRouteSummary && (
             <>
               <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -471,6 +591,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
   },
+  voiceActionText: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 14,
+    fontWeight: "600",
+  },
   syncNote: {
     fontSize: 12,
     lineHeight: 17,
@@ -480,6 +606,37 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
     lineHeight: 18,
+  },
+  modelActionsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+  },
+  modelPrimaryPill: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    minHeight: 34,
+    justifyContent: "center",
+  },
+  modelPrimaryPillText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  modelSecondaryPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    minHeight: 34,
+    justifyContent: "center",
+  },
+  modelSecondaryPillText: {
+    fontSize: 13,
+    fontWeight: "600",
   },
   progressTrack: {
     height: 6,

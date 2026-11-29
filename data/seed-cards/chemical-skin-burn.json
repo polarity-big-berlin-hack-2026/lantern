@@ -36,7 +36,8 @@
         "id": "protect_yourself_check_type",
         "type": "question",
         "headline": "Protect Yourself & Identify Chemical Form",
-        "instruction": "Wear gloves or a barrier. Call 911 / 112 if burn is >7 cm (3 in), on face/eyes/hands/feet/groin, or affects breathing. What type of exposure?",
+        "instruction": "Confirm the area is safe from toxic fumes/spills and put on gloves or a barrier before touching the person. Call 911 / 112 if burn is >7 cm (3 in), on face/eyes/hands/feet/groin, or affects breathing. What type of exposure?",
+        "warning": "Never touch the chemical with bare hands or enter toxic vapor clouds without protective gear.",
         "call_emergency_prompt": true,
         "options": [
           {
@@ -53,8 +54,21 @@
             "label": "Chemical splashed into EYES",
             "next_node_id": "eye_flush_urgent",
             "style": "danger"
+          },
+          {
+            "label": "Active toxic fumes/spill or unsafe to approach",
+            "next_node_id": "stay_back_hazmat",
+            "style": "danger"
           }
         ]
+      },
+      "stay_back_hazmat": {
+        "id": "stay_back_hazmat",
+        "type": "terminal",
+        "headline": "Evacuate Upwind & Call Hazmat / 911",
+        "instruction": "Do NOT enter toxic fumes or touch spilled unknown chemicals without protective gear. Move upwind to fresh air, keep bystanders away, and call 911 / 112 with the chemical name or placard.",
+        "call_emergency_prompt": true,
+        "options": []
       },
       "brush_dry_chemical": {
         "id": "brush_dry_chemical",

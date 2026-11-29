@@ -161,10 +161,22 @@ flowchart LR
     Server --> CH[("ClickHouse\nCards, Model Releases,\nTavily Logs, Telemetry")]
     CH -->|"Taxonomy +\nCard Catalog"| Distil["Distil Labs\nFine-tune SmolLM2-135M\n-> PEFT LoRA Adapter"]
     Distil -->|"convert_lora_to_gguf.py\n(~2–6 MB)"| Server
-    Server -->|"Initial: Base GGUF (~95 MB)\nSync: Card Delta + LoRA GGUF"| Phone["Offline Phone App\n(Expo + llama.rn + SQLite)\nFree-text -> Card IDs -> Tree"]
+    Server -->|"Initial: Base GGUF (~95 MB)\nSync: Card Delta + LoRA GGUF"| Phone["Offline Phone App\n(Expo + llama.rn + SQLite)\nVoice/Text -> Card IDs -> Tree"]
     Aikido["Aikido Security\n(SAST, SCA, Secrets,\nDockerfile & Container CI)"] -.->|"Hardens & gates builds"| Server
     Aikido -.->|"Hardens & gates builds"| Phone
 ```
+
+### On-Device Offline Voice-to-LLM Pipeline (`mobile/`)
+
+Lantern runs a 2-stage, 100% offline **Voice-to-LLM-to-Tree** pipeline in Airplane Mode with zero runtime network dependencies:
+
+1. **Offline Voice Input (`src/speech/sttAdapter.ts`):** Uses `expo-speech-recognition` with on-device recognition on Android 13+/iOS (biased with 30 emergency medical/hazard terms via `voiceHelpers.ts`), falls back cleanly to the Web Speech API in desktop browsers and calm keyboard dictation in Expo Go, streams a live transcript pill on `HelpHomeScreen`, and aborts immediately when opening the `112` call modal, switching tabs, or pressing Android hardware Back.
+2. **Hardened Native Android LLM (`src/engine/llamaRnAdapter.ts`, `nativeModelManager.ts`, `routerGrammar.ts`):**
+   - Runs `SmolLM2-135M-Instruct-Q4_K_M.gguf` + `adapter-v1.gguf` LoRA on CPU-only `arm64-v8a` (`n_threads: 4`, `n_ctx: 1024`, `no_gpu_devices: true`, `use_mmap: true`, `ctx_shift: false`).
+   - Enforces valid catalog JSON at token-sampling time via a dynamic **GBNF strict taxonomy grammar** (`buildLanternRouterGbnf`, synchronized automatically when cards update) paired with our **hybrid lexical guardrail** (`appLogic.ts`).
+   - Keeps the ~569-token system prompt warm with **persistent KV prefix caching** (1-token startup warmup and `clearCache(false)` invalidation on LoRA hot-swap).
+   - Verifies downloads before swapping into place using **streaming 256 KB SHA-256** (`Sha256Hasher`), **4-byte `"GGUF"` magic checks**, and free-storage checks, with **Node 22.12.0** + `ORG_GRADLE_PROJECT_rnllamaBuildFromSource=false` prebuilt native linking in `mobile/eas.json`.
+3. **Verified Decision Tree & Voice Readout:** Opens only schema-validated `EmergencyPlanCard` trees from SQLite (`DecisionTreeScreen`) with optional local **Gradium Phonon 31M** TTS readout.
 
 ---
 

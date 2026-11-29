@@ -62,6 +62,7 @@ export class LanternOfflineBackend {
       this.cards.hydrateFromPersistence(),
       this.profile.hydrate(),
     ]);
+    this.cards.setSyncRevision(this.profile.getProfile().syncRevision);
   }
 
   setModelAdapter(adapter: ModelAdapter): void {
@@ -85,6 +86,8 @@ export class LanternOfflineBackend {
     return syncKnowledgePack(this.cards, this.profile, {
       baseUrl: overrides?.baseUrl ?? p.syncServerUrl,
       clientApiKey: overrides?.clientApiKey ?? p.syncClientKey,
+      bundleSigningSecret:
+        overrides?.bundleSigningSecret ?? p.bundleSigningSecret,
       adapterVersion: overrides?.adapterVersion ?? this.model.adapterVersion,
       timeoutMs: overrides?.timeoutMs,
       fetchImpl: overrides?.fetchImpl,

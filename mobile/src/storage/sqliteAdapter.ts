@@ -35,6 +35,11 @@ CREATE TABLE IF NOT EXISTS cards (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS deleted_cards (
+  card_id TEXT PRIMARY KEY NOT NULL,
+  deleted_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS kv_store (
   key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL
@@ -69,6 +74,19 @@ export class SqliteCardPersistence implements CardPersistenceAdapter {
     return cards;
   }
 
+  async loadDeletedIds(): Promise<string[]> {
+    try {
+      const rows = await this.db.getAllAsync<{ card_id: string }>(
+        "SELECT card_id FROM deleted_cards"
+      );
+      return rows
+        .map((r) => r.card_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0);
+    } catch {
+      return [];
+    }
+  }
+
   async upsertMany(cards: EmergencyPlanCard[]): Promise<void> {
     for (const card of cards) {
       await this.db.runAsync(
@@ -85,12 +103,22 @@ export class SqliteCardPersistence implements CardPersistenceAdapter {
         JSON.stringify(card),
         card.updated_at
       );
+      await this.db.runAsync(
+        "DELETE FROM deleted_cards WHERE card_id = ?",
+        card.card_id
+      );
     }
   }
 
   async deleteMany(cardIds: string[]): Promise<void> {
+    const deletedAt = new Date().toISOString();
     for (const id of cardIds) {
       await this.db.runAsync("DELETE FROM cards WHERE card_id = ?", id);
+      await this.db.runAsync(
+        "INSERT OR REPLACE INTO deleted_cards (card_id, deleted_at) VALUES (?, ?)",
+        id,
+        deletedAt
+      );
     }
   }
 }
@@ -116,5 +144,9 @@ export class SqliteKeyValueStorage implements KeyValueStorage {
       key,
       value
     );
+  }
+
+  async removeItem(key: string): Promise<void> {
+    await this.db.runAsync("DELETE FROM kv_store WHERE key = ?", key);
   }
 }

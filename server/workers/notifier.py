@@ -12,6 +12,7 @@ from typing import Any
 import httpx
 
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
+EXPO_PUSH_BATCH_SIZE = 100
 
 
 def notify_devices_of_update(
@@ -37,7 +38,7 @@ def notify_devices_of_update(
             "to": d["push_token"],
             "title": "Lantern Offline Update Ready",
             "body": (
-                f"New emergency cards (v{latest_cards_version}) "
+                f"New emergency cards (rev {latest_cards_version}) "
                 f"and model (v{latest_adapter_version}) ready. Open Lantern while online to sync."
             ),
             "data": {
@@ -63,12 +64,24 @@ def notify_devices_of_update(
     if expo_token:
         headers["Authorization"] = f"Bearer {expo_token}"
 
+    notified = 0
+    last_status = 200
     try:
-        resp = httpx.post(EXPO_PUSH_URL, headers=headers, json=messages, timeout=20.0)
+        for i in range(0, len(messages), EXPO_PUSH_BATCH_SIZE):
+            batch = messages[i : i + EXPO_PUSH_BATCH_SIZE]
+            resp = httpx.post(EXPO_PUSH_URL, headers=headers, json=batch, timeout=20.0)
+            last_status = resp.status_code
+            if not resp.is_success:
+                return {
+                    "notified": notified,
+                    "http_status": last_status,
+                    "status": "partial" if notified > 0 else "error",
+                }
+            notified += len(batch)
         return {
-            "notified": len(messages) if resp.is_success else 0,
-            "http_status": resp.status_code,
-            "status": "sent" if resp.is_success else "error",
+            "notified": notified,
+            "http_status": last_status,
+            "status": "sent",
         }
     except Exception as exc:
-        return {"notified": 0, "status": "error", "error": str(exc)}
+        return {"notified": notified, "status": "error", "error": str(exc)}

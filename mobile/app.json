@@ -26,7 +26,24 @@
     "plugins": [
       "expo-sqlite",
       "expo-asset",
-      "llama.rn"
+      [
+        "llama.rn",
+        {
+          "enableOpenCLAndHexagon": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Lantern uses your microphone so you can speak your emergency hands-free.",
+          "speechRecognitionPermission": "Lantern converts your spoken emergency description to text on-device to open the right first-aid guide.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as",
+            "com.google.android.tts"
+          ]
+        }
+      ]
     ]
   }
 }

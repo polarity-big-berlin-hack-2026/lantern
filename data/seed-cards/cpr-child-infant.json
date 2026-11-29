@@ -31,13 +31,40 @@
     "Do not touch the child while an AED is analyzing or delivering a shock."
   ],
   "decision_tree": {
-    "root_node_id": "check_age_response",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene Safety First",
+        "instruction": "Check for traffic, fire, downed wires, water hazards, or violence before approaching. Approach only when the scene is confirmed safe.",
+        "warning": "If downed power lines, active fire, or immediate hazards are present, do not approach.",
+        "options": [
+          {
+            "label": "Confirmed scene is safe & hazards clear",
+            "next_node_id": "check_age_response",
+            "style": "primary"
+          },
+          {
+            "label": "Active hazard present or scene safety unsure",
+            "next_node_id": "stay_back_call",
+            "style": "danger"
+          }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Safe & Call Emergency Services",
+        "instruction": "Move to a safe distance and call 911 / 112 now. Report the exact hazard so rescuers bring proper gear.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "check_age_response": {
         "id": "check_age_response",
         "type": "question",
         "headline": "Check Response & Breathing",
-        "instruction": "Check scene safety, then tap the foot (infant) or shoulder (child) and shout. Watch the chest 5\u201310 sec\u2014occasional gasping is NOT normal breathing.",
+        "instruction": "Once the scene is confirmed safe, tap the foot (infant) or shoulder (child) and shout. Watch the chest 5\u201310 sec\u2014occasional gasping is NOT normal breathing.",
         "warning": "If you are alone with no phone, give 2 minutes of CPR before leaving to call 911 / 112.",
         "options": [
           {
