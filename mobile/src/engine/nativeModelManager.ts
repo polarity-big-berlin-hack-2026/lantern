@@ -506,17 +506,37 @@ export async function ensureNativeModelSynced(
   const releaseBaseSha = (release.base_model_sha256 || "").trim();
   const hasCanonicalBaseSha = SHA256_RE.test(releaseBaseSha);
   const existingBaseSha = (existing?.baseModelSha256 || "").trim();
-  const baseShaMatches =
+  const existingBaseShaMatches =
     !hasCanonicalBaseSha ||
-    !SHA256_RE.test(existingBaseSha) ||
-    existingBaseSha.toLowerCase() === releaseBaseSha.toLowerCase();
+    (SHA256_RE.test(existingBaseSha) &&
+      existingBaseSha.toLowerCase() === releaseBaseSha.toLowerCase());
 
   // 1. Download quantized base model ONCE (~105 MB) if missing, corrupted, or changed
-  const baseAlreadyReady =
+  let baseAlreadyReady =
     (await fileExistsWithMinBytes(fs, baseModelPath, 10_000_000)) &&
     (await verifyGgufHeader(fs, baseModelPath)) &&
-    (!existing || !existing.baseModelUrl || existing.baseModelUrl === baseUrl) &&
-    baseShaMatches;
+    (!existing || !existing.baseModelUrl || existing.baseModelUrl === baseUrl);
+
+  // If the server now publishes a canonical base SHA-256 that wasn't recorded in manifest.json yet,
+  // verify the cached base file on disk instead of trusting it blindly.
+  if (baseAlreadyReady && !existingBaseShaMatches) {
+    onProgress?.({
+      stage: "verifying",
+      message: "Verifying cached base model SHA-256…",
+    });
+    try {
+      await verifyModelFile(
+        fs,
+        baseModelPath,
+        "Base model",
+        releaseBaseSha,
+        undefined,
+        false
+      );
+    } catch {
+      baseAlreadyReady = false;
+    }
+  }
 
   if (!baseAlreadyReady) {
     await ensureFreeDiskSpaceForBase(fs);

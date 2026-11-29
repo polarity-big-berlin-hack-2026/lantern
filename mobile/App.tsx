@@ -56,8 +56,8 @@ import { DecisionTreeScreen } from "./src/ui/screens/DecisionTreeScreen";
 import { BrowseFallbackScreen } from "./src/ui/screens/BrowseFallbackScreen";
 import { ProfileSyncScreen } from "./src/ui/screens/ProfileSyncScreen";
 
-type TabKey = "help" | "profile";
-type HelpView = "home" | "tree" | "browse";
+type TabKey = "help" | "guides" | "profile";
+type HelpView = "home" | "tree";
 
 const BUNDLED_CARDS = seedCardsData as unknown as EmergencyPlanCard[];
 
@@ -74,6 +74,7 @@ function LanternShell() {
   );
   const [tab, setTab] = useState<TabKey>("help");
   const [helpView, setHelpView] = useState<HelpView>("home");
+  const [cardOrigin, setCardOrigin] = useState<"help" | "guides">("help");
   const [matchedCards, setMatchedCards] = useState<EmergencyPlanCard[]>([]);
   const [activeCard, setActiveCard] = useState<EmergencyPlanCard | null>(null);
   const [activeQuery, setActiveQuery] = useState("");
@@ -393,7 +394,7 @@ function LanternShell() {
   }, [syncAndLoadNativeModel]);
 
   const canGoBack =
-    callModalVisible || tab === "profile" || helpView !== "home";
+    callModalVisible || tab !== "help" || helpView !== "home";
 
   const openEmergencyModal = useCallback(() => {
     stt.abort();
@@ -404,6 +405,9 @@ function LanternShell() {
     (nextTab: TabKey) => {
       if (nextTab === tab) return;
       stt.abort();
+      if (nextTab === "guides") {
+        setFallbackQuery("");
+      }
       setTab(nextTab);
     },
     [stt, tab]
@@ -444,18 +448,21 @@ function LanternShell() {
       setCallModalVisible(false);
       return true;
     }
-    if (tab === "profile") {
+    if (tab === "help" && helpView === "tree") {
+      setActiveQuery("");
+      setHelpView("home");
+      if (cardOrigin === "guides") {
+        setTab("guides");
+      }
+      return true;
+    }
+    if (tab !== "help") {
+      setFallbackQuery("");
       setTab("help");
       return true;
     }
-    if (helpView !== "home") {
-      setActiveQuery("");
-      setFallbackQuery("");
-      setHelpView("home");
-      return true;
-    }
     return false;
-  }, [stt, callModalVisible, tab, helpView]);
+  }, [stt, callModalVisible, tab, helpView, cardOrigin]);
 
   // Android hardware back button handling
   useEffect(() => {
@@ -490,6 +497,8 @@ function LanternShell() {
         setMatchedCards(res.cards);
         setActiveCard(res.cards[0]);
         setActiveQuery(text);
+        setCardOrigin("help");
+        setTab("help");
         setHelpView("tree");
         setLastRouteSummary(
           `${res.cards[0].card_id} · ${res.source} · ${res.latencyMs}ms`
@@ -504,18 +513,22 @@ function LanternShell() {
       } else {
         setLastRouteSummary(`fallback · ${res.latencyMs}ms`);
         setFallbackQuery("");
-        setHelpView("browse");
+        setTab("guides");
       }
     } finally {
       setIsRouting(false);
     }
   };
 
-  const handleOpenCard = (card: EmergencyPlanCard) => {
+  const handleOpenCard = (
+    card: EmergencyPlanCard,
+    origin: "help" | "guides" = "guides"
+  ) => {
     stt.abort();
     setMatchedCards([card]);
     setActiveCard(card);
     setActiveQuery("");
+    setCardOrigin(origin);
     setTab("help");
     setHelpView("tree");
   };
@@ -668,6 +681,15 @@ function LanternShell() {
               onUpdateProfile={handleUpdateProfile}
               onSyncNow={handleSyncNow}
             />
+          ) : tab === "guides" ? (
+            <BrowseFallbackScreen
+              theme={theme}
+              store={backend.cards}
+              initialQuery={fallbackQuery}
+              emergencyNumber={profile.emergencyNumber}
+              onSelectCard={(card) => handleOpenCard(card, "guides")}
+              onPressEmergency={openEmergencyModal}
+            />
           ) : helpView === "tree" && activeCard ? (
             <DecisionTreeScreen
               theme={theme}
@@ -677,28 +699,19 @@ function LanternShell() {
               userQuery={activeQuery}
               emergencyNumber={profile.emergencyNumber}
               autoSpeakSteps={profile.autoSpeakSteps}
+              exitLabel={cardOrigin === "guides" ? "Guides" : "New"}
               onToggleAutoSpeak={(enabled) =>
                 handleUpdateProfile({ autoSpeakSteps: enabled })
               }
               onExit={() => {
                 setActiveQuery("");
                 setHelpView("home");
+                if (cardOrigin === "guides") {
+                  setTab("guides");
+                }
               }}
               onPressEmergency={openEmergencyModal}
               onSwitchCard={(c) => setActiveCard(c)}
-            />
-          ) : helpView === "browse" ? (
-            <BrowseFallbackScreen
-              theme={theme}
-              store={backend.cards}
-              initialQuery={fallbackQuery}
-              emergencyNumber={profile.emergencyNumber}
-              onBack={() => {
-                setFallbackQuery("");
-                setHelpView("home");
-              }}
-              onSelectCard={handleOpenCard}
-              onPressEmergency={openEmergencyModal}
             />
           ) : (
             <HelpHomeScreen
@@ -707,10 +720,10 @@ function LanternShell() {
               totalCardCount={totalCards}
               isRouting={isRouting}
               onSubmitMessage={handleSubmitMessage}
-              onSelectCard={handleOpenCard}
+              onSelectCard={(card) => handleOpenCard(card, "help")}
               onBrowseAll={() => {
                 setFallbackQuery("");
-                setHelpView("browse");
+                setTab("guides");
               }}
               stt={stt}
               sttCapabilities={sttCapabilities}
@@ -719,7 +732,7 @@ function LanternShell() {
           )}
         </View>
 
-        {/* Minimal 2-Tab Bottom Bar */}
+        {/* Minimal 3-Tab Bottom Bar */}
         <View
           style={[
             styles.tabBar,
@@ -728,6 +741,9 @@ function LanternShell() {
         >
           <Pressable
             onPress={() => handleSwitchTab("help")}
+            accessibilityRole="tab"
+            accessibilityLabel="Help"
+            accessibilityState={{ selected: tab === "help" }}
             style={styles.tabItem}
           >
             <Ionicons
@@ -746,7 +762,32 @@ function LanternShell() {
           </Pressable>
 
           <Pressable
+            onPress={() => handleSwitchTab("guides")}
+            accessibilityRole="tab"
+            accessibilityLabel="Guides"
+            accessibilityState={{ selected: tab === "guides" }}
+            style={styles.tabItem}
+          >
+            <Ionicons
+              name={tab === "guides" ? "book" : "book-outline"}
+              size={22}
+              color={tab === "guides" ? theme.blue : theme.text3}
+            />
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: tab === "guides" ? theme.blue : theme.text3 },
+              ]}
+            >
+              Guides
+            </Text>
+          </Pressable>
+
+          <Pressable
             onPress={() => handleSwitchTab("profile")}
+            accessibilityRole="tab"
+            accessibilityLabel="Profile"
+            accessibilityState={{ selected: tab === "profile" }}
             style={styles.tabItem}
           >
             <Ionicons

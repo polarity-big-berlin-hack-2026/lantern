@@ -27,6 +27,7 @@ interface DecisionTreeScreenProps {
   userQuery?: string;
   emergencyNumber: string;
   autoSpeakSteps: boolean;
+  exitLabel?: string;
   onToggleAutoSpeak: (enabled: boolean) => void;
   onExit: () => void;
   onPressEmergency: () => void;
@@ -67,6 +68,7 @@ export function DecisionTreeScreen({
   initialCard,
   emergencyNumber,
   autoSpeakSteps,
+  exitLabel = "New",
   onToggleAutoSpeak,
   onExit,
   onPressEmergency,
@@ -204,11 +206,13 @@ export function DecisionTreeScreen({
           ]}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel={canGoBack(session) ? "Undo previous step" : "New emergency"}
+          accessibilityLabel={
+            canGoBack(session) ? "Undo previous step" : `Back to ${exitLabel}`
+          }
         >
           <Ionicons name="chevron-back" size={18} color={theme.blue} />
           <Text style={[styles.navText, { color: theme.blue }]}>
-            {canGoBack(session) ? "Undo" : "New"}
+            {canGoBack(session) ? "Undo" : exitLabel}
           </Text>
         </Pressable>
 

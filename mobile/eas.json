@@ -9,7 +9,8 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false"
+        "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false",
+        "ORG_GRADLE_PROJECT_rnllamaVariants": "rnllama,rnllama_v8_2_dotprod"
       },
       "android": {
         "buildType": "apk"
@@ -20,6 +21,7 @@
       "distribution": "internal",
       "env": {
         "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false",
+        "ORG_GRADLE_PROJECT_rnllamaVariants": "rnllama,rnllama_v8_2_dotprod",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       },
       "android": {
@@ -30,6 +32,7 @@
       "node": "22.12.0",
       "env": {
         "ORG_GRADLE_PROJECT_rnllamaBuildFromSource": "false",
+        "ORG_GRADLE_PROJECT_rnllamaVariants": "rnllama,rnllama_v8_2_dotprod",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       },
       "android": {

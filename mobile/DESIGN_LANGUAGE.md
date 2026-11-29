@@ -98,10 +98,10 @@ Uses native platform system fonts (Roboto on Android, SF Pro on iOS).
 - **Pinned navigation & collapsible completed steps:**
   - `DecisionTreeScreen` pins its sub-navigation bar (`< Undo`/`< New`, compact Auto-voice icon toggle, `Reset`) above the `ScrollView`, omits noisy echoed query bubbles, scrolls cleanly to top on step transitions, and collapses completed steps into a single expandable summary row (`N previous step(s)`) by default so Step 3 is just as airy as Step 1.
   - `Do Not (N)` stays a lightweight low-chrome collapsible disclosure card; `Sources` renders as a quiet single-line muted footer.
-- **Apple Health inset-grouped Browse list:**
-  - `BrowseFallbackScreen` pins its `< Back` + guide-count bar above the `ScrollView`, groups all matching cards inside a single `theme.surface` container (`borderRadius: 18`, `1px` `theme.border`, `overflow: "hidden"`) separated by `StyleSheet.hairlineWidth` inset dividers (`marginLeft: 16`), shows a scannable `15px` title + 1-line summary + subtle `chevron-forward`, provides a calm zero-result empty state (`Clear search` + subtle `Call 112` pill), and closes the list with a quiet centered footer (`Need urgent help?` + compact tinted `Call {emergencyNumber}` pill).
-- **Clean 2×2 Quick Situations on Home:**
-  - `HelpHomeScreen` displays each quick card's 2-line title paired with its concise 1-line category label (`CATEGORY_LABELS[card.category]`) instead of mid-word-truncated summaries, keeping the Home grid crisp and scannable in both themes.
+- **Apple Health inset-grouped `Guides` tab:**
+  - `BrowseFallbackScreen` renders directly inside the **`Guides`** bottom tab (`Help | Guides | Profile`), pinning its `Guides` header + guide count, search bar, and horizontal category filter pills above the `ScrollView` so users can filter and scroll smoothly through all 50 guides, grouping matching cards inside a single `theme.surface` container (`borderRadius: 18`, `1px` `theme.border`, `overflow: "hidden"`) separated by `StyleSheet.hairlineWidth` inset dividers (`marginLeft: 16`), showing a scannable `15px` title + 1-line summary + subtle `chevron-forward`, providing a calm zero-result empty state (`Clear search` + subtle `Call 112` pill), and closing the list with a quiet centered footer (`Need urgent help?` + compact tinted `Call {emergencyNumber}` pill).
+- **Minimal Home Screen (Zero Card Grid Clutter):**
+  - `HelpHomeScreen` focuses purely on voice + text input (`How can I help?`, centered `112×112` voice trigger, single-line input pill), with all 50 offline guides reachable in one tap from the **`Guides`** tab in the bottom navigation bar.
 
 ### Accessibility & Panic-Ergonomic Targets
 - **Hero mic button:** `112×112` centered with soft drop shadow (`elevation: 8`) and press scale (`0.96`).
@@ -115,12 +115,12 @@ Uses native platform system fonts (Roboto on Android, SF Pro on iOS).
 ```text
 App.tsx (SafeAreaProvider -> SafeAreaView + StatusBar)
 ├── Header.tsx                     # Persistent: [Moon|Sun pill]  [🔥 Lantern]  [📞 112]
-├── Main Content Slot (tab === "help" | "profile")
-│   ├── HelpHomeScreen.tsx         # helpView === "home": Heading + Hero Mic + Input Pill + 2x2 Quick Situations (title + category)
-│   ├── DecisionTreeScreen.tsx     # helpView === "tree": Pinned Nav + Optional Switcher + Collapsible History + Hairline Step Card (with per-step inline Call 112 chip) + Quiet Do Not + Single-line Sources
-│   ├── BrowseFallbackScreen.tsx   # helpView === "browse": Pinned Back + Search + Category Pills + Inset-Grouped Card List (or Empty State) + Quiet Footer Call 112 Pill
+├── Main Content Slot (tab === "help" | "guides" | "profile")
+│   ├── HelpHomeScreen.tsx         # tab === "help", helpView === "home": Heading + Centered Hero Mic + Input Pill
+│   ├── DecisionTreeScreen.tsx     # tab === "help", helpView === "tree": Pinned Nav + Optional Switcher + Collapsible History + Hairline Step Card (with per-step inline Call 112 chip) + Quiet Do Not + Single-line Sources
+│   ├── BrowseFallbackScreen.tsx   # tab === "guides": Pinned Guides Header + Pinned Search & Category Pills + Scrollable Inset-Grouped Card List (or Empty State) + Quiet Footer Call 112 Pill
 │   └── ProfileSyncScreen.tsx      # tab === "profile": 112/911/999 Presets + Local Medical ID + Offline Knowledge Pack
-├── Minimal 2-Tab Bottom Bar       # [Help (shield)] | [Profile (person)]
+├── Minimal 3-Tab Bottom Bar       # [Help (shield)] | [Guides (book)] | [Profile (person)]
 └── EmergencyCallModal.tsx         # Global bottom-sheet confirmation -> Linking.openURL("tel:" + emergencyNumber)
 ```
 
@@ -134,8 +134,8 @@ App.tsx (SafeAreaProvider -> SafeAreaView + StatusBar)
 ### Hardware Back Handling (Android)
 Implemented in `mobile/App.tsx`:
 1. If `EmergencyCallModal` is open → close modal.
-2. Else if on `Profile` tab → switch to `Help` tab.
-3. Else if on `tree` or `browse` view → return to `home`.
+2. Else if on `Help` tab viewing a card (`tree`) → exit card (returning to `Guides` tab if opened from `Guides`, otherwise `Help` home).
+3. Else if on `Guides` or `Profile` tab → switch to `Help` tab.
 4. Else allow system back.
 
 ### Icons
@@ -156,7 +156,7 @@ Implemented in `mobile/App.tsx`:
 ### DO NOT
 - **Never** add full-width solid-red `Call 112` banners across cards or browse screens (use the persistent Header `112` pill, per-step tinted inline chips, and quiet tinted footer pills instead).
 - **Never** render raw unvalidated LLM output or free-form AI medical prose on screen.
-- **Never** add a 3rd or 4th bottom tab or heavy nested drawers that slow down panicked navigation.
+- **Never** add a 4th bottom tab or heavy nested drawers that slow down panicked navigation (keep the 3-tab bar: `Help` | `Guides` | `Profile`).
 - **Never** add external CDN fonts, remote images, or network-dependent assets to `mobile/src/`.
 - **Never** display scary technical errors (`JSON.parse failed`, `Model unavailable`) — route cleanly into `BrowseFallbackScreen`.
 - **Never** edit `mobile/src/data/seedCards.json` by hand — edit `data/seed-cards/*.json`, run `python3 data/scripts/validate_cards.py`, then run `node mobile/scripts/bundle-cards.mjs`.

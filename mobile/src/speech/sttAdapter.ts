@@ -376,11 +376,16 @@ export class ExpoSpeechSttAdapter implements SttAdapter {
       return;
     }
 
-    // Refresh cached capabilities if not probed yet or locale changed
-    const caps =
-      this.cachedCapabilities && this.cachedCapabilitiesLang === lang
-        ? this.cachedCapabilities
-        : await this.probeCapabilities(lang);
+    // Refresh cached capabilities if not probed yet, locale changed, or an Android
+    // on-device voice pack may have finished installing since last check
+    const shouldRefreshCaps =
+      !this.cachedCapabilities ||
+      this.cachedCapabilitiesLang !== lang ||
+      (this.cachedCapabilities.onDeviceSupported &&
+        !this.cachedCapabilities.offlineModelInstalled);
+    const caps = shouldRefreshCaps
+      ? await this.probeCapabilities(lang)
+      : this.cachedCapabilities!;
 
     if (mySeq !== this.runSeq) return;
 
@@ -639,7 +644,6 @@ export class WebSpeechSttAdapter implements SttAdapter {
   private lastTranscript = "";
   private finalEmitted = false;
   private isSessionActive = false;
-  private nativeStarted = false;
 
   private detachRecognition(): WebSpeechRecognitionInstance | null {
     const rec = this.recognition;

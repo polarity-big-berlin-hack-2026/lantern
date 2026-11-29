@@ -16,7 +16,6 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import type { EmergencyPlanCard } from "../../types/contracts";
-import { CATEGORY_LABELS } from "../../storage/cardStore";
 import type {
   SttAdapter,
   SttCapabilities,
@@ -26,12 +25,12 @@ import type { LanternTheme } from "../theme";
 
 interface HelpHomeScreenProps {
   theme: LanternTheme;
-  quickCards: EmergencyPlanCard[];
-  totalCardCount: number;
+  quickCards?: EmergencyPlanCard[];
+  totalCardCount?: number;
   isRouting: boolean;
   onSubmitMessage: (text: string) => void;
-  onSelectCard: (card: EmergencyPlanCard) => void;
-  onBrowseAll: () => void;
+  onSelectCard?: (card: EmergencyPlanCard) => void;
+  onBrowseAll?: () => void;
   stt?: SttAdapter;
   sttCapabilities?: SttCapabilities | null;
   onBeforeStartVoice?: () => void;
@@ -44,12 +43,8 @@ const WEB_INPUT_STYLE: TextStyle | undefined =
 
 export function HelpHomeScreen({
   theme,
-  quickCards,
-  totalCardCount,
   isRouting,
   onSubmitMessage,
-  onSelectCard,
-  onBrowseAll,
   stt,
   sttCapabilities,
   onBeforeStartVoice,
@@ -219,17 +214,6 @@ export function HelpHomeScreen({
     });
   };
 
-  const handleBrowseAllPress = () => {
-    abortVoice();
-    onBrowseAll();
-  };
-
-  const handleSelectCardPress = (card: EmergencyPlanCard) => {
-    abortVoice();
-    Haptics.selectionAsync().catch(() => {});
-    onSelectCard(card);
-  };
-
   const idleHintText = voiceHint
     ? voiceHint
     : sttCapabilities?.engine === "expo-speech-on-device"
@@ -361,7 +345,7 @@ export function HelpHomeScreen({
           ) : null}
         </View>
 
-        {/* Bottom Section: Single-line Input Pill + DB-Driven Quick Situations */}
+        {/* Bottom Section: Single-line Input Pill */}
         <View
           style={[
             styles.bottomStack,
@@ -378,6 +362,7 @@ export function HelpHomeScreen({
               ref={inputRef}
               value={text}
               onChangeText={(next) => {
+                if (isVoiceActive) abortVoice();
                 if (voiceHint) setVoiceHint("");
                 setText(next);
               }}
@@ -407,53 +392,6 @@ export function HelpHomeScreen({
               />
             </Pressable>
           </View>
-
-          {/* Quick Situations dynamically populated from downloaded Knowledge Pack */}
-          <View style={styles.quickSection}>
-            <View style={styles.quickHeader}>
-              <Text style={[styles.sectionLabel, { color: theme.text3 }]}>
-                QUICK SITUATIONS
-              </Text>
-              <Pressable onPress={handleBrowseAllPress} hitSlop={8}>
-                <Text style={[styles.allLink, { color: theme.blue }]}>
-                  All {totalCardCount}
-                </Text>
-              </Pressable>
-            </View>
-
-            <View style={styles.grid}>
-              {quickCards.map((card) => (
-                <Pressable
-                  key={card.card_id}
-                  onPress={() => handleSelectCardPress(card)}
-                  accessibilityRole="button"
-                  accessibilityLabel={card.title}
-                  style={({ pressed }) => [
-                    styles.quickCard,
-                    isCompactHeight && styles.quickCardCompact,
-                    {
-                      backgroundColor: pressed ? theme.surface2 : theme.surface,
-                      borderColor: theme.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    numberOfLines={2}
-                    style={[styles.quickTitle, { color: theme.text }]}
-                  >
-                    {card.title}
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={[styles.quickSub, { color: theme.text2 }]}
-                  >
-                    {CATEGORY_LABELS[card.category] ?? card.summary}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -466,12 +404,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "space-between",
     paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
+    paddingTop: 14,
+    paddingBottom: 24,
   },
   containerCompact: {
-    paddingTop: 6,
-    paddingBottom: 14,
+    paddingTop: 8,
+    paddingBottom: 18,
   },
   headerBlock: {
     paddingTop: 2,
@@ -487,15 +425,16 @@ const styles = StyleSheet.create({
     lineHeight: 34,
   },
   heroWrap: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 24,
   },
   heroWrapCompact: {
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   heroWrapVeryCompact: {
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   micSlot: {
     width: 112,
@@ -538,14 +477,14 @@ const styles = StyleSheet.create({
   micHint: {
     fontSize: 14,
     fontWeight: "500",
-    marginTop: 12,
+    marginTop: 14,
     textAlign: "center",
   },
   micHintCompact: {
-    marginTop: 10,
+    marginTop: 11,
   },
   transcriptPill: {
-    marginTop: 10,
+    marginTop: 12,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 14,
@@ -564,7 +503,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   bottomStack: {
-    gap: 16,
+    gap: 14,
   },
   bottomStackCompact: {
     gap: 12,
@@ -592,57 +531,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
-  },
-  quickSection: {
-    gap: 10,
-  },
-  quickHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    paddingHorizontal: 2,
-  },
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 0.8,
-  },
-  allLink: {
-    fontSize: 13,
-    fontWeight: "600",
-    flexShrink: 0,
-  },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  quickCard: {
-    flexBasis: "47%",
-    flexGrow: 1,
-    minWidth: 0,
-    borderRadius: 18,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  quickCardCompact: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    gap: 6,
-  },
-  quickTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    lineHeight: 20,
-    letterSpacing: -0.15,
-  },
-  quickSub: {
-    fontSize: 12,
-    fontWeight: "500",
-    lineHeight: 16,
   },
 });

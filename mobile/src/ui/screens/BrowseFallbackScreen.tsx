@@ -20,7 +20,7 @@ interface BrowseFallbackScreenProps {
   store: OfflineCardStore;
   initialQuery?: string;
   emergencyNumber: string;
-  onBack: () => void;
+  onBack?: () => void;
   onSelectCard: (card: EmergencyPlanCard) => void;
   onPressEmergency: () => void;
 }
@@ -84,39 +84,49 @@ export function BrowseFallbackScreen({
 
   return (
     <View style={styles.flex}>
-      {/* Pinned Top Sub-Navigation Bar */}
-      <View style={styles.topBar}>
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={10}
-          style={({ pressed }) => [
-            styles.backRow,
-            { opacity: pressed ? 0.6 : 1 },
-          ]}
-        >
-          <Ionicons name="chevron-back" size={18} color={theme.blue} />
-          <Text style={[styles.backText, { color: theme.blue }]}>Back</Text>
-        </Pressable>
-
-        <Text style={[styles.countText, { color: theme.text3 }]}>
-          {cards.length} {cards.length === 1 ? "guide" : "guides"}
-        </Text>
-      </View>
-
-      <ScrollView
-        style={styles.flex}
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+      {/* Pinned Top Header, Search & Category Filters */}
+      <View
+        style={[
+          styles.stickyControls,
+          { borderBottomColor: theme.border },
+        ]}
       >
-        {/* Screen Title & Search Bar */}
-        <View style={styles.paddedBlock}>
-          <Text style={[styles.heading, { color: theme.text }]}>
-            Pick what you need
-          </Text>
+        {onBack ? (
+          <View style={styles.topBar}>
+            <Pressable
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              hitSlop={10}
+              style={({ pressed }) => [
+                styles.backRow,
+                { opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <Ionicons name="chevron-back" size={18} color={theme.blue} />
+              <Text style={[styles.backText, { color: theme.blue }]}>Back</Text>
+            </Pressable>
 
+            <Text style={[styles.navTitle, { color: theme.text }]}>
+              Guides
+            </Text>
+
+            <Text style={[styles.countText, { color: theme.text3 }]}>
+              {cards.length}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.tabHeaderRow}>
+            <Text style={[styles.tabHeading, { color: theme.text }]}>
+              Guides
+            </Text>
+            <Text style={[styles.tabCountText, { color: theme.text3 }]}>
+              {cards.length} {cards.length === 1 ? "guide" : "guides"}
+            </Text>
+          </View>
+        )}
+
+        <View style={styles.searchWrap}>
           <View
             style={[
               styles.searchBar,
@@ -212,7 +222,14 @@ export function BrowseFallbackScreen({
             );
           })}
         </ScrollView>
+      </View>
 
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {/* Apple Health Inset-Grouped List or Calm Empty State */}
         <View style={styles.paddedBlock}>
           {cards.length > 0 ? (
@@ -358,41 +375,70 @@ export function BrowseFallbackScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  stickyControls: {
+    gap: 10,
+    paddingBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingTop: 2,
-    paddingBottom: 8,
+    paddingBottom: 2,
   },
   backRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
+    minWidth: 64,
   },
   backText: {
     fontSize: 15,
     fontWeight: "600",
   },
+  navTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: -0.25,
+  },
   countText: {
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: "600",
+    minWidth: 64,
+    textAlign: "right",
+    fontVariant: ["tabular-nums"],
+  },
+  tabHeaderRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 6,
+    paddingBottom: 2,
+  },
+  tabHeading: {
+    fontSize: 28,
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
+  tabCountText: {
+    fontSize: 13,
     fontWeight: "500",
+    fontVariant: ["tabular-nums"],
+  },
+  searchWrap: {
+    paddingHorizontal: 20,
   },
   container: {
-    paddingTop: 4,
+    paddingTop: 12,
     paddingBottom: 28,
     gap: 14,
   },
   paddedBlock: {
     paddingHorizontal: 20,
     gap: 14,
-  },
-  heading: {
-    fontSize: 25,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-    lineHeight: 30,
   },
   searchBar: {
     flexDirection: "row",
