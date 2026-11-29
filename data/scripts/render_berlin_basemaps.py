@@ -821,8 +821,10 @@ def verify_projection_corners(bounds: dict) -> None:
     proj = Projector(bounds)
     tl = proj.point(bounds["maxLat"], bounds["minLng"])
     br = proj.point(bounds["minLat"], bounds["maxLng"])
-    assert abs(tl[0] - 0.0) < 1e-9 and abs(tl[1] - 0.0) < 1e-9, f"Top-left mismatch: {tl}"
-    assert abs(br[0] - IMAGE_WIDTH) < 1e-9 and abs(br[1] - IMAGE_HEIGHT) < 1e-9, f"Bottom-right mismatch: {br}"
+    if not (abs(tl[0] - 0.0) < 1e-9 and abs(tl[1] - 0.0) < 1e-9):
+        raise ValueError(f"Top-left mismatch: {tl}")
+    if not (abs(br[0] - IMAGE_WIDTH) < 1e-9 and abs(br[1] - IMAGE_HEIGHT) < 1e-9):
+        raise ValueError(f"Bottom-right mismatch: {br}")
 
 
 def main() -> None:
