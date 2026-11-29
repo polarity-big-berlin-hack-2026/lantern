@@ -30,7 +30,7 @@ ALLOWED_CATEGORIES = {
     "safety_crisis",
 }
 
-GEMINI_MODEL = os.getenv("GEMINI_CARD_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_CARD_MODEL", "gemini-flash-latest")
 GEMINI_API_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 )
