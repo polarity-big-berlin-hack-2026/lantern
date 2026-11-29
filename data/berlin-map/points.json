@@ -1,0 +1,1814 @@
+{
+  "version": 1,
+  "city": "Berlin",
+  "updated_at": "2026-11-29T11:30:00Z",
+  "bounds": {
+    "minLat": 52.39,
+    "maxLat": 52.61,
+    "minLng": 13.159,
+    "maxLng": 13.641,
+    "imageWidth": 2400,
+    "imageHeight": 1800
+  },
+  "emergency_radio": [
+    {
+      "station": "rbb 88.8",
+      "frequency_fm": "88.8 MHz",
+      "notes": "Official Berlin civil-defense & blackout broadcasts"
+    },
+    {
+      "station": "rbb24 Inforadio",
+      "frequency_fm": "93.1 MHz",
+      "notes": "24/7 breaking emergency news & district updates"
+    },
+    {
+      "station": "Deutschlandfunk",
+      "frequency_fm": "97.7 MHz",
+      "notes": "National BBK civil-protection alerts"
+    }
+  ],
+  "reference_areas": [
+    {
+      "id": "neukoelln-delta",
+      "name": "Neukölln · Delta Campus / CODE",
+      "district": "Neukölln",
+      "lat": 52.4829,
+      "lng": 13.4375
+    },
+    {
+      "id": "neukoelln-hermannplatz",
+      "name": "Neukölln · Hermannplatz",
+      "district": "Neukölln",
+      "lat": 52.4861,
+      "lng": 13.4242
+    },
+    {
+      "id": "mitte-alexanderplatz",
+      "name": "Mitte · Alexanderplatz",
+      "district": "Mitte",
+      "lat": 52.5217,
+      "lng": 13.4136
+    },
+    {
+      "id": "mitte-hauptbahnhof",
+      "name": "Mitte · Hauptbahnhof",
+      "district": "Mitte",
+      "lat": 52.525,
+      "lng": 13.3693
+    },
+    {
+      "id": "kreuzberg-kottbusser-tor",
+      "name": "Kreuzberg · Kottbusser Tor",
+      "district": "Friedrichshain-Kreuzberg",
+      "lat": 52.499,
+      "lng": 13.418
+    },
+    {
+      "id": "friedrichshain-warschauer",
+      "name": "Friedrichshain · Warschauer Str.",
+      "district": "Friedrichshain-Kreuzberg",
+      "lat": 52.5055,
+      "lng": 13.448
+    },
+    {
+      "id": "prenzlauer-berg-kollwitzplatz",
+      "name": "Prenzlauer Berg · Kollwitzplatz",
+      "district": "Pankow",
+      "lat": 52.5365,
+      "lng": 13.415
+    },
+    {
+      "id": "charlottenburg-zoo",
+      "name": "Charlottenburg · Zoologischer Garten",
+      "district": "Charlottenburg-Wilmersdorf",
+      "lat": 52.5071,
+      "lng": 13.3321
+    },
+    {
+      "id": "schoeneberg-rathaus",
+      "name": "Schöneberg · Rathaus Schöneberg",
+      "district": "Tempelhof-Schöneberg",
+      "lat": 52.485,
+      "lng": 13.3442
+    },
+    {
+      "id": "wedding-leopoldplatz",
+      "name": "Wedding · Leopoldplatz",
+      "district": "Mitte",
+      "lat": 52.5464,
+      "lng": 13.3592
+    },
+    {
+      "id": "tempelhof-luftbruecke",
+      "name": "Tempelhof · Platz der Luftbrücke",
+      "district": "Tempelhof-Schöneberg",
+      "lat": 52.4864,
+      "lng": 13.3853
+    },
+    {
+      "id": "steglitz-schlossstrasse",
+      "name": "Steglitz · Schloßstraße",
+      "district": "Steglitz-Zehlendorf",
+      "lat": 52.4562,
+      "lng": 13.3216
+    },
+    {
+      "id": "spandau-altstadt",
+      "name": "Spandau · Altstadt",
+      "district": "Spandau",
+      "lat": 52.5385,
+      "lng": 13.2036
+    },
+    {
+      "id": "pankow-rathaus",
+      "name": "Pankow · Rathaus Pankow",
+      "district": "Pankow",
+      "lat": 52.5691,
+      "lng": 13.4023
+    },
+    {
+      "id": "lichtenberg-frankfurter-allee",
+      "name": "Lichtenberg · Frankfurter Allee",
+      "district": "Lichtenberg",
+      "lat": 52.515,
+      "lng": 13.4755
+    },
+    {
+      "id": "koepenick-altstadt",
+      "name": "Köpenick · Altstadt",
+      "district": "Treptow-Köpenick",
+      "lat": 52.4456,
+      "lng": 13.5731
+    },
+    {
+      "id": "marzahn-promenade",
+      "name": "Marzahn · Marzahner Promenade",
+      "district": "Marzahn-Hellersdorf",
+      "lat": 52.5458,
+      "lng": 13.5452
+    },
+    {
+      "id": "reinickendorf-tegel",
+      "name": "Reinickendorf · Alt-Tegel",
+      "district": "Reinickendorf",
+      "lat": 52.5873,
+      "lng": 13.2872
+    }
+  ],
+  "points": [
+    {
+      "id": "water-neukoelln-donaustrasse",
+      "name": "Straßenbrunnen Donaustraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Neukölln",
+      "address": "Donaustraße / Schönstedtstraße, 12043 Berlin",
+      "lat": 52.4823,
+      "lng": 13.4353,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Non-potable raw groundwater at the north corner of Rathaus Neukölln — boil at a rolling boil for 3 minutes before drinking or infant formula.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-neukoelln-weichselstrasse",
+      "name": "Straßenbrunnen Weichselstraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Neukölln",
+      "address": "Weichselstraße 18, 12045 Berlin",
+      "lat": 52.4831,
+      "lng": 13.4447,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Non-potable raw groundwater (no electricity required) — boil rolling for 3 minutes before drinking, cooking, or washing wounds.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-neukoelln-reuterstrasse",
+      "name": "Straßenbrunnen Reuterstraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Neukölln",
+      "address": "Reuterstraße 24, 12047 Berlin",
+      "lat": 52.4891,
+      "lng": 13.4243,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Non-potable raw groundwater near Hermannplatz — bring clean jerrycans and boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-neukoelln-richardplatz",
+      "name": "Straßenbrunnen Richardplatz (Rixdorf)",
+      "german_type": "Notwasserbrunnen (Lauchhammer-Handpumpe)",
+      "category": "water",
+      "district": "Neukölln",
+      "address": "Richardplatz / Richardstraße, 12055 Berlin",
+      "lat": 52.4756,
+      "lng": 13.4433,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Historic manual hand pump on the western median of Richardplatz — non-potable raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-neukoelln-thomasstrasse",
+      "name": "Straßenbrunnen Körnerpark / Thomasstraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Neukölln",
+      "address": "Thomasstraße / Schierker Straße, 12053 Berlin",
+      "lat": 52.473,
+      "lng": 13.4368,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Independent civil-defense groundwater pump beside Körnerpark — boil rolling for 3 minutes before drinking or preparing formula.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-mitte-ackerstrasse",
+      "name": "Straßenbrunnen Ackerstraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Mitte",
+      "address": "Ackerstraße / Torstraße, 10115 Berlin",
+      "lat": 52.5284,
+      "lng": 13.3931,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Non-potable raw groundwater — operates without grid power; boil rolling for 3 minutes before drinking or infant formula.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-mitte-arkonaplatz",
+      "name": "Straßenbrunnen Arkonaplatz",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Mitte",
+      "address": "Swinemünder Straße 10 / Arkonaplatz, 10435 Berlin",
+      "lat": 52.5406,
+      "lng": 13.4028,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Non-potable raw groundwater near Arkonaplatz — safe for toilet flushing immediately, boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-moabit-luebecker",
+      "name": "Straßenbrunnen Lübecker Straße (Moabit)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Mitte",
+      "address": "Lübecker Straße 24, 10559 Berlin",
+      "lat": 52.5261,
+      "lng": 13.3542,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual groundwater well in central Moabit — works without city water pressure; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-wedding-liebenwalder",
+      "name": "Straßenbrunnen Liebenwalder Straße",
+      "german_type": "Notwasserbrunnen (Lauchhammer-Handpumpe)",
+      "category": "water",
+      "district": "Mitte",
+      "address": "Liebenwalder Straße ggü. 34, 13347 Berlin",
+      "lat": 52.5489,
+      "lng": 13.3592,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Heritage Wedding hand pump north of Leopoldplatz — non-potable raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-wedding-demminer",
+      "name": "Straßenbrunnen Demminer Straße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Mitte",
+      "address": "Demminer Straße 31, 13355 Berlin",
+      "lat": 52.5422,
+      "lng": 13.3931,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual emergency street pump near Humboldthain — no grid power required; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-kreuzberg-oranienplatz",
+      "name": "Straßenbrunnen Oranienplatz",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Erkelenzdamm 1 / Oranienplatz, 10999 Berlin",
+      "lat": 52.5022,
+      "lng": 13.4158,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Central Kreuzberg manual hand pump at southeast Oranienplatz — raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-kreuzberg-naunynstrasse",
+      "name": "Straßenbrunnen Naunynstraße",
+      "german_type": "Notwasserbrunnen (Lauchhammer-Handpumpe)",
+      "category": "water",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Naunynstraße 52, 10999 Berlin",
+      "lat": 52.5028,
+      "lng": 13.4221,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Historic Kreuzberg street pump near Mariannenplatz — non-potable raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-friedrichshain-boxhagener",
+      "name": "Straßenbrunnen Boxhagener Platz",
+      "german_type": "Notwasserbrunnen (Krause-Handpumpe)",
+      "category": "water",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Krossener Straße ggü. 21, 10245 Berlin",
+      "lat": 52.515,
+      "lng": 13.4606,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual groundwater pump directly on Boxhagener Platz — no electricity required; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-prenzlauer-berg-helmholtzplatz",
+      "name": "Straßenbrunnen Helmholtzplatz",
+      "german_type": "Notwasserbrunnen (Lauchhammer-Handpumpe)",
+      "category": "water",
+      "district": "Pankow",
+      "address": "Helmholtzplatz / Lettestraße, 10437 Berlin",
+      "lat": 52.5431,
+      "lng": 13.4192,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Iconic Prenzlauer Berg hand pump on the east side of Helmholtzplatz — raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-prenzlauer-berg-teutoburger",
+      "name": "Straßenbrunnen Teutoburger Platz",
+      "german_type": "Notwasserbrunnen (Lauchhammer-Handpumpe)",
+      "category": "water",
+      "district": "Pankow",
+      "address": "Teutoburger Platz / Fehrbelliner Straße, 10119 Berlin",
+      "lat": 52.5312,
+      "lng": 13.4047,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual emergency groundwater pump in southwest Teutoburger Platz — boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-pankow-breite-strasse",
+      "name": "Straßenbrunnen Breite Straße (Pankow)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Pankow",
+      "address": "Breite Straße 24 / Marktplatz Pankow, 13187 Berlin",
+      "lat": 52.5695,
+      "lng": 13.4093,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Emergency groundwater pump near Pankow town center — operates off-grid; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Berlin.de & OpenStreetMap"
+    },
+    {
+      "id": "water-charlottenburg-klausenerplatz",
+      "name": "Straßenbrunnen Klausenerplatz",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Klausenerplatz / Kuno-Fischer-Straße, 14059 Berlin",
+      "lat": 52.5231,
+      "lng": 13.2947,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual street pump in Charlottenburg near Schlosspark — raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-schoeneberg-viktoria-luise",
+      "name": "Straßenbrunnen Viktoria-Luise-Platz",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Tempelhof-Schöneberg",
+      "address": "Viktoria-Luise-Platz / Motzstraße, 10777 Berlin",
+      "lat": 52.4986,
+      "lng": 13.3425,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual Schöneberg groundwater pump — works independently of electrical water boosters; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-tempelhof-goetzstrasse",
+      "name": "Straßenbrunnen Tempelhofer Damm",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Tempelhof-Schöneberg",
+      "address": "Tempelhofer Damm / Götzstraße, 12099 Berlin",
+      "lat": 52.4705,
+      "lng": 13.3855,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Off-grid manual hand pump along Tempelhofer Damm — non-potable raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-steglitz-deitmerstrasse",
+      "name": "Straßenbrunnen Deitmerstraße (Steglitz)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Steglitz-Zehlendorf",
+      "address": "Deitmerstraße 7, 12163 Berlin",
+      "lat": 52.4561,
+      "lng": 13.3283,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual civil-defense water pump east of Schloßstraße — boil rolling for 3 minutes before drinking or infant formula.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-spandau-galenstrasse",
+      "name": "Straßenbrunnen Galenstraße (Spandau)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Spandau",
+      "address": "Galenstraße 7 / Carl-Schurz-Straße, 13597 Berlin",
+      "lat": 52.5381,
+      "lng": 13.2045,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Off-grid groundwater hand pump in Altstadt Spandau — raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-lichtenberg-moellendorff",
+      "name": "Straßenbrunnen Möllendorffstraße",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Lichtenberg",
+      "address": "Möllendorffstraße 116, 10367 Berlin",
+      "lat": 52.5186,
+      "lng": 13.4795,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual groundwater street pump near Rathaus Lichtenberg — no power needed; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-koepenick-schuesslerplatz",
+      "name": "Straßenbrunnen Schüßlerplatz (Köpenick)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Treptow-Köpenick",
+      "address": "Jägerstraße 3 / Schüßlerplatz, 12555 Berlin",
+      "lat": 52.4452,
+      "lng": 13.581,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual street pump in Altstadt Köpenick — non-potable raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-treptow-eichbuschallee",
+      "name": "Straßenbrunnen Eichbuschallee (Treptow)",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Treptow-Köpenick",
+      "address": "Eichbuschallee 21, 12437 Berlin",
+      "lat": 52.4795,
+      "lng": 13.4815,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual Plänterwald / Treptow emergency well — operates without power; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-marzahn-kosmonauten",
+      "name": "Straßenbrunnen Allee der Kosmonauten",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Marzahn-Hellersdorf",
+      "address": "Allee der Kosmonauten ggü. 119, 12681 Berlin",
+      "lat": 52.5255,
+      "lng": 13.5168,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual groundwater well serving Springpfuhl & Marzahn — raw groundwater; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "water-reinickendorf-alt",
+      "name": "Straßenbrunnen Alt-Reinickendorf",
+      "german_type": "Notwasserbrunnen (Handpumpe)",
+      "category": "water",
+      "district": "Reinickendorf",
+      "address": "Alt-Reinickendorf 30, 13407 Berlin",
+      "lat": 52.5718,
+      "lng": 13.3442,
+      "services": [
+        "Manual Hand Pump",
+        "No Grid Power Needed",
+        "Groundwater"
+      ],
+      "blackout_notes": "Manual groundwater hand pump in Alt-Reinickendorf — works off-grid; boil rolling for 3 minutes before drinking.",
+      "hours": "24/7 street access",
+      "related_card_id": "severe-dehydration-vomiting",
+      "verified_source": "Berlin Straßenbrunnen / Wikipedia & OpenStreetMap"
+    },
+    {
+      "id": "hub-mitte-rotes-rathaus",
+      "name": "Rotes Rathaus (Central Crisis Hub)",
+      "german_type": "Berliner Rathaus · Katastrophenschutz-Infopunkt",
+      "category": "hub",
+      "district": "Mitte",
+      "address": "Rathausstraße 15, 10178 Berlin",
+      "lat": 52.5186,
+      "lng": 13.4083,
+      "services": [
+        "Backup Power",
+        "Official BBK Bulletins",
+        "112 Radio Relay",
+        "Civil Defense Info"
+      ],
+      "blackout_notes": "Seat of the Berlin Senate — central public briefing point during citywide power and telecom outages; report life-threatening emergencies here if 112 cellular fails.",
+      "hours": "Activated during prolonged blackout / civil-defense alert",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz"
+    },
+    {
+      "id": "hub-mitte-rathaus-mitte",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Mitte",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Mitte",
+      "address": "Karl-Marx-Allee 31, 10178 Berlin",
+      "lat": 52.5211,
+      "lng": 13.4233,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Phone Charging (Priority)"
+      ],
+      "blackout_notes": "Official Bezirksamt Mitte civil-protection lighthouse activated during extended blackouts — relays 112/110 calls via BOS radio when mobile towers fail.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-mitte-rathaus-tiergarten",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Tiergarten",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Mitte",
+      "address": "Mathilde-Jacob-Platz 1, 10551 Berlin",
+      "lat": 52.527,
+      "lng": 13.3385,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Official Moabit / Tiergarten blackout lighthouse — provides printed Senate updates, emergency dispatch relay, and basic first-aid triage.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-wedding-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Wedding",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Mitte",
+      "address": "Müllerstraße 146, 13353 Berlin",
+      "lat": 52.5475,
+      "lng": 13.3564,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "Drinking Water Info"
+      ],
+      "blackout_notes": "Official Wedding blackout info hub on Müllerstraße — manned by district civil protection during major grid outages to forward 112 calls and coordinate aid.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-neukoelln-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Neukölln",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Neukölln",
+      "address": "Karl-Marx-Straße 83, 12043 Berlin",
+      "lat": 52.4814,
+      "lng": 13.435,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "First Aid Triage"
+      ],
+      "blackout_notes": "Primary Neukölln civil-defense lighthouse right by Donaustraße — relays fire/ambulance emergencies by BOS radio if mobile networks are down.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-neukoelln-feuerwache",
+      "name": "Berliner Feuerwehr · Feuerwache Neukölln",
+      "german_type": "Berufsfeuerwehr · Notruf-Anlaufstelle",
+      "category": "hub",
+      "district": "Neukölln",
+      "address": "Kirchhofstraße 20, 12051 Berlin",
+      "lat": 52.4729,
+      "lng": 13.4444,
+      "services": [
+        "24/7 Manned Fire Station",
+        "Direct 112 Radio",
+        "Emergency Generator",
+        "Paramedic Dispatch"
+      ],
+      "blackout_notes": "24/7 staffed fire & rescue station with diesel backup power — go here in person to summon an ambulance or fire engine if phone networks fail.",
+      "hours": "24/7 manned station",
+      "related_card_id": "building-fire-evacuation",
+      "verified_source": "Berliner Feuerwehr"
+    },
+    {
+      "id": "hub-kreuzberg-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Kreuzberg",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Yorckstraße 4–11, 10965 Berlin",
+      "lat": 52.4938,
+      "lng": 13.3851,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "Warmth Room"
+      ],
+      "blackout_notes": "Official entrance-hall civil-protection lighthouse for Kreuzberg — provides official blackout updates, emergency radio relay, and neighbor coordination.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-kreuzberg-feuerwache",
+      "name": "Berliner Feuerwehr · Feuerwache Kreuzberg",
+      "german_type": "Berufsfeuerwehr · Notruf-Anlaufstelle",
+      "category": "hub",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Wiener Straße 64, 10999 Berlin",
+      "lat": 52.4965,
+      "lng": 13.4357,
+      "services": [
+        "24/7 Manned Fire Station",
+        "Direct 112 Radio",
+        "Emergency Generator",
+        "Rescue Dispatch"
+      ],
+      "blackout_notes": "24/7 professional fire station near Görlitzer Park — use as an immediate physical 112 reporting point when mobile networks are offline.",
+      "hours": "24/7 manned station",
+      "related_card_id": "building-fire-evacuation",
+      "verified_source": "Berliner Feuerwehr"
+    },
+    {
+      "id": "hub-friedrichshain-petersburger",
+      "name": "Katastrophenschutz-Leuchtturm Friedrichshain",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Petersburger Straße 86–90, 10247 Berlin",
+      "lat": 52.5192,
+      "lng": 13.4485,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Ground-floor civil-protection lighthouse for Friedrichshain — activated in prolonged blackouts for official alerts, 112 relay, and emergency support.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-pankow-froebelstrasse",
+      "name": "Katastrophenschutz-Leuchtturm Campus Fröbelstraße",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Pankow",
+      "address": "Fröbelstraße 17 (Haus 6), 10405 Berlin",
+      "lat": 52.5347,
+      "lng": 13.4319,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "First Aid Info"
+      ],
+      "blackout_notes": "Official Prenzlauer Berg district lighthouse — supplies official crisis briefings and radio dispatch when cellular towers lose backup power.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-pankow-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Pankow",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Pankow",
+      "address": "Breite Straße 24a–26, 13187 Berlin",
+      "lat": 52.5691,
+      "lng": 13.4023,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Main northern Pankow civil-defense hub — coordinates district blackout information, emergency calls, and vulnerable-resident welfare checks.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-charlottenburg-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Charlottenburg",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Otto-Suhr-Allee 100, 10585 Berlin",
+      "lat": 52.5178,
+      "lng": 13.3086,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "Charging (Priority)"
+      ],
+      "blackout_notes": "Operational Charlottenburg-Wilmersdorf blackout lighthouse — generator-backed hub for 112/110 dispatch relay and official district notices.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "electrical-shock-electrocution",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-schoeneberg-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Schöneberg",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Tempelhof-Schöneberg",
+      "address": "John-F.-Kennedy-Platz 1, 10825 Berlin",
+      "lat": 52.485,
+      "lng": 13.3442,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "First Aid Triage"
+      ],
+      "blackout_notes": "Primary Schöneberg civil-protection hub — relays emergency calls via BOS radio and issues verified outage restoration schedules.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-tempelhof-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Tempelhof",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Tempelhof-Schöneberg",
+      "address": "Tempelhofer Damm 165, 12099 Berlin",
+      "lat": 52.4626,
+      "lng": 13.3861,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Official Tempelhof blackout lighthouse — staffed during grid failures for 112 radio relay, warming guidance, and district briefings.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-steglitz-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Steglitz",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Steglitz-Zehlendorf",
+      "address": "Schloßstraße 37, 12163 Berlin",
+      "lat": 52.4572,
+      "lng": 13.3206,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Southwest Berlin civil-defense lighthouse at Rathaus Steglitz — relays emergency calls when mobile service drops and posts official updates.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-spandau-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Spandau",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Spandau",
+      "address": "Carl-Schurz-Straße 2/6, 13597 Berlin",
+      "lat": 52.535,
+      "lng": 13.2003,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "First Aid Info"
+      ],
+      "blackout_notes": "Operational Spandau entrance-hall lighthouse — serves west-of-Havel residents with emergency 112 radio links and official BBK information.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-lichtenberg-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Lichtenberg",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Lichtenberg",
+      "address": "Möllendorffstraße 6, 10367 Berlin",
+      "lat": 52.5158,
+      "lng": 13.4797,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Operational Lichtenberg blackout lighthouse — generator-powered public contact point for emergency dispatch and situation updates.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-koepenick-rathaus",
+      "name": "Rathaus Köpenick & Feuerwache Köpenick",
+      "german_type": "Katastrophenschutz-Anlaufstelle & Feuerwehr",
+      "category": "hub",
+      "district": "Treptow-Köpenick",
+      "address": "Alt-Köpenick 21 / Katzengraben 1, 12555 Berlin",
+      "lat": 52.4457,
+      "lng": 13.5748,
+      "services": [
+        "24/7 Nearby Fire Station",
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info"
+      ],
+      "blackout_notes": "Historic Köpenick district hub steps from 24/7 Feuerwache Köpenick — proven blackout command area from the 2019 Köpenick 31-hour outage.",
+      "hours": "Feuerwache 24/7 · Rathaus hub on crisis activation",
+      "related_card_id": "electrical-shock-electrocution",
+      "verified_source": "Berlin.de & Berliner Feuerwehr"
+    },
+    {
+      "id": "hub-marzahn-riesaer",
+      "name": "Katastrophenschutz-Leuchtturm Marzahn-Hellersdorf",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Marzahn-Hellersdorf",
+      "address": "Riesaer Straße 94, 12627 Berlin",
+      "lat": 52.5317,
+      "lng": 13.5752,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "BBK Situation Updates",
+        "Neighbor Aid"
+      ],
+      "blackout_notes": "Official Marzahn-Hellersdorf civil-protection lighthouse — handles 112 emergency relay and district power-restoration bulletins.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "hub-reinickendorf-rathaus",
+      "name": "Katastrophenschutz-Leuchtturm Rathaus Reinickendorf",
+      "german_type": "Katastrophenschutz-Leuchtturm (Kat-L)",
+      "category": "hub",
+      "district": "Reinickendorf",
+      "address": "Eichborndamm 215, 13437 Berlin",
+      "lat": 52.5898,
+      "lng": 13.3248,
+      "services": [
+        "Emergency 112 Radio",
+        "Backup Power",
+        "Official Info",
+        "First Aid Info"
+      ],
+      "blackout_notes": "Primary northern Reinickendorf civil-defense lighthouse — relays urgent 112/110 calls by radio when cellular coverage drops.",
+      "hours": "Activated during declared blackout / crisis",
+      "related_card_id": "carbon-monoxide-poisoning",
+      "verified_source": "Berlin.de Katastrophenschutz-Leuchttürme"
+    },
+    {
+      "id": "shelter-mitte-stadtmission",
+      "name": "Berliner Stadtmission · Zentrum am Hauptbahnhof",
+      "german_type": "Notunterkunft & Kältehilfe-Zentrale",
+      "category": "shelter",
+      "district": "Mitte",
+      "address": "Lehrter Straße 68, 10557 Berlin",
+      "lat": 52.5323,
+      "lng": 13.3614,
+      "services": [
+        "Warming Shelter",
+        "Emergency Cots",
+        "Hot Drinks & Clothing",
+        "Basic Medical Aid"
+      ],
+      "blackout_notes": "Flagship Berlin cold-weather shelter and Kältebus hub near Hauptbahnhof — vital refuge against winter heating failure and hypothermia.",
+      "hours": "Year-round support · Expanded 24/7 in cold-weather alerts",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Berliner Stadtmission / Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-moabit-warmer-otto",
+      "name": "Wärmestube Warmer Otto (Berliner Stadtmission)",
+      "german_type": "Wärmestube & Tagesaufenthalt",
+      "category": "shelter",
+      "district": "Mitte",
+      "address": "Wittstocker Straße 7, 10553 Berlin",
+      "lat": 52.5323,
+      "lng": 13.3441,
+      "services": [
+        "Warming Room",
+        "Hot Tea & Soup",
+        "Blankets",
+        "Social Support"
+      ],
+      "blackout_notes": "Moabit daytime warming shelter (Wärmestube) providing heated refuge, hot meals, and cold-exposure protection.",
+      "hours": "Mon–Fri daytime · Extended during winter alerts",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Berliner Stadtmission / Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-wedding-seestrasse",
+      "name": "Kältehilfe Notübernachtung Seestraße",
+      "german_type": "Notübernachtung (Kältehilfe)",
+      "category": "shelter",
+      "district": "Mitte",
+      "address": "Seestraße 49, 13347 Berlin",
+      "lat": 52.5458,
+      "lng": 13.3514,
+      "services": [
+        "Overnight Shelter",
+        "Separate Women's Area",
+        "Warming Refuge",
+        "Hygiene Access"
+      ],
+      "blackout_notes": "Wedding winter emergency overnight shelter (~59 beds including dedicated women's space) — bring warm layers and ID if available.",
+      "hours": "Winter season evenings & overnight (Nov–Mar)",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-kreuzberg-ohlauer",
+      "name": "Johanniter Notübernachtung Ohlauer Straße",
+      "german_type": "Notunterkunft & Wärmeschutz",
+      "category": "shelter",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Ohlauer Straße 22, 10999 Berlin",
+      "lat": 52.4975,
+      "lng": 13.4243,
+      "services": [
+        "Year-Round Shelter",
+        "Warmth & Cots",
+        "Hot Drinks",
+        "Johanniter Relief"
+      ],
+      "blackout_notes": "Established Kreuzberg emergency shelter operated by Johanniter-Unfall-Hilfe near Görlitzer Bahnhof — alcohol- and drug-free safe refuge.",
+      "hours": "Year-round evening intake · Extended in crisis",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Johanniter / Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-neukoelln-weisestrasse",
+      "name": "Diakonie Tee- und Wärmestube Neukölln",
+      "german_type": "Wärmestube (Diakonie)",
+      "category": "shelter",
+      "district": "Neukölln",
+      "address": "Weisestraße 34, 12049 Berlin",
+      "lat": 52.4735,
+      "lng": 13.4342,
+      "services": [
+        "Warming Room",
+        "Hot Drinks",
+        "Cold-Weather Clothing",
+        "Community Aid"
+      ],
+      "blackout_notes": "Neighborhood Neukölln warming room near U-Leinestraße — daytime heated refuge and hot drinks when apartment heating pumps fail.",
+      "hours": "Daytime warming hours · Check winter crisis notice",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Diakonie / Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-neukoelln-mariendorfer",
+      "name": "Notübernachtung Mariendorfer Weg",
+      "german_type": "Notunterkunft (Internationaler Bund)",
+      "category": "shelter",
+      "district": "Neukölln",
+      "address": "Mariendorfer Weg 9, 12051 Berlin",
+      "lat": 52.4792,
+      "lng": 13.4326,
+      "services": [
+        "Overnight Shelter",
+        "Separate Women's Area",
+        "Warming Refuge",
+        "Emergency Cots"
+      ],
+      "blackout_notes": "Neukölln winter shelter (~60 spaces) within walking distance of Hermannstraße & Donaustraße — no alcohol or pets permitted indoors.",
+      "hours": "Winter evening intake (Dec–Mar) · Crisis expansion",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-tempelhof-feld",
+      "name": "Tempelhofer Feld · Civil-Defense Assembly Area",
+      "german_type": "Großraum-Sammelplatz & Notversorgung",
+      "category": "shelter",
+      "district": "Tempelhof-Schöneberg",
+      "address": "Tempelhofer Damm / Columbiadamm, 12101 Berlin",
+      "lat": 52.4733,
+      "lng": 13.4014,
+      "services": [
+        "Open Assembly Ground",
+        "Emergency Hangar Capacity",
+        "Helicopter Landing Zone",
+        "Disaster Relief Staging"
+      ],
+      "blackout_notes": "Berlin's largest central emergency staging ground and former airport hangars — primary outdoor safe zone during earthquakes, fires, or mass evacuations.",
+      "hours": "Open daylight access · 24/7 during civil-defense deployment",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Berlin Civil Defense / Senatsverwaltung"
+    },
+    {
+      "id": "shelter-prenzlauer-berg-velodrom",
+      "name": "Velodrom · Large-Scale Assembly Hall",
+      "german_type": "Großsporthalle · Notunterkunft-Reserve",
+      "category": "shelter",
+      "district": "Pankow",
+      "address": "Paul-Heyse-Straße 26, 10407 Berlin",
+      "lat": 52.5307,
+      "lng": 13.4511,
+      "services": [
+        "Large Indoor Capacity",
+        "Emergency Power Capability",
+        "S-Ring Access",
+        "Mass Shelter Reserve"
+      ],
+      "blackout_notes": "Major east-central indoor arena adjacent to S-Landsberger Allee — designated reserve mass-shelter facility if district heating fails citywide.",
+      "hours": "Opened on Senate civil-defense activation",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Berlin Civil Defense Infrastructure"
+    },
+    {
+      "id": "shelter-prenzlauer-berg-max-schmeling",
+      "name": "Max-Schmeling-Halle · Emergency Assembly Venue",
+      "german_type": "Großhalle · Notunterkunft-Reserve",
+      "category": "shelter",
+      "district": "Pankow",
+      "address": "Falkplatz 1, 10437 Berlin",
+      "lat": 52.5448,
+      "lng": 13.4045,
+      "services": [
+        "Large Indoor Capacity",
+        "Warming Shelter Reserve",
+        "Medical Staging",
+        "Open Park Perimeter"
+      ],
+      "blackout_notes": "Large municipal hall beside Mauerpark serving Prenzlauer Berg and Wedding — reserve emergency warming and evacuation venue.",
+      "hours": "Opened on Senate civil-defense activation",
+      "related_card_id": "frostbite-cold-injury",
+      "verified_source": "Berlin Civil Defense Infrastructure"
+    },
+    {
+      "id": "shelter-wilmersdorf-caritas",
+      "name": "Caritas Wärmestube Bundesplatz",
+      "german_type": "Wärmestube (Caritas)",
+      "category": "shelter",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Tübinger Straße 5, 10715 Berlin",
+      "lat": 52.4891,
+      "lng": 13.3248,
+      "services": [
+        "Warming Room",
+        "Hot Beverages",
+        "Cold-Exposure Aid",
+        "Caritas Support"
+      ],
+      "blackout_notes": "Wilmersdorf daytime warming room right beside S+U Bundesplatz — calm heated shelter space for cold-weather emergencies.",
+      "hours": "Mon–Fri daytime · Extended during severe cold",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Caritas Berlin / Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-charlottenburg-messe",
+      "name": "Messe Berlin · Western Assembly & Relief Hub",
+      "german_type": "Messegelände · Großraum-Notunterkunft",
+      "category": "shelter",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Messedamm 22 / Masurenallee, 14055 Berlin",
+      "lat": 52.5073,
+      "lng": 13.2802,
+      "services": [
+        "High-Capacity Halls",
+        "Emergency Logistics",
+        "Backup Power Systems",
+        "West Berlin Staging"
+      ],
+      "blackout_notes": "Major western Berlin exhibition halls with heavy backup infrastructure — primary mass-care staging venue for Charlottenburg and Spandau.",
+      "hours": "Opened on Senate civil-defense activation",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "Berlin Civil Defense Infrastructure"
+    },
+    {
+      "id": "shelter-lichtenberg-roedeliusplatz",
+      "name": "Kältehilfe Glaubenskirche Lichtenberg",
+      "german_type": "Notübernachtung & Wärmestube",
+      "category": "shelter",
+      "district": "Lichtenberg",
+      "address": "Roedeliusplatz 2, 10365 Berlin",
+      "lat": 52.5126,
+      "lng": 13.4862,
+      "services": [
+        "Winter Warming Cafe",
+        "Overnight Refuge",
+        "Hot Tea & Blankets",
+        "Community Aid"
+      ],
+      "blackout_notes": "Lichtenberg winter warming and evening shelter near U-Magdalenenstraße — protects residents without home heating during frost.",
+      "hours": "Winter evening & overnight hours",
+      "related_card_id": "frostbite-cold-injury",
+      "verified_source": "Kältehilfe Berlin"
+    },
+    {
+      "id": "shelter-spandau-drk-galenstrasse",
+      "name": "DRK Notunterkunft Galenstraße Spandau",
+      "german_type": "Notunterkunft (Deutsches Rotes Kreuz)",
+      "category": "shelter",
+      "district": "Spandau",
+      "address": "Galenstraße 29, 13597 Berlin",
+      "lat": 52.5396,
+      "lng": 13.1995,
+      "services": [
+        "DRK Relief Shelter",
+        "Warming Space",
+        "Women's Overnight Refuge",
+        "First Aid Support"
+      ],
+      "blackout_notes": "German Red Cross (DRK) facility near S-Spandau — winter women's emergency shelter and regional DRK relief coordination point.",
+      "hours": "Winter season overnight · DRK crisis activation",
+      "related_card_id": "hypothermia-cold-exposure",
+      "verified_source": "DRK Berlin / Kältehilfe Berlin"
+    },
+    {
+      "id": "medical-mitte-charite-ccm",
+      "name": "Charité · Campus Charité Mitte (CCM)",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Mitte",
+      "address": "Charitéplatz 1 (Luisenstraße 13), 10117 Berlin",
+      "lat": 52.5256,
+      "lng": 13.3765,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Cardiac & Stroke Center",
+        "Trauma Care"
+      ],
+      "blackout_notes": "University hospital emergency department with multi-day diesel generators — remains fully operational for life-threatening emergencies during a blackout.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "heart-attack-chest-pain",
+      "verified_source": "Charité Universitätsmedizin Berlin"
+    },
+    {
+      "id": "medical-wedding-charite-cvk",
+      "name": "Charité · Campus Virchow-Klinikum (CVK)",
+      "german_type": "Zentrale Notaufnahme & Kinder-Notaufnahme",
+      "category": "medical",
+      "district": "Mitte",
+      "address": "Augustenburger Platz 1, 13353 Berlin",
+      "lat": 52.5422,
+      "lng": 13.3483,
+      "services": [
+        "24/7 Adult & Pediatric ER",
+        "Level-1 Trauma Center",
+        "Diesel Backup Power",
+        "Helipad"
+      ],
+      "blackout_notes": "Major northern Berlin university hospital with dedicated pediatric emergency room and autonomous backup power.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "cpr-adult-unresponsive",
+      "verified_source": "Charité Universitätsmedizin Berlin"
+    },
+    {
+      "id": "medical-mitte-bundeswehr",
+      "name": "Bundeswehrkrankenhaus Berlin",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Mitte",
+      "address": "Scharnhorststraße 13, 10115 Berlin",
+      "lat": 52.5322,
+      "lng": 13.3686,
+      "services": [
+        "24/7 Civilian & Trauma ER",
+        "Hardened Backup Power",
+        "Surgical Care",
+        "Crisis Triage"
+      ],
+      "blackout_notes": "Open to all civilians 24/7 — hardened hospital power systems make it a key blackout emergency room near Hauptbahnhof.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "severe-bleeding-control",
+      "verified_source": "Bundeswehrkrankenhaus Berlin"
+    },
+    {
+      "id": "medical-kreuzberg-vivantes-urban",
+      "name": "Vivantes Klinikum Am Urban",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Dieffenbachstraße 1, 10967 Berlin",
+      "lat": 52.4939,
+      "lng": 13.4111,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Stroke & Cardiac Unit",
+        "Acute Surgery"
+      ],
+      "blackout_notes": "Nearest major 24/7 hospital ER for Kreuzberg and northern Neukölln — backed by hospital emergency generators.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "stroke-fast-assessment",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-friedrichshain-vivantes",
+      "name": "Vivantes Klinikum im Friedrichshain",
+      "german_type": "Zentrale Notaufnahme & Traumazentrum",
+      "category": "medical",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Landsberger Allee 49, 10249 Berlin",
+      "lat": 52.5228,
+      "lng": 13.4356,
+      "services": [
+        "24/7 Adult & Pediatric ER",
+        "Level-1 Trauma Center",
+        "Diesel Backup Power",
+        "Oxygen Supply"
+      ],
+      "blackout_notes": "Full-service east-central hospital with backup power and pediatric ER — go immediately for severe trauma, chest pain, or breathing distress.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "cpr-adult-unresponsive",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-neukoelln-vivantes",
+      "name": "Vivantes Klinikum Neukölln",
+      "german_type": "Zentrale Notaufnahme & Maximalversorger",
+      "category": "medical",
+      "district": "Neukölln",
+      "address": "Rudower Straße 48, 12351 Berlin",
+      "lat": 52.4497,
+      "lng": 13.4517,
+      "services": [
+        "24/7 Emergency Room",
+        "Level-1 Trauma Center",
+        "Diesel Backup Power",
+        "Pediatric & Cardiac ER"
+      ],
+      "blackout_notes": "Maximum-care southern Berlin hospital with autonomous emergency generators and critical-care capacity during blackouts.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "shock-circulatory",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-tempelhof-st-joseph",
+      "name": "St. Joseph Krankenhaus Tempelhof",
+      "german_type": "Zentrale Notaufnahme & Kinder-Notaufnahme",
+      "category": "medical",
+      "district": "Tempelhof-Schöneberg",
+      "address": "Wüsthoffstraße 15, 12101 Berlin",
+      "lat": 52.4792,
+      "lng": 13.3768,
+      "services": [
+        "24/7 Emergency Room",
+        "Pediatric ER",
+        "Maternity & Obstetrics",
+        "Diesel Backup Power"
+      ],
+      "blackout_notes": "24/7 hospital ER beside Platz der Luftbrücke with specialized pediatric and emergency childbirth capabilities under backup power.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "emergency-childbirth",
+      "verified_source": "St. Joseph Krankenhaus Berlin Tempelhof"
+    },
+    {
+      "id": "medical-steglitz-charite-cbf",
+      "name": "Charité · Campus Benjamin Franklin (CBF)",
+      "german_type": "Zentrale Notaufnahme (Universitätsklinik)",
+      "category": "medical",
+      "district": "Steglitz-Zehlendorf",
+      "address": "Hindenburgdamm 30, 12203 Berlin",
+      "lat": 52.4431,
+      "lng": 13.3217,
+      "services": [
+        "24/7 Emergency Room",
+        "Level-1 Trauma Center",
+        "Diesel Backup Power",
+        "Helipad"
+      ],
+      "blackout_notes": "Southwest Berlin university hospital with multi-day emergency generator reserves and full trauma/stroke care.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "stroke-fast-assessment",
+      "verified_source": "Charité Universitätsmedizin Berlin"
+    },
+    {
+      "id": "medical-charlottenburg-drk-westend",
+      "name": "DRK Kliniken Berlin Westend",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Spandauer Damm 130, 14050 Berlin",
+      "lat": 52.5186,
+      "lng": 13.2736,
+      "services": [
+        "24/7 Emergency Room",
+        "Pediatric ER",
+        "Diesel Backup Power",
+        "Cardiac Unit"
+      ],
+      "blackout_notes": "24/7 Charlottenburg emergency room backed by diesel power — serves Westend, Charlottenburg, and eastern Spandau.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "heart-attack-chest-pain",
+      "verified_source": "DRK Kliniken Berlin"
+    },
+    {
+      "id": "medical-spandau-vivantes",
+      "name": "Vivantes Klinikum Spandau",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Spandau",
+      "address": "Neue Bergstraße 6, 13585 Berlin",
+      "lat": 52.5353,
+      "lng": 13.1878,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Stroke Unit",
+        "Acute Internal Medicine"
+      ],
+      "blackout_notes": "Primary 24/7 hospital emergency room west of the Havel with autonomous diesel backup power.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "cpr-adult-unresponsive",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-reinickendorf-humboldt",
+      "name": "Vivantes Humboldt-Klinikum",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Reinickendorf",
+      "address": "Am Nordgraben 2, 13509 Berlin",
+      "lat": 52.5892,
+      "lng": 13.3131,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Stroke & Cardiac Care",
+        "Trauma Surgery"
+      ],
+      "blackout_notes": "Northern Berlin 24/7 emergency hospital in Reinickendorf with generator-backed critical care.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "stroke-fast-assessment",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-marzahn-ukb",
+      "name": "Unfallkrankenhaus Berlin (UKB Marzahn)",
+      "german_type": "Überregionales Traumazentrum & Verbrennungszentrum",
+      "category": "medical",
+      "district": "Marzahn-Hellersdorf",
+      "address": "Warener Straße 7, 12683 Berlin",
+      "lat": 52.519,
+      "lng": 13.5657,
+      "services": [
+        "24/7 Supraregional Trauma ER",
+        "Severe Burn Center",
+        "Diesel Backup Power",
+        "Rescue Helicopter Base"
+      ],
+      "blackout_notes": "Berlin's flagship trauma, crush-injury, and burn hospital — home to Christoph Berlin helicopter and heavy emergency power reserves.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "burns-thermal",
+      "verified_source": "BG Klinikum Unfallkrankenhaus Berlin"
+    },
+    {
+      "id": "medical-marzahn-kaulsdorf",
+      "name": "Vivantes Klinikum Kaulsdorf",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Marzahn-Hellersdorf",
+      "address": "Myslowitzer Straße 45, 12621 Berlin",
+      "lat": 52.5111,
+      "lng": 13.5753,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Internal & Surgical ER",
+        "Acute Care"
+      ],
+      "blackout_notes": "Eastern Berlin 24/7 hospital ER in Kaulsdorf with backup generator power for continuous emergency care.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "cpr-adult-unresponsive",
+      "verified_source": "Vivantes Netzwerk für Gesundheit"
+    },
+    {
+      "id": "medical-koepenick-drk",
+      "name": "DRK Kliniken Berlin Köpenick",
+      "german_type": "Zentrale Notaufnahme (Krankenhaus)",
+      "category": "medical",
+      "district": "Treptow-Köpenick",
+      "address": "Salvador-Allende-Straße 2–8, 12559 Berlin",
+      "lat": 52.4403,
+      "lng": 13.5959,
+      "services": [
+        "24/7 Emergency Room",
+        "Diesel Backup Power",
+        "Cardiac & Internal ER",
+        "Acute Surgery"
+      ],
+      "blackout_notes": "Primary 24/7 southeast Berlin hospital emergency room with backup generators — key medical anchor for Treptow-Köpenick.",
+      "hours": "24/7 emergency department",
+      "related_card_id": "heart-attack-chest-pain",
+      "verified_source": "DRK Kliniken Berlin"
+    },
+    {
+      "id": "power-mitte-hauptbahnhof",
+      "name": "Apotheke Berlin Hauptbahnhof & Rail Power Hub",
+      "german_type": "Bahnhofsapotheke & Notstrom-Verkehrsknoten",
+      "category": "power",
+      "district": "Mitte",
+      "address": "Europaplatz 1 (1. OG), 10557 Berlin",
+      "lat": 52.5256,
+      "lng": 13.3692,
+      "services": [
+        "Extended-Hours Pharmacy",
+        "Insulin & Cold-Chain Aid",
+        "Station Backup Power",
+        "Federal Police Post"
+      ],
+      "blackout_notes": "Major station pharmacy open 365 days inside generator-backed Hauptbahnhof — key point for insulin cooling advice, essential refills, and federal police assistance.",
+      "hours": "Daily 08:00–22:00 · Station concourse 24/7",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apotheke Berlin Hauptbahnhof / DB"
+    },
+    {
+      "id": "power-charlottenburg-zoo",
+      "name": "Apotheke am Bahnhof Zoologischer Garten",
+      "german_type": "Bahnhofsapotheke & Notstrom-Knoten",
+      "category": "power",
+      "district": "Charlottenburg-Wilmersdorf",
+      "address": "Joachimsthaler Straße 38 / Bahnhof Zoo, 10623 Berlin",
+      "lat": 52.5072,
+      "lng": 13.3325,
+      "services": [
+        "Extended-Hours Pharmacy",
+        "Insulin & Critical Meds",
+        "Emergency Lighting",
+        "Transit Info Point"
+      ],
+      "blackout_notes": "West-central station pharmacy at Bahnhof Zoo — ask staff for emergency pharmacy rotation (Notdienstapotheke) and cold-chain insulin guidance.",
+      "hours": "Extended daily hours · Rotating 24h Notdienst info posted",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin / Bahnhof Zoo"
+    },
+    {
+      "id": "power-friedrichshain-ostbahnhof",
+      "name": "Bahnhof Apotheke Ostbahnhof & Rail Hub",
+      "german_type": "Bahnhofsapotheke & Notstrom-Knoten",
+      "category": "power",
+      "district": "Friedrichshain-Kreuzberg",
+      "address": "Am Ostbahnhof 5, 10243 Berlin",
+      "lat": 52.5114,
+      "lng": 13.4347,
+      "services": [
+        "Extended-Hours Pharmacy",
+        "Insulin & Cold-Chain Aid",
+        "Station Backup Power",
+        "Federal Police Post"
+      ],
+      "blackout_notes": "Major east-central railway hub with backup station lighting, Bundespolizei presence, and ground-floor pharmacy for urgent prescription and insulin needs.",
+      "hours": "Extended daily hours · Station concourse 24/7",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Bahnhof Apotheke Friedrichshain / DB"
+    },
+    {
+      "id": "power-mitte-alexanderplatz",
+      "name": "Neptun Apotheke S-Bahnhof Alexanderplatz",
+      "german_type": "Bahnhofsapotheke & Notdienst-Anlaufstelle",
+      "category": "power",
+      "district": "Mitte",
+      "address": "Dircksenstraße 2 (S-Bhf. Alexanderplatz), 10179 Berlin",
+      "lat": 52.5217,
+      "lng": 13.4136,
+      "services": [
+        "Station Pharmacy",
+        "Insulin & Inhaler Supply",
+        "Notdienst Schedule Board",
+        "Backup Lighting Hub"
+      ],
+      "blackout_notes": "Central pharmacy directly inside Alexanderplatz station — check illuminated window board for nearest active 24h Notdienstapotheke during outages.",
+      "hours": "Extended Mon–Sat · 24h Notdienst window display",
+      "related_card_id": "asthma-severe-breathing",
+      "verified_source": "Apothekerkammer Berlin"
+    },
+    {
+      "id": "power-mitte-potsdamer-platz",
+      "name": "Pluspunkt Apotheke Potsdamer Platz",
+      "german_type": "Zentralapotheke & Notstrom-Knoten",
+      "category": "power",
+      "district": "Mitte",
+      "address": "Linkstraße 4, 10785 Berlin",
+      "lat": 52.5094,
+      "lng": 13.3758,
+      "services": [
+        "Extended-Hours Pharmacy",
+        "Insulin & EpiPen Supply",
+        "Emergency Backup Lighting",
+        "Central Transit Hub"
+      ],
+      "blackout_notes": "Central pharmacy adjacent to Potsdamer Platz rail concourse — stock and emergency rotation advice for insulin, epinephrine, and chronic medications.",
+      "hours": "Extended Mon–Sat · 24h Notdienst board",
+      "related_card_id": "anaphylaxis-allergic-reaction",
+      "verified_source": "Apothekerkammer Berlin"
+    },
+    {
+      "id": "power-mitte-friedrichstrasse",
+      "name": "Aschenbachs Apotheke Bahnhof Friedrichstraße",
+      "german_type": "Bahnhofsapotheke & Notdienst-Anlaufstelle",
+      "category": "power",
+      "district": "Mitte",
+      "address": "Georgenstraße 25, 10117 Berlin",
+      "lat": 52.5203,
+      "lng": 13.3869,
+      "services": [
+        "Station Pharmacy",
+        "Insulin & Cold-Chain Aid",
+        "Emergency Transit Hub",
+        "Notdienst Info"
+      ],
+      "blackout_notes": "Directly beside Bahnhof Friedrichstraße — vital central point for emergency prescriptions, insulin stability guidance, and nearby Charité CCM access.",
+      "hours": "Extended Mon–Sat · 24h Notdienst board",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin"
+    },
+    {
+      "id": "power-neukoelln-hermannplatz",
+      "name": "Apotheke am Hermannplatz (Neukölln)",
+      "german_type": "Notdienst-Apotheke & Nachbarschafts-Anlaufstelle",
+      "category": "power",
+      "district": "Neukölln",
+      "address": "Hermannplatz 9, 10967 Berlin",
+      "lat": 52.4861,
+      "lng": 13.4242,
+      "services": [
+        "Critical Medication Aid",
+        "Insulin & Cold-Chain Info",
+        "24h Notdienst Board",
+        "First-Aid Supplies"
+      ],
+      "blackout_notes": "Key Neukölln / Kreuzberg border pharmacy at Hermannplatz — posts current 24h emergency-duty pharmacies and supports insulin/critical-medication emergencies.",
+      "hours": "Extended Mon–Sat · 24h Notdienst window display",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin"
+    },
+    {
+      "id": "power-steglitz-schlossstrasse",
+      "name": "Albrecht-Apotheke Schloßstraße Steglitz",
+      "german_type": "Notdienst-Apotheke & Medikamenten-Versorgung",
+      "category": "power",
+      "district": "Steglitz-Zehlendorf",
+      "address": "Schloßstraße 40, 12165 Berlin",
+      "lat": 52.4562,
+      "lng": 13.3216,
+      "services": [
+        "Critical Medication Aid",
+        "Insulin Cold-Chain Info",
+        "24h Notdienst Board",
+        "First-Aid Supplies"
+      ],
+      "blackout_notes": "Central Steglitz pharmacy near Rathaus Steglitz — check posted 24h Notdienst rotation for overnight insulin or urgent prescription fulfillment.",
+      "hours": "Extended Mon–Sat · 24h Notdienst board",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin"
+    },
+    {
+      "id": "power-spandau-bahnhof",
+      "name": "Apotheke am Bahnhof Spandau & Rail Hub",
+      "german_type": "Bahnhofsapotheke & Notstrom-Knoten",
+      "category": "power",
+      "district": "Spandau",
+      "address": "Seegefelder Straße 16, 13597 Berlin",
+      "lat": 52.5342,
+      "lng": 13.2045,
+      "services": [
+        "Station Pharmacy",
+        "Insulin & Cold-Chain Aid",
+        "Backup-Power Rail Station",
+        "Notdienst Info"
+      ],
+      "blackout_notes": "Western ICE/regional rail hub pharmacy steps from Rathaus Spandau — emergency prescription guidance and generator-backed station lighting.",
+      "hours": "Extended Mon–Sat · Station concourse 24/7",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin / DB"
+    },
+    {
+      "id": "power-tempelhof-suedkreuz",
+      "name": "Apotheke im Bahnhof Südkreuz & Rail Power Hub",
+      "german_type": "Bahnhofsapotheke & Notstrom-Verkehrsknoten",
+      "category": "power",
+      "district": "Tempelhof-Schöneberg",
+      "address": "General-Pape-Straße 1, 12101 Berlin",
+      "lat": 52.4761,
+      "lng": 13.364,
+      "services": [
+        "Station Pharmacy",
+        "Insulin & Critical Meds",
+        "Backup-Power Rail Hub",
+        "Federal Police Post"
+      ],
+      "blackout_notes": "Major southern Berlin ICE station with backup emergency power, Bundespolizei presence, and station pharmacy for cold-chain medication support.",
+      "hours": "Extended daily hours · Station concourse 24/7",
+      "related_card_id": "electrical-shock-electrocution",
+      "verified_source": "Apothekerkammer Berlin / DB"
+    },
+    {
+      "id": "power-wedding-gesundbrunnen",
+      "name": "Nordkreuz Apotheke Bahnhof Gesundbrunnen",
+      "german_type": "Bahnhofsapotheke & Notstrom-Verkehrsknoten",
+      "category": "power",
+      "district": "Mitte",
+      "address": "Hanne-Sobek-Platz, 13357 Berlin",
+      "lat": 52.5486,
+      "lng": 13.3903,
+      "services": [
+        "Station Pharmacy",
+        "Insulin & Cold-Chain Aid",
+        "Backup-Power Rail Hub",
+        "Notdienst Info"
+      ],
+      "blackout_notes": "Northern S-Ring & ICE station pharmacy with emergency station lighting and posted 24h emergency-duty pharmacy rotation for Wedding and Pankow.",
+      "hours": "Extended Mon–Sat · Station concourse 24/7",
+      "related_card_id": "diabetic-hypoglycemia",
+      "verified_source": "Apothekerkammer Berlin / DB"
+    }
+  ]
+}

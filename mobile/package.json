@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
-    "prestart": "node scripts/bundle-cards.mjs && node scripts/sync-phonon-assets.mjs",
-    "preweb": "node scripts/bundle-cards.mjs && node scripts/sync-phonon-assets.mjs",
+    "prestart": "node scripts/bundle-cards.mjs && node scripts/sync-phonon-assets.mjs && node scripts/bundle-berlin-map.mjs",
+    "preweb": "node scripts/bundle-cards.mjs && node scripts/sync-phonon-assets.mjs && node scripts/bundle-berlin-map.mjs",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "bundle:cards": "node scripts/bundle-cards.mjs",
+    "bundle:map": "node scripts/bundle-berlin-map.mjs",
     "sync:phonon": "node scripts/sync-phonon-assets.mjs",
     "verify:backend": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/verify-offline-backend.ts",
     "typecheck": "tsc --noEmit"

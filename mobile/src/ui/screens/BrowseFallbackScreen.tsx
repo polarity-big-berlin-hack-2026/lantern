@@ -23,6 +23,7 @@ interface BrowseFallbackScreenProps {
   onBack?: () => void;
   onSelectCard: (card: EmergencyPlanCard) => void;
   onPressEmergency: () => void;
+  onOpenMap?: () => void;
 }
 
 const WEB_INPUT_STYLE: TextStyle | undefined =
@@ -38,6 +39,7 @@ export function BrowseFallbackScreen({
   onBack,
   onSelectCard,
   onPressEmergency,
+  onOpenMap,
 }: BrowseFallbackScreenProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCat, setSelectedCat] = useState<EmergencyCategory | "all">(
@@ -319,6 +321,29 @@ export function BrowseFallbackScreen({
                     </Text>
                   </Pressable>
                 )}
+                {onOpenMap && (
+                  <Pressable
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
+                      onOpenMap();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Open Offline Map"
+                    hitSlop={8}
+                    style={({ pressed }) => [
+                      styles.mapPill,
+                      {
+                        backgroundColor: theme.surface2,
+                        opacity: pressed ? 0.75 : 1,
+                      },
+                    ]}
+                  >
+                    <Ionicons name="map-outline" size={14} color={theme.blue} />
+                    <Text style={[styles.clearPillText, { color: theme.blue }]}>
+                      Open Offline Map
+                    </Text>
+                  </Pressable>
+                )}
                 <Pressable
                   onPress={onPressEmergency}
                   accessibilityRole="button"
@@ -540,6 +565,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   clearPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  mapPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,

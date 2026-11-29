@@ -13,11 +13,14 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import seedCardsData from "./src/data/seedCards.json";
+import berlinMapData from "./src/data/berlinMap.json";
 import {
   DEFAULT_LOCAL_PROFILE,
   LanternOfflineBackend,
   LocalLlamaHttpModelAdapter,
   NoModelAdapter,
+  OfflineBerlinMapStore,
+  type BerlinMapDataset,
   type EmergencyPlanCard,
   type LocalUserProfile,
   type ModelRelease,
@@ -54,12 +57,15 @@ import { EmergencyCallModal } from "./src/ui/components/EmergencyCallModal";
 import { HelpHomeScreen } from "./src/ui/screens/HelpHomeScreen";
 import { DecisionTreeScreen } from "./src/ui/screens/DecisionTreeScreen";
 import { BrowseFallbackScreen } from "./src/ui/screens/BrowseFallbackScreen";
-import { ProfileSyncScreen } from "./src/ui/screens/ProfileSyncScreen";
+import { InfoScreen } from "./src/ui/screens/InfoScreen";
+import { BerlinMapScreen } from "./src/ui/screens/BerlinMapScreen";
 
-type TabKey = "help" | "guides" | "profile";
-type HelpView = "home" | "tree";
+type TabKey = "help" | "guides" | "info";
+type HelpView = "home" | "tree" | "map";
+type CardOrigin = "help" | "guides" | "map";
 
 const BUNDLED_CARDS = seedCardsData as unknown as EmergencyPlanCard[];
+const BUNDLED_BERLIN_MAP = berlinMapData as unknown as BerlinMapDataset;
 
 function formatShortModelLabel(modelId?: string): string {
   const leaf = (modelId || "").split("/").pop()?.trim() || "";
@@ -74,7 +80,8 @@ function LanternShell() {
   );
   const [tab, setTab] = useState<TabKey>("help");
   const [helpView, setHelpView] = useState<HelpView>("home");
-  const [cardOrigin, setCardOrigin] = useState<"help" | "guides">("help");
+  const [cardOrigin, setCardOrigin] = useState<CardOrigin>("help");
+  const [mapReturnTarget, setMapReturnTarget] = useState<TabKey>("help");
   const [matchedCards, setMatchedCards] = useState<EmergencyPlanCard[]>([]);
   const [activeCard, setActiveCard] = useState<EmergencyPlanCard | null>(null);
   const [activeQuery, setActiveQuery] = useState("");
@@ -109,6 +116,14 @@ function LanternShell() {
 
   const stt = useMemo(() => createDefaultSttAdapter(), []);
   const tts = useMemo(() => createDefaultTtsAdapter(), []);
+  const berlinMapStore = useMemo(
+    () => new OfflineBerlinMapStore(BUNDLED_BERLIN_MAP),
+    []
+  );
+  const berlinMapPointCount = useMemo(
+    () => berlinMapStore.listPoints().length,
+    [berlinMapStore]
+  );
   const [ttsStatus, setTtsStatus] = useState<TtsStatusUpdate>({
     stage: tts.isReady() ? "ready" : "idle",
     label: tts.name,
@@ -403,15 +418,38 @@ function LanternShell() {
 
   const handleSwitchTab = useCallback(
     (nextTab: TabKey) => {
-      if (nextTab === tab) return;
+      if (nextTab === tab) {
+        if (helpView === "map") {
+          setHelpView("home");
+        }
+        return;
+      }
       stt.abort();
+      if (helpView === "map") {
+        setHelpView("home");
+      }
       if (nextTab === "guides") {
         setFallbackQuery("");
       }
       setTab(nextTab);
     },
-    [stt, tab]
+    [stt, tab, helpView]
   );
+
+  const handleOpenMap = useCallback(
+    (returnTo: TabKey) => {
+      stt.abort();
+      setMapReturnTarget(returnTo);
+      setTab(returnTo);
+      setHelpView("map");
+    },
+    [stt]
+  );
+
+  const handleCloseMap = useCallback(() => {
+    setHelpView("home");
+    setTab(mapReturnTarget);
+  }, [mapReturnTarget]);
 
   const handleBeforeStartVoice = useCallback(() => {
     tts.stop();
@@ -450,10 +488,18 @@ function LanternShell() {
     }
     if (tab === "help" && helpView === "tree") {
       setActiveQuery("");
-      setHelpView("home");
-      if (cardOrigin === "guides") {
-        setTab("guides");
+      if (cardOrigin === "map") {
+        setHelpView("map");
+      } else {
+        setHelpView("home");
+        if (cardOrigin === "guides") {
+          setTab("guides");
+        }
       }
+      return true;
+    }
+    if (helpView === "map") {
+      handleCloseMap();
       return true;
     }
     if (tab !== "help") {
@@ -462,7 +508,7 @@ function LanternShell() {
       return true;
     }
     return false;
-  }, [stt, callModalVisible, tab, helpView, cardOrigin]);
+  }, [stt, callModalVisible, tab, helpView, cardOrigin, handleCloseMap]);
 
   // Android hardware back button handling
   useEffect(() => {
@@ -520,18 +566,33 @@ function LanternShell() {
     }
   };
 
-  const handleOpenCard = (
-    card: EmergencyPlanCard,
-    origin: "help" | "guides" = "guides"
-  ) => {
-    stt.abort();
-    setMatchedCards([card]);
-    setActiveCard(card);
-    setActiveQuery("");
-    setCardOrigin(origin);
-    setTab("help");
-    setHelpView("tree");
-  };
+  const handleOpenCard = useCallback(
+    (card: EmergencyPlanCard, origin: CardOrigin = "guides") => {
+      stt.abort();
+      setMatchedCards([card]);
+      setActiveCard(card);
+      setActiveQuery("");
+      setCardOrigin(origin);
+      setTab("help");
+      setHelpView("tree");
+    },
+    [stt]
+  );
+
+  const handleOpenRelatedCardFromMap = useCallback(
+    (cardId: string) => {
+      if (!backend) return;
+      const card = backend.cards.getCard(cardId);
+      if (card) {
+        handleOpenCard(card, "map");
+      } else {
+        setFallbackQuery("");
+        setHelpView("home");
+        setTab("guides");
+      }
+    },
+    [backend, handleOpenCard]
+  );
 
   const handleSyncNow = async () => {
     if (!backend || isSyncing) return;
@@ -645,18 +706,28 @@ function LanternShell() {
         {/* Minimal Persistent Header */}
         <Header
           theme={theme}
-          emergencyNumber={profile.emergencyNumber}
+          emergencyNumber="112"
           onChangeTheme={handleChangeTheme}
           onPressEmergency={openEmergencyModal}
         />
 
         {/* Main Content Area */}
         <View style={styles.content}>
-          {tab === "profile" ? (
-            <ProfileSyncScreen
+          {helpView === "map" ? (
+            <BerlinMapScreen
+              theme={theme}
+              store={berlinMapStore}
+              emergencyNumber="112"
+              onBack={handleCloseMap}
+              onPressEmergency={openEmergencyModal}
+              onOpenRelatedCard={handleOpenRelatedCardFromMap}
+            />
+          ) : tab === "info" ? (
+            <InfoScreen
               theme={theme}
               profile={profile}
               cardCount={totalCards}
+              berlinMapPointCount={berlinMapPointCount}
               syncRevision={Math.max(
                 profile.syncRevision,
                 backend.cards.getLatestVersion()
@@ -665,7 +736,7 @@ function LanternShell() {
               routerName={routerDisplayName}
               nativeModelProgress={nativeModelProgress}
               voiceEngineName={ttsStatus.label}
-              voiceInputLabel={sttCapabilities?.label ?? "Checking…"}
+              voiceInputLabel={sttCapabilities?.label ?? "Checking\u2026"}
               canDownloadOfflineVoice={Boolean(
                 sttCapabilities?.onDeviceSupported &&
                   !sttCapabilities?.offlineModelInstalled &&
@@ -680,15 +751,18 @@ function LanternShell() {
               syncStatusMessage={syncStatusMessage}
               onUpdateProfile={handleUpdateProfile}
               onSyncNow={handleSyncNow}
+              onOpenMap={() => handleOpenMap("info")}
+              onPressEmergency={openEmergencyModal}
             />
           ) : tab === "guides" ? (
             <BrowseFallbackScreen
               theme={theme}
               store={backend.cards}
               initialQuery={fallbackQuery}
-              emergencyNumber={profile.emergencyNumber}
+              emergencyNumber="112"
               onSelectCard={(card) => handleOpenCard(card, "guides")}
               onPressEmergency={openEmergencyModal}
+              onOpenMap={() => handleOpenMap("guides")}
             />
           ) : helpView === "tree" && activeCard ? (
             <DecisionTreeScreen
@@ -697,17 +771,27 @@ function LanternShell() {
               matchedCards={matchedCards}
               initialCard={activeCard}
               userQuery={activeQuery}
-              emergencyNumber={profile.emergencyNumber}
+              emergencyNumber="112"
               autoSpeakSteps={profile.autoSpeakSteps}
-              exitLabel={cardOrigin === "guides" ? "Guides" : "New"}
+              exitLabel={
+                cardOrigin === "guides"
+                  ? "Guides"
+                  : cardOrigin === "map"
+                    ? "Map"
+                    : "New"
+              }
               onToggleAutoSpeak={(enabled) =>
                 handleUpdateProfile({ autoSpeakSteps: enabled })
               }
               onExit={() => {
                 setActiveQuery("");
-                setHelpView("home");
-                if (cardOrigin === "guides") {
-                  setTab("guides");
+                if (cardOrigin === "map") {
+                  setHelpView("map");
+                } else {
+                  setHelpView("home");
+                  if (cardOrigin === "guides") {
+                    setTab("guides");
+                  }
                 }
               }}
               onPressEmergency={openEmergencyModal}
@@ -784,24 +868,28 @@ function LanternShell() {
           </Pressable>
 
           <Pressable
-            onPress={() => handleSwitchTab("profile")}
+            onPress={() => handleSwitchTab("info")}
             accessibilityRole="tab"
-            accessibilityLabel="Profile"
-            accessibilityState={{ selected: tab === "profile" }}
+            accessibilityLabel="Info"
+            accessibilityState={{ selected: tab === "info" }}
             style={styles.tabItem}
           >
             <Ionicons
-              name={tab === "profile" ? "person" : "person-outline"}
+              name={
+                tab === "info"
+                  ? "information-circle"
+                  : "information-circle-outline"
+              }
               size={22}
-              color={tab === "profile" ? theme.blue : theme.text3}
+              color={tab === "info" ? theme.blue : theme.text3}
             />
             <Text
               style={[
                 styles.tabLabel,
-                { color: tab === "profile" ? theme.blue : theme.text3 },
+                { color: tab === "info" ? theme.blue : theme.text3 },
               ]}
             >
-              Profile
+              Info
             </Text>
           </Pressable>
         </View>
@@ -809,7 +897,7 @@ function LanternShell() {
         {/* Emergency Call Confirmation Bottom Sheet */}
         <EmergencyCallModal
           visible={callModalVisible}
-          emergencyNumber={profile.emergencyNumber}
+          emergencyNumber="112"
           theme={theme}
           onClose={() => setCallModalVisible(false)}
         />

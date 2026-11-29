@@ -51,11 +51,25 @@ import {
   shouldPromptEmergencyCall,
 } from "../src/engine/decisionTree.ts";
 import { syncKnowledgePack } from "../src/sync/syncClient.ts";
+import type { BerlinMapDataset } from "../src/types/berlinMap.ts";
+import {
+  BERLIN_CATEGORY_ORDER,
+  OfflineBerlinMapStore,
+  computeCompassBearing,
+  estimateWalkingMinutes,
+  formatDistance,
+  haversineMeters,
+  isWithinBounds,
+  normalizeMapQuery,
+  projectToMap,
+} from "../src/map/berlinMapEngine.ts";
+import { requestBrowserOrDeviceLocation } from "../src/map/locationHelper.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const seedBundlePath = path.join(__dirname, "..", "src", "data", "seedCards.json");
+const berlinMapPath = path.join(__dirname, "..", "src", "data", "berlinMap.json");
 const routingExamplesPath = path.join(
   __dirname,
   "..",
@@ -79,7 +93,7 @@ async function run() {
   const quick = getQuickSituations(store, 4);
   assert.equal(quick.length, 4, "Expected 4 DB-driven quick situations");
   console.log(
-    "PASS [1/9] Seed catalog loaded:",
+    "PASS [1/10] Seed catalog loaded:",
     store.listCards().length,
     "cards across",
     store.getCategories().length,
@@ -124,7 +138,7 @@ async function run() {
       }
     }
   }
-  console.log(`PASS [2/9] Model-less offline routing on 20 benchmark examples: ${hits}/${lines.length}`);
+  console.log(`PASS [2/10] Model-less offline routing on 20 benchmark examples: ${hits}/${lines.length}`);
   if (misses.length > 0) {
     console.log("  Misses:", misses);
   }
@@ -154,7 +168,7 @@ async function run() {
   const fallbackRes = await routeUserMessage("zzzz qqqq unknown", store, brokenModel);
   assert.equal(fallbackRes.status, "fallback");
   assert.equal(fallbackRes.fallbackReason, "invalid_json");
-  console.log("PASS [3/9] Strict JSON validator & invalid-JSON fallback verified");
+  console.log("PASS [3/10] Strict JSON validator & invalid-JSON fallback verified");
 
   // 4. Verify interactive decision-tree engine (forward, Option B timeline trail, terminal, back, restart)
   const cprCard = store.getCard("cpr-adult-unresponsive");
@@ -189,7 +203,7 @@ async function run() {
   assert.equal(getCurrentNode(session).id, rootId);
   assert.equal(session.completedSteps.length, 0);
   console.log(
-    "PASS [4/9] Decision tree engine verified (Option B timeline trail, terminal, back, restart)"
+    "PASS [4/10] Decision tree engine verified (Option B timeline trail, terminal, back, restart)"
   );
 
   // 5. Verify incremental delta sync upsert, monotonic serverRevision & tombstone deletion
@@ -202,7 +216,7 @@ async function run() {
   assert.equal(delResult.deleted, 1);
   assert.equal(delResult.latestVersion, 5);
   assert.equal(store.getCard("nosebleed-severe"), null);
-  console.log("PASS [5/9] Incremental delta sync (monotonic revision + tombstone) verified");
+  console.log("PASS [5/10] Incremental delta sync (monotonic revision + tombstone) verified");
 
   // 6. Verify local profile, anonymized SHA-256 telemetry & Knowledge Pack sync client
   const profileStore = new LocalProfileStore();
@@ -276,7 +290,7 @@ async function run() {
   assert.equal(insecureRun.ok, false);
   assert.match(insecureRun.message, /HTTPS/i);
 
-  console.log("PASS [6/9] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
+  console.log("PASS [6/10] Local profile, SHA-256 telemetry & Knowledge Pack sync client verified");
 
   // 7. Verify everyday trauma synonyms & hybrid LLM + Lexical hallucination grounding
   const hybridStore = new OfflineCardStore(seedCards);
@@ -396,7 +410,7 @@ async function run() {
     assert.equal(modelEmptyFallback.cards.length, 0);
   }
 
-  console.log("PASS [7/9] Everyday trauma synonyms & hybrid LLM+Lexical grounding verified");
+  console.log("PASS [7/10] Everyday trauma synonyms & hybrid LLM+Lexical grounding verified");
 
   // 8. Tier 1 Hardening Regressions: German diacritics & Berlin vocabulary, panicked/vague cues,
   //    prompt injection, childbirth attractor guard, safety invariants & single-word lexical traps.
@@ -698,7 +712,7 @@ async function run() {
   );
 
   console.log(
-    "PASS [8/9] Tier 1 regressions verified (German diacritics & Berlin vocab, panicked cues, injection/attractor guards, lexical traps)"
+    "PASS [8/10] Tier 1 regressions verified (German diacritics & Berlin vocab, panicked cues, injection/attractor guards, lexical traps)"
   );
 
   // 9. Verify pure-TS streaming SHA-256, native router GBNF/security helpers & offline voice helpers
@@ -885,7 +899,220 @@ async function run() {
   );
 
   console.log(
-    "PASS [9/9] Streaming SHA-256, GBNF router grammar/security guards & offline voice helpers verified"
+    "PASS [9/10] Streaming SHA-256, GBNF router grammar/security guards & offline voice helpers verified"
+  );
+
+  // 10. Verify bundled offline Berlin blackout map dataset, Mercator projection, geospatial math,
+  //     bilingual diacritic search, nearest-by-category, card cross-links & safe GPS helper.
+  const berlinDataset = JSON.parse(
+    fs.readFileSync(berlinMapPath, "utf8")
+  ) as BerlinMapDataset;
+  const mapStore = new OfflineBerlinMapStore(berlinDataset);
+  const bounds = mapStore.getBounds();
+  const allPoints = mapStore.listPoints();
+  const refAreas = mapStore.getReferenceAreas();
+  const radioStations = mapStore.getEmergencyRadio();
+  const categories = mapStore.getCategories();
+
+  // 10a. Dataset completeness & category counts
+  assert.ok(
+    allPoints.length >= 60,
+    `Expected >= 60 bundled Berlin POIs, got ${allPoints.length}`
+  );
+  assert.ok(
+    refAreas.length >= 12,
+    `Expected >= 12 Berlin reference areas, got ${refAreas.length}`
+  );
+  assert.ok(
+    radioStations.length >= 3,
+    `Expected >= 3 Berlin emergency FM radio stations, got ${radioStations.length}`
+  );
+  assert.equal(mapStore.getDefaultReferenceArea().id, "neukoelln-delta");
+  assert.deepEqual(
+    categories.map((c) => c.id),
+    [...BERLIN_CATEGORY_ORDER],
+    "Expected categories ordered by BERLIN_CATEGORY_ORDER"
+  );
+  let categorySum = 0;
+  for (const cat of categories) {
+    assert.ok(cat.count > 0, `Expected non-empty category '${cat.id}'`);
+    categorySum += cat.count;
+  }
+  assert.equal(categorySum, allPoints.length);
+
+  // 10b. Exact Web Mercator corner projection & strict interior bounds check for all points/areas
+  const topLeft = projectToMap(bounds.maxLat, bounds.minLng, bounds);
+  assert.ok(Math.abs(topLeft.u) < 1e-9 && Math.abs(topLeft.v) < 1e-9);
+  assert.ok(Math.abs(topLeft.x) < 1e-6 && Math.abs(topLeft.y) < 1e-6);
+
+  const bottomRight = projectToMap(bounds.minLat, bounds.maxLng, bounds);
+  assert.ok(Math.abs(bottomRight.u - 1) < 1e-9 && Math.abs(bottomRight.v - 1) < 1e-9);
+  assert.ok(
+    Math.abs(bottomRight.x - bounds.imageWidth) < 1e-6 &&
+      Math.abs(bottomRight.y - bounds.imageHeight) < 1e-6
+  );
+
+  for (const pt of allPoints) {
+    assert.equal(
+      isWithinBounds({ lat: pt.lat, lng: pt.lng }, bounds),
+      true,
+      `Point '${pt.id}' out of map bounds`
+    );
+    const proj = projectToMap(pt.lat, pt.lng, bounds);
+    assert.ok(
+      proj.u > 0 && proj.u < 1 && proj.v > 0 && proj.v < 1,
+      `Point '${pt.id}' projected outside (0,1)x(0,1): u=${proj.u}, v=${proj.v}`
+    );
+    assert.ok(
+      proj.x > 0 && proj.x < bounds.imageWidth && proj.y > 0 && proj.y < bounds.imageHeight,
+      `Point '${pt.id}' pixel coordinates out of canvas range`
+    );
+  }
+  for (const area of refAreas) {
+    assert.equal(
+      isWithinBounds({ lat: area.lat, lng: area.lng }, bounds),
+      true,
+      `Reference area '${area.id}' out of map bounds`
+    );
+    const proj = projectToMap(area.lat, area.lng, bounds);
+    assert.ok(
+      proj.u > 0 && proj.u < 1 && proj.v > 0 && proj.v < 1,
+      `Reference area '${area.id}' projected outside (0,1)x(0,1)`
+    );
+  }
+
+  // 10c. Haversine distance, walking time, formatting & compass bearing accuracy
+  const rotesRathaus = mapStore.getPoint("hub-mitte-rotes-rathaus");
+  const chariteCcm = mapStore.getPoint("medical-mitte-charite-ccm");
+  const chariteCvk = mapStore.getPoint("medical-wedding-charite-cvk");
+  assert.ok(rotesRathaus && chariteCcm && chariteCvk, "Expected Berlin landmark POIs");
+
+  const rathausToCcmMeters = haversineMeters(rotesRathaus, chariteCcm);
+  assert.ok(
+    rathausToCcmMeters >= 2100 && rathausToCcmMeters <= 2450,
+    `Expected Rotes Rathaus -> Charité Mitte ~2.29 km, got ${Math.round(rathausToCcmMeters)} m`
+  );
+  const rathausToCcmBearing = computeCompassBearing(rotesRathaus, chariteCcm);
+  assert.ok(
+    rathausToCcmBearing.degrees >= 280 && rathausToCcmBearing.degrees <= 300,
+    `Expected Rotes Rathaus -> Charité Mitte bearing ~290 deg, got ${rathausToCcmBearing.degrees}`
+  );
+  assert.ok(
+    rathausToCcmBearing.compass === "W" || rathausToCcmBearing.compass === "NW",
+    `Expected W/NW compass for Rotes Rathaus -> Charité Mitte, got ${rathausToCcmBearing.compass}`
+  );
+  const rathausToCvkBearing = computeCompassBearing(rotesRathaus, chariteCvk);
+  assert.equal(rathausToCvkBearing.compass, "NW");
+
+  // Cardinal bearings check
+  const centerCoord = { lat: 52.52, lng: 13.405 };
+  assert.equal(computeCompassBearing(centerCoord, { lat: 52.53, lng: 13.405 }).compass, "N");
+  assert.equal(computeCompassBearing(centerCoord, { lat: 52.52, lng: 13.42 }).compass, "E");
+  assert.equal(computeCompassBearing(centerCoord, { lat: 52.51, lng: 13.405 }).compass, "S");
+  assert.equal(computeCompassBearing(centerCoord, { lat: 52.52, lng: 13.39 }).compass, "W");
+
+  assert.equal(estimateWalkingMinutes(0), 1);
+  assert.equal(estimateWalkingMinutes(750), 13);
+  assert.equal(formatDistance(45), "< 100 m");
+  assert.equal(formatDistance(420), "420 m");
+  assert.equal(formatDistance(1320), "1.3 km");
+
+  // 10d. German & English diacritic folding and bilingual synonym search
+  assert.equal(normalizeMapQuery("Neukölln"), "neukoelln");
+  assert.equal(normalizeMapQuery("Straßenbrunnen"), "strassenbrunnen");
+  assert.equal(normalizeMapQuery("Wärme"), "waerme");
+  assert.equal(normalizeMapQuery("Charité"), "charite");
+
+  const defaultOrigin = mapStore.getDefaultReferenceArea();
+
+  const brunnenUmlaut = mapStore.queryPoints({ query: "Straßenbrunnen", origin: defaultOrigin });
+  const brunnenAscii = mapStore.queryPoints({ query: "strassenbrunnen", origin: defaultOrigin });
+  assert.ok(brunnenUmlaut.length >= 20, "Expected >= 20 Straßenbrunnen water pumps");
+  assert.deepEqual(
+    brunnenUmlaut.map((r) => r.point.id),
+    brunnenAscii.map((r) => r.point.id)
+  );
+  assert.ok(brunnenUmlaut.every((r) => r.point.category === "water"));
+
+  for (const nkQuery of ["Neukölln", "neukoelln", "neukolln"]) {
+    const nkHits = mapStore.queryPoints({ query: nkQuery, origin: defaultOrigin });
+    assert.ok(nkHits.length >= 5, `Expected >= 5 hits for "${nkQuery}", got ${nkHits.length}`);
+    assert.ok(
+      nkHits.some((r) => r.point.district === "Neukölln"),
+      `Expected Neukölln district hit for "${nkQuery}"`
+    );
+  }
+
+  for (const warmQuery of ["wärme", "waerme", "warme"]) {
+    const warmHits = mapStore.queryPoints({ query: warmQuery, origin: defaultOrigin });
+    assert.ok(warmHits.length >= 5, `Expected >= 5 shelter hits for "${warmQuery}"`);
+    assert.equal(
+      warmHits[0].point.category,
+      "shelter",
+      `Expected top hit for "${warmQuery}" to be a warming shelter`
+    );
+  }
+
+  const leuchtturmHits = mapStore.queryPoints({ query: "leuchtturm", origin: defaultOrigin });
+  assert.ok(leuchtturmHits.length >= 10, "Expected >= 10 Katastrophenschutz-Leuchtturm hubs");
+  assert.ok(leuchtturmHits.every((r) => r.point.category === "hub"));
+
+  const insulinHits = mapStore.queryPoints({ query: "insulin", origin: defaultOrigin });
+  assert.ok(insulinHits.length >= 5, "Expected >= 5 insulin-supporting pharmacies");
+  assert.equal(insulinHits[0].point.category, "power");
+
+  const hospitalHits = mapStore.queryPoints({ query: "hospital", origin: defaultOrigin });
+  assert.ok(hospitalHits.length >= 10, "Expected >= 10 Berlin hospitals");
+  assert.ok(hospitalHits.every((r) => r.point.category === "medical"));
+  for (let i = 1; i < hospitalHits.length; i++) {
+    assert.ok(
+      hospitalHits[i].distanceMeters >= hospitalHits[i - 1].distanceMeters,
+      "Expected 'hospital' results sorted by distance ascending"
+    );
+  }
+
+  const kreuzbergWater = mapStore.queryPoints({ query: "water kreuzberg", origin: defaultOrigin });
+  assert.ok(kreuzbergWater.length >= 1, "Expected Kreuzberg water pumps for 'water kreuzberg'");
+  assert.ok(kreuzbergWater.every((r) => r.point.category === "water"));
+
+  assert.equal(
+    mapStore.queryPoints({ query: "zzzzqqqq999", origin: defaultOrigin }).length,
+    0,
+    "Expected gibberish query to return 0 results"
+  );
+
+  // 10e. Nearest by category from default Neukölln Delta Campus area
+  const nearest = mapStore.getNearestByCategory(defaultOrigin);
+  for (const cat of BERLIN_CATEGORY_ORDER) {
+    const entry = nearest[cat];
+    assert.ok(entry, `Expected nearest point for category '${cat}'`);
+    assert.equal(entry.point.category, cat);
+    assert.ok(entry.distanceMeters >= 0 && entry.walkingMinutes >= 1);
+  }
+  assert.equal(nearest.water?.point.id, "water-neukoelln-donaustrasse");
+  assert.equal(nearest.hub?.point.id, "hub-neukoelln-rathaus");
+
+  // 10f. Every related_card_id on Berlin points MUST exist in OfflineCardStore
+  let linkedCount = 0;
+  for (const pt of allPoints) {
+    if (pt.related_card_id) {
+      linkedCount++;
+      assert.ok(
+        fullCatalogStore.getCard(pt.related_card_id),
+        `Berlin map point '${pt.id}' references unknown related_card_id '${pt.related_card_id}'`
+      );
+    }
+  }
+  assert.ok(linkedCount > 0, "Expected Berlin map points to cross-link emergency cards");
+
+  // 10g. Safe GPS helper degrades cleanly in Node without throwing
+  const nodeGps = await requestBrowserOrDeviceLocation(bounds);
+  assert.equal(nodeGps.ok, false);
+  assert.equal(nodeGps.reason, "unavailable");
+  assert.equal(nodeGps.insideBerlin, false);
+
+  console.log(
+    `PASS [10/10] Bundled Berlin offline map verified (${allPoints.length} POIs, ${refAreas.length} areas, ${radioStations.length} FM stations, ${linkedCount} card links)`
   );
 
   console.log("\nALL OFFLINE BACKEND CHECKS PASSED.");

@@ -36,24 +36,26 @@ All UI work in `mobile/` MUST follow [`mobile/DESIGN_LANGUAGE.md`](mobile/DESIGN
 1. **Apple-Clean Calm Under Panic:** Minimal, high-clarity hierarchy inspired by Apple Health / iOS System Dark & Light. Zero cluttered dashboards, zero technical jargon, zero red alarm fatigue on non-critical states.
 2. **True OLED Black Default + Daylight Light Parity:** Default `DARK_THEME` uses `#000000` canvas (saves OLED battery during blackouts) with `#1C1C1E` / `#2C2C2E` / `#3A3A3C` elevated surfaces; `LIGHT_THEME` uses `#F2F2F7` canvas with `#FFFFFF` surfaces. **Never hardcode light/dark hex colors in screens** — always read from `theme.*`.
 3. **Color Strictly for Meaning:**
-   - **Red (`#FF453A` dark / `#FF3B30` light):** Life-threatening SOS banners, `112` call pills/modals, `danger` decision buttons, `Do Not` icon.
-   - **Blue (`#0A84FF` dark / `#007AFF` light):** Primary interactive actions (hero mic button, send button, `primary` decision options, active pills/tabs, back links).
-   - **Amber (`#FF9F0A` dark / `#FF9500` light):** Lantern flame mark and caution `warning` callouts inside decision steps.
-   - **Green (`#30D158` dark / `#34C759` light):** Terminal completion badge (`Action Complete · Keep Monitoring`).
-4. **Two Tabs Only (`Help` and `Profile`):** Never add extra bottom tabs. Inside `Help`, navigate cleanly between three views: `home` (`HelpHomeScreen`) → `tree` (`DecisionTreeScreen`) or `browse` (`BrowseFallbackScreen`).
-5. **54px+ Thumb Targets & Haptics:** Decision-tree buttons use `minHeight: 54`, hero voice button is `112×112`, paired with subtle `expo-haptics` feedback for dark rooms and shaking hands.
-6. **Zero-Error Graceful Fallback:** If the model outputs invalid JSON, unknown IDs, or no match, silently route to `BrowseFallbackScreen` ("Pick what you need" + full-width red `Emergency · Call 112` button). Never show raw stack traces or "AI failed" errors.
-7. **Always-Reachable Emergency Call:** Persistent top-right `{emergencyNumber}` pill in `Header.tsx` opens `EmergencyCallModal` (`tel:112` / `911` / `999`) from every screen.
+   - **Red (`#FF453A` dark / `#FF3B30` light):** Persistent Header `112` pill, per-step inline `Call 112` chip (strictly when `node.call_emergency_prompt === true`), quiet Browse footer call pill, `112` row pill on `Info`, modal Dial CTA, calm tinted `redSoft` `danger` decision buttons, and `Do Not` icon. Never spam full-width solid-red alert bars across cards or browse views.
+   - **Blue (`#0A84FF` dark / `#007AFF` light):** Primary interactive actions (hero mic button, send button, `primary` decision options, active pills/tabs, map `Open` CTA, back links).
+   - **Amber (`#FF9F0A` dark / `#FF9500` light):** Lantern flame mark, emergency radio FM frequency emphasis, and slim left-accent `warning` callouts inside decision steps.
+   - **Green (`#30D158` dark / `#34C759` light):** Offline map status dot, completed step checks, and terminal completion badge (`Final Step`).
+4. **Three Tabs (`Help`, `Guides`, and `Info`):** Clean 3-tab bottom bar (`Help` for voice/text triage and active `DecisionTreeScreen` cards, `Guides` for `BrowseFallbackScreen` across all 50 offline guides, and `Info` for `InfoScreen` with the clickable Offline Berlin Map hero card, Berlin blackout/emergency numbers, government emergency radio frequencies, and Offline Knowledge Pack sync — zero personal Medical ID forms or debug counters). Never add a 4th tab or heavy nested drawers.
+5. **52–54px+ Thumb Targets & Haptics:** Decision-tree buttons use `minHeight: 52–54`, hero voice button is `112×112`, paired with subtle `expo-haptics` feedback for dark rooms and shaking hands.
+6. **Zero-Error Graceful Fallback:** If the model outputs invalid JSON, unknown IDs, or no match, silently route to `BrowseFallbackScreen` ("Pick what you need" Apple inset-grouped list with a quiet footer `Call 112` pill). Never show raw stack traces or "AI failed" errors.
+7. **Always-Reachable Emergency Call:** Persistent top-right `{emergencyNumber}` pill in `Header.tsx` opens `EmergencyCallModal` (`tel:112`) from every screen.
 
 ### UI Architecture & File Ownership
 - Shell & navigation state: [`mobile/App.tsx`](mobile/App.tsx)
 - Design tokens: [`mobile/src/ui/theme.ts`](mobile/src/ui/theme.ts)
+- Offline crisis reference data: [`mobile/src/data/blackoutInfo.ts`](mobile/src/data/blackoutInfo.ts) (7 verified Berlin blackout/emergency numbers, 4 FM/DAB+ government crisis radio stations, `sanitizeTelNumber`)
 - Shared chrome: [`mobile/src/ui/components/Header.tsx`](mobile/src/ui/components/Header.tsx), [`mobile/src/ui/components/EmergencyCallModal.tsx`](mobile/src/ui/components/EmergencyCallModal.tsx)
 - Screens:
-  - [`mobile/src/ui/screens/HelpHomeScreen.tsx`](mobile/src/ui/screens/HelpHomeScreen.tsx) — Voice hero + single-line input pill + 2×2 DB-driven `QUICK SITUATIONS`
-  - [`mobile/src/ui/screens/DecisionTreeScreen.tsx`](mobile/src/ui/screens/DecisionTreeScreen.tsx) — One-step-at-a-time card stepper, multi-card switcher, SOS banner, warning box, `tabular-nums` countdown timer, collapsible `Do Not` list
-  - [`mobile/src/ui/screens/BrowseFallbackScreen.tsx`](mobile/src/ui/screens/BrowseFallbackScreen.tsx) — Search bar, horizontal category pills, full card catalog, bottom SOS CTA
-  - [`mobile/src/ui/screens/ProfileSyncScreen.tsx`](mobile/src/ui/screens/ProfileSyncScreen.tsx) — Emergency number presets (`112`/`911`/`999`), inset-grouped local Medical ID, Offline Knowledge Pack status
+  - [`mobile/src/ui/screens/HelpHomeScreen.tsx`](mobile/src/ui/screens/HelpHomeScreen.tsx) — Minimal voice hero + single-line input pill (`Help` tab)
+  - [`mobile/src/ui/screens/DecisionTreeScreen.tsx`](mobile/src/ui/screens/DecisionTreeScreen.tsx) — Pinned nav, collapsible completed-steps summary, hairline-bordered active step card, per-step inline `Call 112` chip (`node.call_emergency_prompt`), multi-card switcher, left-accent warning box, `tabular-nums` countdown timer, quiet collapsible `Do Not` list
+  - [`mobile/src/ui/screens/BrowseFallbackScreen.tsx`](mobile/src/ui/screens/BrowseFallbackScreen.tsx) — Pinned header/search/category pills, Apple Health inset-grouped catalog list across all 50 guides, calm empty state, quiet footer `Call 112` pill (`Guides` tab)
+  - [`mobile/src/ui/screens/InfoScreen.tsx`](mobile/src/ui/screens/InfoScreen.tsx) — Clickable Offline Berlin Map hero preview card at the top, Blackout & Emergency Numbers, Emergency & Gov Radio (FM + DAB+), Offline Knowledge Pack (`Update Knowledge Pack`), and collapsed On-device engine details (`Info` tab, `information-circle` icon; `ProfileSyncScreen.tsx` kept only as a backward-compatible re-export)
+  - [`mobile/src/ui/screens/BerlinMapScreen.tsx`](mobile/src/ui/screens/BerlinMapScreen.tsx) — Interactive full-screen offline Berlin crisis map (water pumps, Kat-Leuchttürme / info hubs, shelters, 24/7 ERs)
 
 ---
 

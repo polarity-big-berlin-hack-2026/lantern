@@ -27,6 +27,7 @@ import {
 } from "./sync/syncClient";
 
 export * from "./types/contracts";
+export * from "./types/berlinMap";
 export * from "./storage/cardStore";
 export * from "./storage/localProfile";
 export * from "./storage/hash";
@@ -34,6 +35,8 @@ export * from "./engine/modelAdapter";
 export * from "./engine/systemPrompt";
 export * from "./engine/appLogic";
 export * from "./engine/decisionTree";
+export * from "./map/berlinMapEngine";
+export * from "./map/locationHelper";
 export * from "./sync/syncClient";
 
 export interface OfflineBackendOptions {
