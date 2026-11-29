@@ -100,9 +100,32 @@ Restart `npm run web -- --clear` in `mobile/`, submit a query in **Help**, and c
 
 ---
 
-## Benchmark Results: Untuned Base vs. Distil Labs Fine-Tuned LoRA
+## Benchmark Results: Untuned Base vs. Lantern `SLM4` (Live `v2`) vs. Frontier Teacher
 
-Quantitative offline evaluation comparing the untuned quantized base model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, 134.5M params) against the exact same base weights hot-swapped with our Distil Labs fine-tuned LoRA adapter (`adapter-v1.gguf`, `lora_r: 64`) via `llama-server` on CPU.
+### Full 275-Row Held-Out Evaluation (`Base` vs. `SLM4` vs. `GLM-5.3`)
+
+Evaluated on our **275-row held-out test set** ([`ml/data/test.jsonl`](ml/data/test.jsonl), 49/50 canonical emergency cards + 8 out-of-scope queries, blind-reviewed 40/40 = 0% label error). Full breakdown and `SLM1`–`SLM6` ablation history in [`docs/model-benchmark.md`](docs/model-benchmark.md).
+
+| Metric (Held-Out `n = 275`) | Untuned Base<br>(`SmolLM2-135M-Instruct`) | **Lantern `SLM4` (Live `v2`)**<br>(`+ 7.1 MB Distil Labs LoRA`, `T=0` / vLLM) | Frontier Teacher<br>(`zai.glm-5.3-low-thinking`, TE2–TE3 mean) | `SLM4` vs. Frontier |
+|---|---:|---:|---:|---|
+| **Valid JSON Rate** | `0.0%` | **`100.0%`** / `100.0%` | `100.0%` | **Parity** |
+| **Valid Taxonomy IDs Only** | `0.0%` | **`99.27%`** / `97.09%` | `99.64%` | `-0.37 pts` |
+| **Primary-Card Hit Rate** | `0.0%` (`0/275`) | **`95.27%`** (`262/275`) / `93.09%` | `99.45%` (`273.5/275`) | **95.8% of frontier** |
+| **Top-1 Exact Match** | `0.0%` | **`90.91%`** / `88.73%` | `93.82%` | `-2.91 pts` |
+| **Macro Set F1** | `0.0000` | **`0.9018`** / `0.8813` | `0.9028 ± 0.0014` | **99.9% parity** |
+| **Exact Card-Set Match** | `0.0%` | **`79.64%`** / `77.09%` | `72.00%` | **`+7.64 pts` higher** |
+| **Distil `binary` Exact String** | `0.0%` | **`75.27%`** (vLLM) | `67.82%` | **`+7.45 pts` higher** |
+| **ROUGE (Distil vLLM)** | `0.0561` | **`0.9173`** | `0.9205` | **99.7% parity** |
+| **LLM-as-a-Judge (ref-free, vLLM)** | `0.0%` | **`85.82%`** | `98.36%` | `-12.54 pts` |
+| **Out-of-Scope Rejection (`[]`)** | `0/8` (`0%`) | **`8/8` (`100%`)** | `8/8` (`100%`) | **Parity** |
+| **Works 100% Offline** | Yes (unusable) | **Yes (`100.6 MB` base + `7.1 MB` LoRA)** | **No (cloud-only)** | **Offline-ready** |
+| **Latency / Per-Query Cost** | ~960–1,117 ms / `$0` | **`~300 ms` / `$0`** | ~1.5–4s / API cost | **Zero cloud cost** |
+
+- **Zero to near-frontier in `7.1 MB`:** Untuned `SmolLM2-135M-Instruct` scores `0%` valid JSON (and outputs a tomato sauce recipe for boiling spaghetti water). A `$0.24` Distil Labs LoRA run (`SLM4`, trained on 5,836 GLM-5.3 distilled rows) reaches **`95.27%` Primary-Card Hit** and **`0.9018` Macro Set F1** (**99.9% of the frontier teacher's `0.9028` F1**), while beating the teacher by **`+7.64 pts`** on exact card-set match (`79.64%` vs `72.00%`).
+
+### Local CPU GGUF Latency Benchmark (`n = 20`, `Q4_K_M` via `llama-server`)
+
+Quantitative offline latency evaluation comparing the untuned quantized base model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, 134.5M params) against the same base weights hot-swapped with our Distil Labs fine-tuned LoRA adapter via `llama-server` on CPU.
 
 - **Evaluation set:** [`contracts/examples/routing-io.examples.jsonl`](contracts/examples/routing-io.examples.jsonl) (`20` held-out examples: `19` emergencies across 9 categories + `1` out-of-scope query, routed across all `50` canonical `card_id`s)
 - **Inference settings:** Exact canonical system prompt (`1,821` chars from [`ml/scripts/build_prompt.py`](ml/scripts/build_prompt.py)), `temperature = 0.0`, `max_tokens = 96`, `n_ctx = 2048`, `1` unmeasured warmup request per server
