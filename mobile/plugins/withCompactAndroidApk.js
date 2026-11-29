@@ -17,19 +17,15 @@
  *    `expo.modules.speechrecognition.**`.
  */
 
-const fs = require("fs");
-const path = require("path");
 const {
   withGradleProperties,
   withAppBuildGradle,
-  withDangerousMod,
   createRunOncePlugin,
 } = require("@expo/config-plugins");
 
 const PLUGIN_NAME = "lantern-compact-android-apk";
 const PLUGIN_VERSION = "1.0.0";
 const GRADLE_MARKER = "// [lantern-compact-apk]";
-const PROGUARD_MARKER = "# [lantern-compact-apk]";
 
 const GRADLE_PROPERTIES_UPDATES = {
   "android.enableProguardInReleaseBuilds": "true",
@@ -66,12 +62,20 @@ android {
 tasks.matching { it.name == "syncRNLlamaHtpAssets" }.configureEach {
     enabled = false
 }
-`;
 
-const PROGUARD_KEEP_RULES = `
-${PROGUARD_MARKER} Preserve native JNI and Expo module bindings under R8
+// Preserve native JNI and Expo module bindings under R8 without JS filesystem I/O
+def lanternProguardFile = file("\${projectDir}/lantern-keep-rules.pro")
+lanternProguardFile.text = """# [lantern-compact-apk] Preserve native JNI and Expo module bindings under R8
 -keep class com.rnllama.** { *; }
 -keep class expo.modules.speechrecognition.** { *; }
+"""
+android {
+    buildTypes {
+        release {
+            proguardFile lanternProguardFile
+        }
+    }
+}
 `;
 
 function upsertGradleProperty(props, key, value) {
@@ -103,28 +107,6 @@ const withCompactAndroidApk = (config) => {
     }
     return c;
   });
-
-  config = withDangerousMod(config, [
-    "android",
-    async (c) => {
-      const rootDir = path.resolve(c.modRequest.platformProjectRoot);
-      const proguardPath = path.resolve(rootDir, "app", "proguard-rules.pro");
-      if (!proguardPath.startsWith(rootDir + path.sep)) {
-        throw new Error("Invalid proguard-rules.pro path outside project root");
-      }
-      if (fs.existsSync(proguardPath)) {
-        const current = fs.readFileSync(proguardPath, "utf8");
-        if (!current.includes(PROGUARD_MARKER)) {
-          fs.writeFileSync(
-            proguardPath,
-            current.trimEnd() + "\n" + PROGUARD_KEEP_RULES,
-            "utf8"
-          );
-        }
-      }
-      return c;
-    },
-  ]);
 
   return config;
 };
