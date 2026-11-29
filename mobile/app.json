@@ -23,7 +23,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-bg.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#FF9500"
+        "backgroundColor": "#0A1120"
       },
       "permissions": [
         "RECORD_AUDIO"
