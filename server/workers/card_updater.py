@@ -30,7 +30,7 @@ ALLOWED_CATEGORIES = {
     "safety_crisis",
 }
 
-GEMINI_MODEL = os.getenv("GEMINI_CARD_MODEL", "gemini-flash-latest")
+GEMINI_MODEL = os.getenv("GEMINI_CARD_MODEL", "gemini-4-neon")
 GEMINI_API_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 )
@@ -209,7 +209,7 @@ def _call_gemini_for_news_cards(
                 "maxOutputTokens": 4096,
             },
         },
-        timeout=45.0,
+        timeout=90.0,
     )
     resp.raise_for_status()
     data = resp.json()
