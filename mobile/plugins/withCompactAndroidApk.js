@@ -107,11 +107,11 @@ const withCompactAndroidApk = (config) => {
   config = withDangerousMod(config, [
     "android",
     async (c) => {
-      const proguardPath = path.join(
-        c.modRequest.platformProjectRoot,
-        "app",
-        "proguard-rules.pro"
-      );
+      const rootDir = path.resolve(c.modRequest.platformProjectRoot);
+      const proguardPath = path.resolve(rootDir, "app", "proguard-rules.pro");
+      if (!proguardPath.startsWith(rootDir + path.sep)) {
+        throw new Error("Invalid proguard-rules.pro path outside project root");
+      }
       if (fs.existsSync(proguardPath)) {
         const current = fs.readFileSync(proguardPath, "utf8");
         if (!current.includes(PROGUARD_MARKER)) {
