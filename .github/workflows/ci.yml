@@ -34,6 +34,9 @@ jobs:
       - name: Validate all 50 emergency cards & decision-tree graphs
         run: python3 data/scripts/validate_cards.py
 
+      - name: Validate ML routing & team feedback datasets
+        run: python3 ml/scripts/validate_dataset.py
+
       - name: Check Python syntax & run backend unit tests
         run: |
           python3 -m compileall -q server/
