@@ -21,7 +21,11 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.store import store as default_store
-from workers.card_updater import apply_tavily_updates, draft_news_cards_with_gemini
+from workers.card_updater import (
+    apply_tavily_updates,
+    draft_news_cards_with_gemini,
+    expire_stale_news_cards,
+)
 from workers.notifier import notify_devices_of_update
 from workers.retrain_trigger import trigger_distil_retrain
 from workers.tavily_scanner import (
@@ -76,6 +80,7 @@ def run_update_pipeline(
             max_new_cards=max_news_cards,
         )
     news_cards_created = news_cards_report.get("created", [])
+    news_cards_expired = expire_stale_news_cards(store=store, dry_run=dry_run)
 
     latest_cards_version, all_active_cards = store.list_cards(since_version=0)
     latest_model = store.get_latest_model()
@@ -115,6 +120,8 @@ def run_update_pipeline(
         "card_updates": card_updates,
         "news_cards_created": len(news_cards_created),
         "news_cards": news_cards_report,
+        "news_cards_expired": len(news_cards_expired),
+        "expired_news_cards": news_cards_expired,
         "latest_cards_version": latest_cards_version,
         "retrain_triggered": bool(retrain_report.get("triggered")),
         "retrain": retrain_report,

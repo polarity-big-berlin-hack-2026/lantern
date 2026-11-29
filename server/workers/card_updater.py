@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -335,3 +335,52 @@ def draft_news_cards_with_gemini(
         "created": created,
         "rejected": rejected,
     }
+
+
+def expire_stale_news_cards(
+    store: Any,
+    ttl_days: int | None = None,
+    max_active: int | None = None,
+    dry_run: bool = False,
+) -> list[dict[str, Any]]:
+    """Soft-delete expired 'news-*' cards older than ttl_days or exceeding max_active.
+
+    Core evergreen emergency cards (non-'news-*') are never expired. Tombstones are
+    propagated to mobile clients via `/api/sync` `deleted_card_ids`.
+    """
+    days = ttl_days if ttl_days is not None else int(os.getenv("NEWS_CARD_TTL_DAYS", "7"))
+    cap = max_active if max_active is not None else int(os.getenv("MAX_ACTIVE_NEWS_CARDS", "5"))
+    cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, days))
+
+    _, active_cards = store.list_cards(since_version=0)
+    news_cards: list[tuple[datetime, dict[str, Any]]] = []
+    for card in active_cards:
+        cid = str(card.get("card_id", ""))
+        if not cid.startswith("news-"):
+            continue
+        raw_ts = str(card.get("updated_at", "")).replace("Z", "+00:00")
+        try:
+            ts = datetime.fromisoformat(raw_ts)
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+        except Exception:
+            ts = datetime.min.replace(tzinfo=timezone.utc)
+        news_cards.append((ts, card))
+
+    # Sort newest first so overflow cap retires the oldest news cards
+    news_cards.sort(key=lambda pair: pair[0], reverse=True)
+    expired: list[dict[str, Any]] = []
+    for idx, (ts, card) in enumerate(news_cards):
+        cid = card["card_id"]
+        reason = None
+        if ts < cutoff:
+            reason = f"older_than_{days}d"
+        elif cap > 0 and idx >= cap:
+            reason = f"exceeds_max_active_{cap}"
+        if reason is None:
+            continue
+        if not dry_run:
+            store.soft_delete_card(cid)
+        expired.append({"card_id": cid, "reason": reason, "dry_run": dry_run})
+
+    return expired
